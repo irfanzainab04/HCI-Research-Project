@@ -1,0 +1,153 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #f3f5f7;
+  color: #1f2328;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------------------------------------------------------------- dev home */
+.dev-home {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.dev-home header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.dev-home h1 {
+  margin: 0;
+  font-size: 26px;
+}
+.dev-home h2 {
+  font-size: 18px;
+  margin: 28px 0 8px;
+}
+.status {
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #eef1f4;
+}
+.status-ok {
+  background: #dafbe1;
+  color: #116329;
+}
+.status-error {
+  background: #ffebe9;
+  color: #a40e26;
+}
+.dev-note {
+  color: #57606a;
+}
+.dev-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #d8dee4;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.dev-table th,
+.dev-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #eef1f4;
+  text-align: left;
+}
+.dev-table th {
+  color: #57606a;
+  font-weight: 600;
+}
+.dev-table .num {
+  text-align: right;
+}
+.dev-table a {
+  color: #1c5cab;
+  font-weight: 600;
+}
+.dev-error,
+.dev-loading {
+  padding: 32px;
+}
+
+/* ---------------------------------------------------------------- preview */
+.preview {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+.preview-dashboard {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.inspector {
+  width: 340px;
+  flex: none;
+  border-left: 1px solid #d8dee4;
+  background: #fff;
+  padding: 14px 16px;
+  overflow: auto;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.inspector h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #57606a;
+  margin: 18px 0 6px;
+}
+.inspector-back {
+  color: #1c5cab;
+  text-decoration: none;
+}
+.inspector-tasks {
+  padding-left: 20px;
+  margin: 0;
+}
+.inspector-tasks li {
+  margin-bottom: 6px;
+}
+.task-type {
+  font-size: 11px;
+  background: #eef1f4;
+  border-radius: 3px;
+  padding: 0 4px;
+  color: #57606a;
+}
+.inspector-state {
+  background: #f6f8fa;
+  border: 1px solid #eef1f4;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 12px;
+  overflow: auto;
+  max-height: 260px;
+  margin: 0;
+}
+.inspector-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.inspector-events li {
+  padding: 4px 0;
+  border-bottom: 1px solid #eef1f4;
+  word-break: break-word;
+}
+.inspector-events code {
+  font-size: 11px;
+  color: #57606a;
+}
+.ev-time {
+  color: #8c959f;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: #8c959f;
+}

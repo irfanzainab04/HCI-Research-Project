@@ -1,0 +1,147 @@
+// Clicks every interaction on every dashboard and checks that
+// getDashboardState() matches what is on screen.
+import { expect, test, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import type { DashboardConfig, DashboardStateSnapshot } from "../../src/types/study";
+
+const STUDY = path.resolve(process.cwd(), "../study/dashboards");
+const IDS = ["practice", "low_a", "low_b", "med_a", "med_b", "high_a", "high_b"];
+const loadConfig = (id: string): DashboardConfig =>
+  JSON.parse(fs.readFileSync(path.join(STUDY, `${id}.config.json`), "utf-8"));
+
+const state = (page: Page) => page.evaluate(() => window.__study!.getDashboardState()) as Promise<DashboardStateSnapshot>;
+
+/** Wait for chart animations, then return the on-screen centre of a mark. */
+async function mark(page: Page, chartId: string, dataIndex = 0, seriesIndex = 0) {
+  await page.waitForTimeout(450);
+  const p = await page.evaluate(([c, d, s]) => window.__study!.markPoint(c as string, d as number, s as number), [chartId, dataIndex, seriesIndex]);
+  expect(p, `mark ${dataIndex} of ${chartId}`).not.toBeNull();
+  return p!;
+}
+
+async function clickMark(page: Page, chartId: string, dataIndex = 0) {
+  const p = await mark(page, chartId, dataIndex);
+  await page.mouse.click(p.x, p.y);
+}
+
+/** On-screen controls must agree with getDashboardState(). */
+async function expectScreenMatchesState(page: Page, config: DashboardConfig) {
+  const s = await state(page);
+  for (const f of config.filters) {
+    const v = s.filters[f.id];
+    if (f.type === "dropdown") {
+      await expect(page.getByTestId(`filter-${f.id}`)).toHaveValue(typeof v === "string" ? v : "");
+    } else {
+      const [from, to] = Array.isArray(v) ? v : [null, null];
+      await expect(page.getByTestId(`filter-${f.id}-from`)).toHaveValue(from ?? "");
+      await expect(page.getByTestId(`filter-${f.id}-to`)).toHaveValue(to ?? "");
+    }
+  }
+  await expect(page.locator(".chip")).toHaveCount(s.crossFilters.length);
+  for (const c of config.charts.filter((ch) => ch.interactions.drilldown)) {
+    const p = s.drill[c.id];
+    if (p) await expect(page.getByTestId(`drill-path-${c.id}`)).toHaveText(["All", ...p].join(" › "));
+    else await expect(page.getByTestId(`drill-path-${c.id}`)).toHaveCount(0);
+  }
+}
+
+for (const id of IDS) {
+  test.describe(id, () => {
+    const config = loadConfig(id);
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`/dashboard/${id}`);
+      await expect(page.locator(".chart-card")).toHaveCount(config.charts.length);
+      for (const c of config.charts) {
+        await expect(page.locator(`[data-element-id="${c.id}"]`)).toBeVisible();
+      }
+      for (const f of config.filters) {
+        await expect(page.locator(`[data-element-id="${f.id}"]`)).toBeVisible();
+      }
+    });
+
+    test("filters", async ({ page }) => {
+      for (const f of config.filters) {
+        if (f.type === "dropdown") {
+          const select = page.getByTestId(`filter-${f.id}`);
+          const value = await select.locator("option").nth(1).getAttribute("value");
+          await select.selectOption(value!);
+          expect((await state(page)).filters[f.id]).toBe(value);
+          await expectScreenMatchesState(page, config);
+          await select.selectOption("");
+          expect((await state(page)).filters[f.id]).toBeNull();
+        } else {
+          await page.getByTestId(`filter-${f.id}-from`).fill("2026-04-01");
+          await page.getByTestId(`filter-${f.id}-to`).fill("2026-06-30");
+          expect((await state(page)).filters[f.id]).toEqual(["2026-04-01", "2026-06-30"]);
+          await expectScreenMatchesState(page, config);
+        }
+      }
+    });
+
+    test("tooltips", async ({ page }) => {
+      const charts = config.charts.filter((c) => c.interactions.tooltip !== false && ["bar", "stackedBar", "line", "pie"].includes(c.type));
+      for (const c of charts) {
+        const p = await mark(page, c.id);
+        await page.mouse.move(p.x, p.y);
+        const tip = page.locator(".study-tooltip").filter({ hasText: c.y!.label }).filter({ visible: true });
+        await expect(tip.first(), `tooltip on ${c.id}`).toBeVisible();
+        if (typeof c.interactions.tooltip === "object") {
+          for (const extra of c.interactions.tooltip.extra) await expect(tip.first()).toContainText(extra.label);
+        }
+        await page.mouse.move(2, 2);
+      }
+    });
+
+    test("cross-filter", async ({ page }) => {
+      const charts = config.charts.filter((c) => c.interactions.crossFilter);
+      for (const c of charts) {
+        await clickMark(page, c.id, 0);
+        let s = await state(page);
+        expect(s.crossFilters.map((x) => x.chartId)).toEqual([c.id]);
+        await expect(page.getByTestId(`chip-${c.id}`)).toBeVisible();
+        await expectScreenMatchesState(page, config);
+        await clickMark(page, c.id, 0); // same mark again clears it
+        s = await state(page);
+        expect(s.crossFilters).toEqual([]);
+      }
+      if (charts.length) {
+        await clickMark(page, charts[0].id, 0);
+        await page.getByTestId(`chip-${charts[0].id}`).getByRole("button").click();
+        expect((await state(page)).crossFilters).toEqual([]);
+      }
+    });
+
+    test("drill-down", async ({ page }) => {
+      for (const c of config.charts.filter((ch) => ch.interactions.drilldown)) {
+        await clickMark(page, c.id, 0);
+        expect((await state(page)).drill[c.id]).toHaveLength(1);
+        await expectScreenMatchesState(page, config);
+        await clickMark(page, c.id, 0);
+        expect((await state(page)).drill[c.id]).toHaveLength(2);
+        await expect(page.getByTestId(`records-${c.id}`)).toBeVisible();
+        await expectScreenMatchesState(page, config);
+        const card = page.getByTestId(`chart-${c.id}`);
+        await card.getByRole("button", { name: "← Back" }).click();
+        await card.getByRole("button", { name: "← Back" }).click();
+        expect((await state(page)).drill[c.id]).toBeUndefined();
+      }
+    });
+
+    test("reset", async ({ page }) => {
+      const initial = await state(page);
+      const dropdown = config.filters.find((f) => f.type === "dropdown")!;
+      const select = page.getByTestId(`filter-${dropdown.id}`);
+      await select.selectOption((await select.locator("option").nth(1).getAttribute("value"))!);
+      const cf = config.charts.find((c) => c.interactions.crossFilter);
+      if (cf) await clickMark(page, cf.id, 0);
+      const dd = config.charts.find((c) => c.interactions.drilldown);
+      if (dd) await clickMark(page, dd.id, 0);
+      expect(await state(page)).not.toEqual(initial);
+      await page.getByTestId("reset").click();
+      expect(await state(page)).toEqual(initial);
+      await expectScreenMatchesState(page, config);
+    });
+  });
+}

@@ -40,7 +40,31 @@ uvicorn app.main:app --reload --port 8765
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. It should say **backend OK**.
+Open http://127.0.0.1:5173. It should say **backend OK** and list every dashboard.
+Click a dashboard ID to open its preview. The panel on the right shows the draft
+tasks, the live `getDashboardState()` output and every interaction event.
+
+## Study content
+
+| Folder | What it holds |
+|---|---|
+| `study/dashboards/` | Layout, charts, filters and interactions of each dashboard (`<id>.config.json`) |
+| `study/descriptions/` | What each element shows and how to use it; feeds the guide and the AI |
+| `study/data/` | Generated fictional data (do not edit by hand) |
+| `study/tasks/` | Four tasks per dashboard (two for practice) |
+| `study/answer_key/` | `answer_specs.json` (how answers are derived) and the generated `answer_key.csv` |
+| `study/assignment/` | Which participant gets which condition, versions and order |
+
+Adding or changing a dashboard needs only these files, no component code.
+Drafts awaiting team review are listed in [docs/TEAM_INPUT_NEEDED.md](docs/TEAM_INPUT_NEEDED.md).
+
+Scripts (run from the repo root with the backend venv's Python):
+
+```bash
+python scripts/generate_data.py --seed 42   # regenerate study/data (deterministic)
+python scripts/compute_answer_key.py        # recompute answers; fails on ties
+python scripts/make_assignment.py --n 48    # participant assignment table
+```
 
 ## Tests
 

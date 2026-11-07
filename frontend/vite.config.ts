@@ -9,6 +9,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    // The study content files live in ../study (outside the frontend folder).
+    fs: { allow: [".."] },
     // Forward /api calls to the FastAPI backend so the browser never talks to the LLM directly.
     proxy: {
       "/api": "http://127.0.0.1:8765",

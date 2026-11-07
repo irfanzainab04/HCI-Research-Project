@@ -1,22 +1,12 @@
-import { useEffect, useState } from "react";
-import { checkHealth } from "./health";
+import DevHome from "./DevHome";
+import DashboardPreview from "./DashboardPreview";
+import "./app.css";
 
-// Phase 0 placeholder: shows whether the backend is reachable.
+// Minimal path router. The participant session flow (Phase 3) will replace the
+// home page; /dashboard/:id stays as a preview tool for the research team.
 export default function App() {
-  const [status, setStatus] = useState<"checking" | "ok" | "error">("checking");
-
-  useEffect(() => {
-    checkHealth().then((ok) => setStatus(ok ? "ok" : "error"));
-  }, []);
-
-  return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
-      <h1>Dashboard Assistant Study</h1>
-      <p data-testid="backend-status">
-        {status === "checking" && "Checking backend…"}
-        {status === "ok" && "backend OK"}
-        {status === "error" && "backend unreachable"}
-      </p>
-    </main>
-  );
+  const path = window.location.pathname;
+  const match = path.match(/^\/dashboard\/([\w-]+)\/?$/);
+  if (match) return <DashboardPreview dashboardId={match[1]} />;
+  return <DevHome />;
 }
