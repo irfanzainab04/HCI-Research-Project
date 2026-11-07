@@ -1,0 +1,29 @@
+# Participant data — never commit
+logs/
+
+# Secrets
+backend/.env
+.env
+
+# Generated analysis output
+analysis/tables/
+
+# Node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
