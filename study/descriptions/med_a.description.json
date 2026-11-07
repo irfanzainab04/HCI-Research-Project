@@ -1,0 +1,60 @@
+{
+  "dashboardId": "med_a",
+  "overview": "Shows registrations for university events (workshops, lectures, conferences, socials and career fairs) over one year.",
+  "elements": [
+    {
+      "elementId": "f_faculty", "kind": "filter", "title": "Faculty", "position": "filter bar, top left",
+      "shows": "Limits every chart to registrations for events run by one faculty.",
+      "howToUse": "Open the dropdown and choose a faculty. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_attendee", "kind": "filter", "title": "Attendee type", "position": "filter bar, top",
+      "shows": "Limits every chart to one type of attendee (student, staff or external).",
+      "howToUse": "Open the dropdown and choose an attendee type. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_date", "kind": "filter", "title": "Registration date", "position": "filter bar, top",
+      "shows": "Limits every chart to registrations made between two dates.",
+      "howToUse": "Pick a start date and an end date. Clear both fields to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear all filters and chart selections.",
+      "parts": null
+    },
+    {
+      "elementId": "c_total_kpi", "kind": "chart", "title": "Total Registrations", "position": "top left",
+      "shows": "A single number: the total number of registrations for the current filters and chart selections.",
+      "howToUse": "Read the number. It updates when you change a filter or click a bar or pie slice.",
+      "parts": null
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Registrations by Month", "position": "top right",
+      "shows": "Line chart of the number of registrations in each month.",
+      "howToUse": "Hover a point to see the exact number of registrations in that month.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of registrations", "legend": null}
+    },
+    {
+      "elementId": "c_type_bar", "kind": "chart", "title": "Registrations by Event Type", "position": "bottom left",
+      "shows": "Bar chart of the number of registrations for each event type, largest first.",
+      "howToUse": "Hover a bar to see its count and the average ticket price for that event type. Click a bar to filter the other charts to that event type; click it again, or remove the chip in the filter bar, to clear it.",
+      "parts": {"x_axis": "Event type", "y_axis": "Number of registrations", "legend": null}
+    },
+    {
+      "elementId": "c_channel_pie", "kind": "chart", "title": "Registrations by Channel", "position": "bottom centre",
+      "shows": "Pie chart of how registrations were made: website, mobile app or front desk.",
+      "howToUse": "Hover a slice to see its count and average ticket price. Click a slice to filter the other charts to that channel; click it again to clear it.",
+      "parts": {"x_axis": null, "y_axis": null, "legend": "Registration channel"}
+    },
+    {
+      "elementId": "c_event_table", "kind": "chart", "title": "Registrations by Event", "position": "bottom right",
+      "shows": "Table listing each event with its number of registrations.",
+      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked.",
+      "parts": null
+    }
+  ]
+}

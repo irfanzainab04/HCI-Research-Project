@@ -1,0 +1,57 @@
+{
+  "id": "med_b",
+  "title": "Room Bookings",
+  "level": "medium",
+  "dataFile": "med_b.json",
+  "filters": [
+    {"id": "f_building", "type": "dropdown", "field": "building", "label": "Building"},
+    {"id": "f_booker", "type": "dropdown", "field": "booker_type", "label": "Booked by"},
+    {"id": "f_date", "type": "dateRange", "field": "booked_for", "label": "Booking date"}
+  ],
+  "charts": [
+    {
+      "id": "c_total_kpi", "type": "kpi", "title": "Total Bookings",
+      "y": {"agg": "count", "label": "Bookings"},
+      "grid": {"col": 1, "row": 1, "w": 3, "h": 3},
+      "interactions": {"tooltip": false, "crossFilter": null, "drilldown": null}
+    },
+    {
+      "id": "c_month_line", "type": "line", "title": "Bookings by Month",
+      "x": "month", "xLabel": "Month", "xFormat": "month", "sort": "labelAsc",
+      "y": {"agg": "count", "label": "Bookings"},
+      "grid": {"col": 4, "row": 1, "w": 9, "h": 3},
+      "interactions": {"tooltip": true, "crossFilter": null, "drilldown": null}
+    },
+    {
+      "id": "c_roomtype_bar", "type": "bar", "title": "Bookings by Room Type",
+      "x": "room_type", "xLabel": "Room type", "sort": "valueDesc",
+      "y": {"agg": "count", "label": "Bookings"},
+      "grid": {"col": 1, "row": 4, "w": 5, "h": 5},
+      "interactions": {
+        "tooltip": {"extra": [{"label": "Average duration", "agg": "avg", "field": "duration_hours", "format": "hours"}]},
+        "crossFilter": {"field": "room_type", "label": "Room type"},
+        "drilldown": null
+      }
+    },
+    {
+      "id": "c_purpose_pie", "type": "pie", "title": "Bookings by Purpose",
+      "x": "purpose", "xLabel": "Purpose", "categoryOrder": ["Teaching", "Study group", "Meeting", "Event"],
+      "y": {"agg": "count", "label": "Bookings"},
+      "grid": {"col": 6, "row": 4, "w": 3, "h": 5},
+      "interactions": {
+        "tooltip": {"extra": [{"label": "Average duration", "agg": "avg", "field": "duration_hours", "format": "hours"}]},
+        "crossFilter": {"field": "purpose", "label": "Purpose"},
+        "drilldown": null
+      }
+    },
+    {
+      "id": "c_room_table", "type": "table", "title": "Bookings by Room",
+      "groupBy": "room", "groupLabel": "Room",
+      "metrics": [
+        {"label": "Bookings", "agg": "count"}
+      ],
+      "grid": {"col": 9, "row": 4, "w": 4, "h": 5},
+      "interactions": {"tooltip": false, "crossFilter": null, "drilldown": null}
+    }
+  ]
+}

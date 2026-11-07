@@ -1,0 +1,30 @@
+{
+  "dashboardId": "practice",
+  "overview": "Shows bike rentals at campus bike stations over one year. Use it to practise using filters and tooltips before the main tasks.",
+  "elements": [
+    {
+      "elementId": "f_bike_type", "kind": "filter", "title": "Bike type", "position": "filter bar, top",
+      "shows": "Limits every chart to one bike type (standard or electric).",
+      "howToUse": "Open the dropdown and choose a bike type. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear all filters.",
+      "parts": null
+    },
+    {
+      "elementId": "c_station_bar", "kind": "chart", "title": "Rentals by Station", "position": "left",
+      "shows": "Bar chart of the number of rentals that started at each station.",
+      "howToUse": "Hover a bar to see its exact number of rentals.",
+      "parts": {"x_axis": "Station", "y_axis": "Number of rentals", "legend": null}
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Rentals by Month", "position": "right",
+      "shows": "Line chart of the number of rentals in each month.",
+      "howToUse": "Hover a point to see the exact number of rentals in that month.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of rentals", "legend": null}
+    }
+  ]
+}

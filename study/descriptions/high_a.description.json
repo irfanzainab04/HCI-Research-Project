@@ -1,0 +1,78 @@
+{
+  "dashboardId": "high_a",
+  "overview": "Shows equipment requests (laptops, monitors, projectors, lab equipment and furniture) from university departments over one year, with their status, priority and cost.",
+  "elements": [
+    {
+      "elementId": "f_department", "kind": "filter", "title": "Department", "position": "filter bar, top left",
+      "shows": "Limits every chart to requests from one department.",
+      "howToUse": "Open the dropdown and choose a department. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_role", "kind": "filter", "title": "Requester role", "position": "filter bar, top",
+      "shows": "Limits every chart to requests made by faculty, staff or students.",
+      "howToUse": "Open the dropdown and choose a role. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_funding", "kind": "filter", "title": "Funding source", "position": "filter bar, top",
+      "shows": "Limits every chart to requests paid from one funding source.",
+      "howToUse": "Open the dropdown and choose a funding source. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_date", "kind": "filter", "title": "Request date", "position": "filter bar, top",
+      "shows": "Limits every chart to requests made between two dates.",
+      "howToUse": "Pick a start date and an end date. Clear both fields to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear all filters, chart selections and drill-downs.",
+      "parts": null
+    },
+    {
+      "elementId": "c_total_kpi", "kind": "chart", "title": "Total Requests", "position": "top left",
+      "shows": "A single number: the total number of requests for the current filters and chart selections.",
+      "howToUse": "Read the number. It updates when you change a filter or click a mark in another chart.",
+      "parts": null
+    },
+    {
+      "elementId": "c_status_bar", "kind": "chart", "title": "Requests by Status", "position": "top, second from left",
+      "shows": "Bar chart of the number of requests in each status: pending, approved and rejected.",
+      "howToUse": "Hover a bar to see its count, total cost and average cost. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it.",
+      "parts": {"x_axis": "Status", "y_axis": "Number of requests", "legend": null}
+    },
+    {
+      "elementId": "c_priority_pie", "kind": "chart", "title": "Requests by Priority", "position": "top, centre",
+      "shows": "Pie chart of requests by priority: low, medium and high.",
+      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it.",
+      "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Requests by Month", "position": "top right",
+      "shows": "Line chart of the number of requests in each month.",
+      "howToUse": "Hover a point to see its count and total cost. Click a point to filter all other charts to that month; click it again to clear it.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of requests", "legend": null}
+    },
+    {
+      "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Requests by Department and Status", "position": "bottom left",
+      "shows": "Stacked bar chart: one bar per department, split into pending, approved and rejected requests.",
+      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it.",
+      "parts": {"x_axis": "Department", "y_axis": "Number of requests", "legend": "Status (colour)"}
+    },
+    {
+      "elementId": "c_category_drill", "kind": "chart", "title": "Requests by Category", "position": "bottom centre",
+      "shows": "Bar chart of the number of requests in each equipment category. It can be drilled down to individual items and then to single requests.",
+      "howToUse": "Hover a bar to see its count. Click a category bar to see its items; click an item bar to see the list of individual requests. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
+      "parts": {"x_axis": "Category (then item)", "y_axis": "Number of requests", "legend": null}
+    },
+    {
+      "elementId": "c_cost_drill", "kind": "chart", "title": "Total Cost by Department", "position": "bottom right",
+      "shows": "Bar chart of the total cost of requests for each department. It can be drilled down to categories and then to single requests.",
+      "howToUse": "Hover a bar to see its total cost. Click a department bar to see its categories; click a category bar to see the list of individual requests. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
+      "parts": {"x_axis": "Department (then category)", "y_axis": "Total cost", "legend": null}
+    }
+  ]
+}

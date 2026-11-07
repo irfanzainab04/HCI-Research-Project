@@ -1,0 +1,52 @@
+[
+  {
+    "taskId": "med_a_t1",
+    "type": "find_value",
+    "prompt": "How many registrations did Science faculty events receive from external attendees?",
+    "answerType": "number",
+    "options": null,
+    "requiredState": null
+  },
+  {
+    "taskId": "med_a_t2",
+    "type": "apply_filter",
+    "prompt": "Show only Arts faculty registrations made from April to June.",
+    "answerType": "state",
+    "options": null,
+    "requiredState": {
+      "filters": {
+        "f_faculty": "Arts",
+        "f_date": [
+          "2026-04-01",
+          "2026-06-30"
+        ]
+      }
+    }
+  },
+  {
+    "taskId": "med_a_t3",
+    "type": "compare",
+    "prompt": "Which registration channel was used most for Workshop events?",
+    "answerType": "choice",
+    "options": [
+      "Front desk",
+      "Mobile app",
+      "Website"
+    ],
+    "requiredState": null
+  },
+  {
+    "taskId": "med_a_t4",
+    "type": "explore",
+    "prompt": "Which event type has the highest average ticket price?",
+    "answerType": "choice",
+    "options": [
+      "Career fair",
+      "Conference",
+      "Lecture",
+      "Social",
+      "Workshop"
+    ],
+    "requiredState": null
+  }
+]

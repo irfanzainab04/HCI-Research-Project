@@ -1,0 +1,178 @@
+{
+  "_comment": "How compute_answer_key.py derives each answer from study/data. Ops: count (rows matching where), argmax (group with the largest metric), argmax_row (row with the largest sortBy, returns one field), state (answer = the task's requiredState).",
+  "practice_t1": {
+    "op": "count",
+    "where": {
+      "station": "Library"
+    }
+  },
+  "practice_t2": {
+    "op": "state"
+  },
+  "low_a_t1": {
+    "op": "count",
+    "where": {
+      "branch": "Riverside"
+    }
+  },
+  "low_a_t2": {
+    "op": "state"
+  },
+  "low_a_t3": {
+    "op": "argmax",
+    "where": {
+      "branch": "Central"
+    },
+    "groupBy": "genre",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "low_a_t4": {
+    "op": "argmax",
+    "groupBy": "month",
+    "metric": {
+      "agg": "count"
+    },
+    "label": "monthName"
+  },
+  "low_b_t1": {
+    "op": "count",
+    "where": {
+      "cafeteria": "North Hall"
+    }
+  },
+  "low_b_t2": {
+    "op": "state"
+  },
+  "low_b_t3": {
+    "op": "argmax",
+    "where": {
+      "cafeteria": "Main Cafeteria"
+    },
+    "groupBy": "item_category",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "low_b_t4": {
+    "op": "argmax",
+    "groupBy": "month",
+    "metric": {
+      "agg": "count"
+    },
+    "label": "monthName"
+  },
+  "med_a_t1": {
+    "op": "count",
+    "where": {
+      "faculty": "Science",
+      "attendee_type": "External"
+    }
+  },
+  "med_a_t2": {
+    "op": "state"
+  },
+  "med_a_t3": {
+    "op": "argmax",
+    "where": {
+      "event_type": "Workshop"
+    },
+    "groupBy": "channel",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "med_a_t4": {
+    "op": "argmax",
+    "groupBy": "event_type",
+    "metric": {
+      "agg": "avg",
+      "field": "ticket_price"
+    }
+  },
+  "med_b_t1": {
+    "op": "count",
+    "where": {
+      "building": "Library",
+      "booker_type": "Staff"
+    }
+  },
+  "med_b_t2": {
+    "op": "state"
+  },
+  "med_b_t3": {
+    "op": "argmax",
+    "where": {
+      "room_type": "Seminar room"
+    },
+    "groupBy": "purpose",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "med_b_t4": {
+    "op": "argmax",
+    "groupBy": "room_type",
+    "metric": {
+      "agg": "avg",
+      "field": "duration_hours"
+    }
+  },
+  "high_a_t1": {
+    "op": "count",
+    "where": {
+      "category": "Laptop",
+      "status": "Rejected"
+    }
+  },
+  "high_a_t2": {
+    "op": "state"
+  },
+  "high_a_t3": {
+    "op": "argmax",
+    "where": {
+      "status": "Rejected"
+    },
+    "groupBy": "department",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "high_a_t4": {
+    "op": "argmax_row",
+    "where": {
+      "item": "ProBook 14"
+    },
+    "sortBy": "cost",
+    "return": "requester"
+  },
+  "high_b_t1": {
+    "op": "count",
+    "where": {
+      "category": "Network",
+      "status": "Open"
+    }
+  },
+  "high_b_t2": {
+    "op": "state"
+  },
+  "high_b_t3": {
+    "op": "argmax",
+    "where": {
+      "status": "Open"
+    },
+    "groupBy": "department",
+    "metric": {
+      "agg": "count"
+    }
+  },
+  "high_b_t4": {
+    "op": "argmax_row",
+    "where": {
+      "issue": "VPN connection"
+    },
+    "sortBy": "time_spent_hours",
+    "return": "technician"
+  }
+}

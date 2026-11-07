@@ -1,0 +1,49 @@
+[
+  {
+    "taskId": "high_b_t1",
+    "type": "find_value",
+    "prompt": "How many network tickets are still open?",
+    "answerType": "number",
+    "options": null,
+    "requiredState": null
+  },
+  {
+    "taskId": "high_b_t2",
+    "type": "apply_filter",
+    "prompt": "Show only Finance's tickets opened from April to June.",
+    "answerType": "state",
+    "options": null,
+    "requiredState": {
+      "filters": {
+        "f_department": "Finance",
+        "f_date": [
+          "2026-04-01",
+          "2026-06-30"
+        ]
+      }
+    }
+  },
+  {
+    "taskId": "high_b_t3",
+    "type": "compare",
+    "prompt": "Which department has the highest number of open tickets?",
+    "answerType": "choice",
+    "options": [
+      "Arts",
+      "Engineering",
+      "Finance",
+      "HR",
+      "Library",
+      "Science"
+    ],
+    "requiredState": null
+  },
+  {
+    "taskId": "high_b_t4",
+    "type": "explore",
+    "prompt": "Open the list of tickets for the 'VPN connection' issue. Which technician spent the longest time on a single ticket?",
+    "answerType": "text",
+    "options": null,
+    "requiredState": null
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "dashboardId": "med_b",
+  "overview": "Shows bookings of university rooms (seminar rooms, study rooms, lecture halls, labs and meeting rooms) over one year.",
+  "elements": [
+    {
+      "elementId": "f_building", "kind": "filter", "title": "Building", "position": "filter bar, top left",
+      "shows": "Limits every chart to bookings in one building.",
+      "howToUse": "Open the dropdown and choose a building. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_booker", "kind": "filter", "title": "Booked by", "position": "filter bar, top",
+      "shows": "Limits every chart to bookings made by one type of person (student, staff or external).",
+      "howToUse": "Open the dropdown and choose who made the booking. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_date", "kind": "filter", "title": "Booking date", "position": "filter bar, top",
+      "shows": "Limits every chart to bookings between two dates.",
+      "howToUse": "Pick a start date and an end date. Clear both fields to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear all filters and chart selections.",
+      "parts": null
+    },
+    {
+      "elementId": "c_total_kpi", "kind": "chart", "title": "Total Bookings", "position": "top left",
+      "shows": "A single number: the total number of bookings for the current filters and chart selections.",
+      "howToUse": "Read the number. It updates when you change a filter or click a bar or pie slice.",
+      "parts": null
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Bookings by Month", "position": "top right",
+      "shows": "Line chart of the number of bookings in each month.",
+      "howToUse": "Hover a point to see the exact number of bookings in that month.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of bookings", "legend": null}
+    },
+    {
+      "elementId": "c_roomtype_bar", "kind": "chart", "title": "Bookings by Room Type", "position": "bottom left",
+      "shows": "Bar chart of the number of bookings for each room type, largest first.",
+      "howToUse": "Hover a bar to see its count and the average booking duration for that room type. Click a bar to filter the other charts to that room type; click it again, or remove the chip in the filter bar, to clear it.",
+      "parts": {"x_axis": "Room type", "y_axis": "Number of bookings", "legend": null}
+    },
+    {
+      "elementId": "c_purpose_pie", "kind": "chart", "title": "Bookings by Purpose", "position": "bottom centre",
+      "shows": "Pie chart of what rooms were booked for: teaching, study groups, meetings or events.",
+      "howToUse": "Hover a slice to see its count and average booking duration. Click a slice to filter the other charts to that purpose; click it again to clear it.",
+      "parts": {"x_axis": null, "y_axis": null, "legend": "Booking purpose"}
+    },
+    {
+      "elementId": "c_room_table", "kind": "chart", "title": "Bookings by Room", "position": "bottom right",
+      "shows": "Table listing each room with its number of bookings.",
+      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked.",
+      "parts": null
+    }
+  ]
+}

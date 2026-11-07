@@ -1,0 +1,22 @@
+[
+  {
+    "taskId": "practice_t1",
+    "type": "find_value",
+    "prompt": "How many rentals started at the Library station?",
+    "answerType": "number",
+    "options": null,
+    "requiredState": null
+  },
+  {
+    "taskId": "practice_t2",
+    "type": "apply_filter",
+    "prompt": "Show only electric bike rentals.",
+    "answerType": "state",
+    "options": null,
+    "requiredState": {
+      "filters": {
+        "f_bike_type": "Electric"
+      }
+    }
+  }
+]

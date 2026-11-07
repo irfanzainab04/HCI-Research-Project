@@ -1,0 +1,49 @@
+[
+  {
+    "taskId": "high_a_t1",
+    "type": "find_value",
+    "prompt": "How many laptop requests were rejected?",
+    "answerType": "number",
+    "options": null,
+    "requiredState": null
+  },
+  {
+    "taskId": "high_a_t2",
+    "type": "apply_filter",
+    "prompt": "Show only Engineering's requests from April to June.",
+    "answerType": "state",
+    "options": null,
+    "requiredState": {
+      "filters": {
+        "f_department": "Engineering",
+        "f_date": [
+          "2026-04-01",
+          "2026-06-30"
+        ]
+      }
+    }
+  },
+  {
+    "taskId": "high_a_t3",
+    "type": "compare",
+    "prompt": "Which department has the highest number of rejected requests?",
+    "answerType": "choice",
+    "options": [
+      "Arts",
+      "Business",
+      "Engineering",
+      "Library",
+      "Medicine",
+      "Science"
+    ],
+    "requiredState": null
+  },
+  {
+    "taskId": "high_a_t4",
+    "type": "explore",
+    "prompt": "Open the list of requests for the 'ProBook 14' laptop. Who made the most expensive request?",
+    "answerType": "text",
+    "options": null,
+    "requiredState": null
+  }
+]

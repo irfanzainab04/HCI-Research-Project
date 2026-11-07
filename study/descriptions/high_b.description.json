@@ -1,0 +1,78 @@
+{
+  "dashboardId": "high_b",
+  "overview": "Shows IT helpdesk tickets (hardware, software, network, account and printing problems) from university departments over one year, with their status, priority and the time technicians spent on them.",
+  "elements": [
+    {
+      "elementId": "f_department", "kind": "filter", "title": "Department", "position": "filter bar, top left",
+      "shows": "Limits every chart to tickets from one department.",
+      "howToUse": "Open the dropdown and choose a department. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_role", "kind": "filter", "title": "Requester role", "position": "filter bar, top",
+      "shows": "Limits every chart to tickets opened by faculty, staff or students.",
+      "howToUse": "Open the dropdown and choose a role. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_channel", "kind": "filter", "title": "Channel", "position": "filter bar, top",
+      "shows": "Limits every chart to tickets opened through one channel: email, phone or the web portal.",
+      "howToUse": "Open the dropdown and choose a channel. Choose 'All' to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "f_date", "kind": "filter", "title": "Opened date", "position": "filter bar, top",
+      "shows": "Limits every chart to tickets opened between two dates.",
+      "howToUse": "Pick a start date and an end date. Clear both fields to remove the filter.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear all filters, chart selections and drill-downs.",
+      "parts": null
+    },
+    {
+      "elementId": "c_total_kpi", "kind": "chart", "title": "Total Tickets", "position": "top left",
+      "shows": "A single number: the total number of tickets for the current filters and chart selections.",
+      "howToUse": "Read the number. It updates when you change a filter or click a mark in another chart.",
+      "parts": null
+    },
+    {
+      "elementId": "c_status_bar", "kind": "chart", "title": "Tickets by Status", "position": "top, second from left",
+      "shows": "Bar chart of the number of tickets in each status: open, in progress and resolved.",
+      "howToUse": "Hover a bar to see its count, total time spent and average time spent. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it.",
+      "parts": {"x_axis": "Status", "y_axis": "Number of tickets", "legend": null}
+    },
+    {
+      "elementId": "c_priority_pie", "kind": "chart", "title": "Tickets by Priority", "position": "top, centre",
+      "shows": "Pie chart of tickets by priority: low, medium and high.",
+      "howToUse": "Hover a slice to see its count and average time spent. Click a slice to filter all other charts to that priority; click it again to clear it.",
+      "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Tickets by Month", "position": "top right",
+      "shows": "Line chart of the number of tickets opened in each month.",
+      "howToUse": "Hover a point to see its count and total time spent. Click a point to filter all other charts to that month; click it again to clear it.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of tickets", "legend": null}
+    },
+    {
+      "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Tickets by Department and Status", "position": "bottom left",
+      "shows": "Stacked bar chart: one bar per department, split into open, in-progress and resolved tickets.",
+      "howToUse": "Hover a coloured segment to see the number of tickets and average time spent for that department and status. Click a bar to filter all other charts to that department; click it again to clear it.",
+      "parts": {"x_axis": "Department", "y_axis": "Number of tickets", "legend": "Status (colour)"}
+    },
+    {
+      "elementId": "c_category_drill", "kind": "chart", "title": "Tickets by Category", "position": "bottom centre",
+      "shows": "Bar chart of the number of tickets in each problem category. It can be drilled down to specific issues and then to single tickets.",
+      "howToUse": "Hover a bar to see its count. Click a category bar to see its issues; click an issue bar to see the list of individual tickets. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
+      "parts": {"x_axis": "Category (then issue)", "y_axis": "Number of tickets", "legend": null}
+    },
+    {
+      "elementId": "c_time_drill", "kind": "chart", "title": "Total Time Spent by Department", "position": "bottom right",
+      "shows": "Bar chart of the total hours technicians spent on each department's tickets. It can be drilled down to categories and then to single tickets.",
+      "howToUse": "Hover a bar to see its total hours. Click a department bar to see its categories; click a category bar to see the list of individual tickets. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
+      "parts": {"x_axis": "Department (then category)", "y_axis": "Total time spent (hours)", "legend": null}
+    }
+  ]
+}

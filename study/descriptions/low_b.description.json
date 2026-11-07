@@ -1,0 +1,36 @@
+{
+  "dashboardId": "low_b",
+  "overview": "Shows food and drink orders at the university's three cafeterias over one year.",
+  "elements": [
+    {
+      "elementId": "f_cafeteria", "kind": "filter", "title": "Cafeteria", "position": "filter bar, top",
+      "shows": "Limits every chart to the orders of one cafeteria.",
+      "howToUse": "Open the dropdown and choose a cafeteria. Choose 'All' to see every cafeteria again.",
+      "parts": null
+    },
+    {
+      "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
+      "shows": "Returns the dashboard to its starting view.",
+      "howToUse": "Click Reset to clear the cafeteria filter.",
+      "parts": null
+    },
+    {
+      "elementId": "c_total_kpi", "kind": "chart", "title": "Total Orders", "position": "top left",
+      "shows": "A single number: the total number of orders for the current filter selection.",
+      "howToUse": "Read the number. It updates when you change the cafeteria filter.",
+      "parts": null
+    },
+    {
+      "elementId": "c_month_line", "kind": "chart", "title": "Orders by Month", "position": "top right",
+      "shows": "Line chart of the number of orders in each month of the year.",
+      "howToUse": "Hover a point to see the exact number of orders in that month.",
+      "parts": {"x_axis": "Month", "y_axis": "Number of orders", "legend": null}
+    },
+    {
+      "elementId": "c_category_bar", "kind": "chart", "title": "Orders by Item Category", "position": "bottom, full width",
+      "shows": "Bar chart of the number of orders in each item category, largest first.",
+      "howToUse": "Hover a bar to see the exact number of orders for that category.",
+      "parts": {"x_axis": "Item category", "y_axis": "Number of orders", "legend": null}
+    }
+  ]
+}
