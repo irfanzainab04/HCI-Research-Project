@@ -247,3 +247,100 @@ button:disabled {
   display: flex;
   gap: 8px;
 }
+.task-timer {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.task-timer-low {
+  color: #a40e26;
+}
+
+/* ---------------------------------------------------------------- questionnaires */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 35, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px 32px;
+  width: 620px;
+  box-sizing: border-box;
+}
+.modal button {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.modal button.primary {
+  background: #1c5cab;
+  border: 1px solid #1c5cab;
+  color: #fff;
+  font-weight: 600;
+}
+.questionnaire h1 {
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+.q-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #eef1f4;
+}
+.q-text {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.q-scale,
+.q-slider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.q-point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 13px;
+}
+.q-anchor {
+  font-size: 13px;
+  color: #57606a;
+  width: 110px;
+}
+.q-scale .q-anchor:first-child,
+.q-slider .q-anchor:first-child {
+  text-align: right;
+}
+.q-slider input[type="range"] {
+  flex: 1;
+}
+.q-slider input.untouched {
+  opacity: 0.45;
+}
+.q-value {
+  width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.q-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.questionnaire textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+}
+.questionnaire button[type="submit"] {
+  margin-top: 16px;
+}

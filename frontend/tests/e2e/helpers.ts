@@ -52,8 +52,33 @@ export async function answerCurrentTask(page: Page, task: Task) {
   if (task.answerType === "text") await page.getByTestId("answer").fill("someone");
   if (task.answerType === "choice") await page.getByTestId("answer").selectOption(task.options![0]);
   await page.getByTestId("submit-task").click();
+  await answerSeq(page);
+}
+
+export async function answerSeq(page: Page) {
+  await page.getByTestId("questionnaire-SEQ").getByRole("radio").nth(3).check();
+  await page.getByTestId("questionnaire-submit").click();
 }
 
 export async function finishDashboard(page: Page, id: string, from = 0) {
   for (const task of loadTasks(id).slice(from)) await answerCurrentTask(page, task);
+}
+
+/** Answers every item of the instrument on screen, then continues. */
+export async function fillInstrument(page: Page, id: string) {
+  const form = page.getByTestId(`questionnaire-${id}`);
+  await expect(form).toBeVisible();
+  for (const item of await form.locator(".q-item").all()) {
+    const slider = item.locator("input[type=range]");
+    const radio = item.getByRole("radio");
+    const text = item.locator("textarea");
+    if (await slider.count()) await slider.fill("40");
+    else if (await radio.count()) await radio.nth(1).check();
+    else if (await text.count()) await text.fill("A comment");
+  }
+  await page.getByTestId("questionnaire-submit").click();
+}
+
+export async function fillPostDashboard(page: Page) {
+  for (const id of ["SUS", "difficulty", "NASA-TLX", "help"]) await fillInstrument(page, id);
 }

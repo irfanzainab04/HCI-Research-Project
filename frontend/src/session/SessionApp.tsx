@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Logger } from "../logging/logger";
+import { POST_DASHBOARD, finalInstruments } from "../questionnaires/instruments";
+import QuestionnaireStep from "../questionnaires/QuestionnaireStep";
 import type { SessionInfo } from "../types/log";
 import DashboardStep from "./DashboardStep";
 import { buildSteps } from "./flow";
@@ -10,7 +12,9 @@ const SAVED = "study.session";
 interface Progress {
   session: SessionInfo;
   step: number;
+  /** Task number on a dashboard step, instrument number on a questionnaire step. */
   taskIndex: number;
+  awaitingSeq: boolean;
 }
 
 function readProgress(): Progress | null {
@@ -60,9 +64,10 @@ export default function SessionApp() {
     writeProgress(null);
   }, [atEnd, logger]);
 
-  if (!progress || !step || !logger) return <SessionSetup onStart={(s) => update({ session: s, step: 0, taskIndex: 0 })} />;
+  if (!progress || !step || !logger) return <SessionSetup onStart={(s) => update({ session: s, step: 0, taskIndex: 0, awaitingSeq: false })} />;
 
-  const next = () => update({ ...progress, step: progress.step + 1, taskIndex: 0 });
+  const next = () => update({ ...progress, step: progress.step + 1, taskIndex: 0, awaitingSeq: false });
+  const setIndex = (taskIndex: number) => update({ ...progress, taskIndex });
 
   switch (step.kind) {
     case "consent":
@@ -77,22 +82,14 @@ export default function SessionApp() {
     case "dashboard":
       return (
         <DashboardStep key={step.dashboardId} dashboardId={step.dashboardId} logger={logger} taskIndex={progress.taskIndex}
-          onTaskIndex={(taskIndex) => update({ ...progress, taskIndex })} onDone={next} />
+          awaitingSeq={progress.awaitingSeq} onProgress={(taskIndex, awaitingSeq) => update({ ...progress, taskIndex, awaitingSeq })} onDone={next} />
       );
     case "questionnaires":
-      return (
-        <main className="screen">
-          <h1>Questionnaires</h1>
-          <button type="button" className="primary" data-testid="questionnaires-continue" onClick={next}>Continue</button>
-        </main>
-      );
+      logger.setContext({ dashboardId: step.dashboardId, taskId: null });
+      return <QuestionnaireStep instruments={POST_DASHBOARD} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
     case "final":
-      return (
-        <main className="screen">
-          <h1>Almost done</h1>
-          <button type="button" className="primary" data-testid="final-continue" onClick={next}>Finish</button>
-        </main>
-      );
+      logger.setContext({ dashboardId: null, taskId: null });
+      return <QuestionnaireStep instruments={finalInstruments(session!.condition)} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
     case "end":
       return (
         <main className="screen" data-testid="session-end">

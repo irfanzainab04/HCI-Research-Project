@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import DashboardView, { type DashboardHandle } from "../dashboard/DashboardView";
 import { getConfig, getTasks, loadData } from "../dashboard/studyFiles";
 import type { Logger } from "../logging/logger";
+import { SEQ } from "../questionnaires/instruments";
+import QuestionnaireForm from "../questionnaires/QuestionnaireForm";
+import { logQuestionnaire } from "../questionnaires/QuestionnaireStep";
 import TaskRunner, { type TaskOutcome } from "../tasks/TaskRunner";
 import type { Row } from "../types/study";
 
@@ -9,12 +12,13 @@ interface Props {
   dashboardId: string;
   logger: Logger;
   taskIndex: number;
-  onTaskIndex: (i: number) => void;
+  awaitingSeq: boolean;
+  onProgress: (taskIndex: number, awaitingSeq: boolean) => void;
   onDone: () => void;
 }
 
 /** One dashboard with its tasks, from dashboard_start to dashboard_end. */
-export default function DashboardStep({ dashboardId, logger, taskIndex, onTaskIndex, onDone }: Props) {
+export default function DashboardStep({ dashboardId, logger, taskIndex, awaitingSeq, onProgress, onDone }: Props) {
   const config = getConfig(dashboardId)!;
   const tasks = getTasks(dashboardId);
   const task = tasks[taskIndex];
@@ -33,23 +37,29 @@ export default function DashboardStep({ dashboardId, logger, taskIndex, onTaskIn
   }, [dashboardId, logger, config.level]);
 
   useEffect(() => {
-    if (!rows || !task || startedTask.current === task.taskId) return;
-    startedTask.current = task.taskId;
+    if (!rows || !task) return;
     logger.setContext({ taskId: task.taskId });
+    if (awaitingSeq || startedTask.current === task.taskId) return;
+    startedTask.current = task.taskId;
     logger.log("task_start", { type: task.type, answerType: task.answerType, position: taskIndex + 1 });
     taskStartedAt.current = Date.now();
     handle.current?.reset("task_start");
-  }, [rows, task, taskIndex, logger]);
+  }, [rows, task, taskIndex, awaitingSeq, logger]);
 
   const onEvent = useCallback((event: Parameters<Logger["log"]>[0], data: Record<string, unknown>) => logger.log(event, data), [logger]);
 
-  const finish = (outcome: TaskOutcome) => {
+  const finishTask = (outcome: TaskOutcome) => {
     const state = handle.current?.getDashboardState() ?? null;
     const elapsedMs = Date.now() - taskStartedAt.current;
     if (outcome.kind === "submit") logger.log("task_submit", { answer: outcome.answer, state, elapsedMs });
-    else logger.log("task_skip", { state, elapsedMs });
+    else if (outcome.kind === "skip") logger.log("task_skip", { state, elapsedMs });
+    else logger.log("task_timeout", { state, elapsedMs });
+    onProgress(taskIndex, true);
+  };
+
+  const afterSeq = () => {
     if (taskIndex + 1 < tasks.length) {
-      onTaskIndex(taskIndex + 1);
+      onProgress(taskIndex + 1, false);
     } else {
       logger.setContext({ taskId: null });
       logger.log("dashboard_end", {});
@@ -61,10 +71,17 @@ export default function DashboardStep({ dashboardId, logger, taskIndex, onTaskIn
 
   return (
     <div className="session-dashboard">
-      <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finish} />
+      {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask} />}
       <div className="session-dashboard-area">
         <DashboardView config={config} rows={rows} onEvent={onEvent} handleRef={handle} />
       </div>
+      {awaitingSeq && (
+        <div className="modal-backdrop">
+          <div className="modal" role="dialog" aria-modal="true">
+            <QuestionnaireForm key={task.taskId} instrument={SEQ} onSubmit={(r) => { logQuestionnaire(logger, SEQ, r); afterSeq(); }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
