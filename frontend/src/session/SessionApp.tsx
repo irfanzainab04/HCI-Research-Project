@@ -81,7 +81,7 @@ export default function SessionApp() {
       );
     case "dashboard":
       return (
-        <DashboardStep key={step.dashboardId} dashboardId={step.dashboardId} logger={logger} taskIndex={progress.taskIndex}
+        <DashboardStep key={step.dashboardId} session={progress.session} dashboardId={step.dashboardId} logger={logger} taskIndex={progress.taskIndex}
           awaitingSeq={progress.awaitingSeq} onProgress={(taskIndex, awaitingSeq) => update({ ...progress, taskIndex, awaitingSeq })} onDone={next} />
       );
     case "questionnaires":

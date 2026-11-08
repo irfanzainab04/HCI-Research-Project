@@ -10,6 +10,7 @@ interface Props {
   position: number;
   total: number;
   onFinish: (outcome: TaskOutcome) => void;
+  onOpenGuide: () => void;
 }
 
 export function formatCountdown(seconds: number): string {
@@ -18,7 +19,7 @@ export function formatCountdown(seconds: number): string {
 }
 
 /** Side panel showing one task, its countdown and the answer input matching its answerType. */
-export default function TaskRunner({ task, position, total, onFinish }: Props) {
+export default function TaskRunner({ task, position, total, onFinish, onOpenGuide }: Props) {
   const [answer, setAnswer] = useState("");
   const [remaining, setRemaining] = useState(TASK_LIMIT_SECONDS);
   const finished = useRef(false);
@@ -71,6 +72,7 @@ export default function TaskRunner({ task, position, total, onFinish }: Props) {
         </button>
         <button type="button" data-testid="skip-task" onClick={() => finish({ kind: "skip" })}>Skip</button>
       </div>
+      <button type="button" className="guide-button" data-testid="open-guide" onClick={onOpenGuide}>User guide</button>
     </section>
   );
 }

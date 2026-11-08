@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import DashboardView, { type DashboardHandle } from "../dashboard/DashboardView";
 import { getConfig, getTasks, loadData } from "../dashboard/studyFiles";
+import { CURRENT_TASK_KEY, guideUrl } from "../guide/GuidePage";
 import type { Logger } from "../logging/logger";
 import { SEQ } from "../questionnaires/instruments";
 import QuestionnaireForm from "../questionnaires/QuestionnaireForm";
 import { logQuestionnaire } from "../questionnaires/QuestionnaireStep";
 import TaskRunner, { type TaskOutcome } from "../tasks/TaskRunner";
+import type { SessionInfo } from "../types/log";
 import type { Row } from "../types/study";
 
+function shareCurrentTask(taskId: string) {
+  try {
+    localStorage.setItem(CURRENT_TASK_KEY, taskId); // read by the guide tab for its log events
+  } catch {
+    // The guide then logs a null taskId; timestamps still place its events.
+  }
+}
+
 interface Props {
+  session: SessionInfo;
   dashboardId: string;
   logger: Logger;
   taskIndex: number;
@@ -18,7 +29,7 @@ interface Props {
 }
 
 /** One dashboard with its tasks, from dashboard_start to dashboard_end. */
-export default function DashboardStep({ dashboardId, logger, taskIndex, awaitingSeq, onProgress, onDone }: Props) {
+export default function DashboardStep({ session, dashboardId, logger, taskIndex, awaitingSeq, onProgress, onDone }: Props) {
   const config = getConfig(dashboardId)!;
   const tasks = getTasks(dashboardId);
   const task = tasks[taskIndex];
@@ -39,6 +50,7 @@ export default function DashboardStep({ dashboardId, logger, taskIndex, awaiting
   useEffect(() => {
     if (!rows || !task) return;
     logger.setContext({ taskId: task.taskId });
+    shareCurrentTask(task.taskId);
     if (awaitingSeq || startedTask.current === task.taskId) return;
     startedTask.current = task.taskId;
     logger.log("task_start", { type: task.type, answerType: task.answerType, position: taskIndex + 1 });
@@ -71,7 +83,8 @@ export default function DashboardStep({ dashboardId, logger, taskIndex, awaiting
 
   return (
     <div className="session-dashboard">
-      {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask} />}
+      {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask}
+        onOpenGuide={() => window.open(guideUrl(dashboardId, session.participantCode, session.condition), `study-guide-${dashboardId}`)} />}
       <div className="session-dashboard-area">
         <DashboardView config={config} rows={rows} onEvent={onEvent} handleRef={handle} />
       </div>

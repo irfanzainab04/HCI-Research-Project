@@ -1,0 +1,57 @@
+.guide {
+  display: flex;
+  min-height: 100%;
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guide-toc {
+  width: 280px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 24px 20px;
+  border-right: 1px solid #d8dee4;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  font-size: 14px;
+}
+.guide-toc h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.guide-toc ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.guide-toc li {
+  margin-bottom: 6px;
+}
+.guide-toc a {
+  color: #1c5cab;
+}
+.guide-body {
+  max-width: 760px;
+  padding: 32px 40px 50vh;
+}
+.guide-body h1 {
+  font-size: 28px;
+  margin: 0 0 16px;
+}
+.guide-body section {
+  border-top: 1px solid #eef1f4;
+  padding: 16px 0;
+}
+.guide-body h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.guide-body h3 {
+  font-size: 14px;
+  color: #57606a;
+  margin: 10px 0 2px;
+}
+.guide-body p {
+  margin: 0;
+}
