@@ -7,6 +7,7 @@ backend/.env
 
 # Generated analysis output
 analysis/tables/
+analysis/simulated_logs/
 
 # Node
 node_modules/
