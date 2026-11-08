@@ -21,9 +21,7 @@ placeholder until the model is integrated.
 - [ ] Build `backend/app/llm.py`, `backend/app/prompts/v1.txt` and
       `scripts/test_prompts.py` (Phase 6), and replace the call to `respond` in
       `backend/app/routes/assist.py`.
-- [ ] Confirm the Groq model ID. `openai/gpt-oss-24b` is set in
-      `backend/.env.example`, but Groq's model list on 2026-11-08 showed only
-      `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
+- [x] Groq model chosen: `openai/gpt-oss-20b`, set in `backend/.env.example`.
 - [ ] Backend falls back to Ollama when Groq is unreachable (test by blocking network).
 - [ ] Prompt harness: zero LEAK flags, valid JSON on all test questions,
       median latency under 3 s.
