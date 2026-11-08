@@ -193,3 +193,34 @@ class SessionResponse(Strict):
     assignment: AssignmentRow
     sequence: list[str]
     alreadyStarted: bool
+    assistantBackend: str
+
+
+# ---------------------------------------------------------------- assistant
+# Keep in sync with frontend/src/types/assist.ts.
+Modality = Literal["chat", "voice", "lasso_chat", "lasso_voice"]
+AssistStatus = Literal["ok", "NOT_IN_DASHBOARD"]
+
+
+class AssistMessage(Strict):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AssistRequest(Strict):
+    participant: str
+    dashboardId: str
+    taskId: Optional[str]
+    modality: Modality
+    question: str = Field(min_length=1, max_length=2000)
+    selectedElementIds: list[str]
+    history: list[AssistMessage]
+
+
+class AssistResponse(Strict):
+    answer: str
+    status: AssistStatus
+    highlight: list[str]
+    provider: str
+    latencyMs: int
+    promptVersion: str

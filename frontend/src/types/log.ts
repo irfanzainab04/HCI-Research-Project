@@ -38,4 +38,6 @@ export interface SessionInfo {
   assignment: AssignmentRow;
   sequence: string[];
   alreadyStarted: boolean;
+  /** "stub" until the AI model is integrated; the assistant panel says so. */
+  assistantBackend: string;
 }

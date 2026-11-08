@@ -1,6 +1,7 @@
 """POST /api/session: looks up a participant and opens their log file."""
 from fastapi import APIRouter, HTTPException
 
+from app import config
 from app.assignment import dashboard_sequence, load_assignment
 from app.logstore import start_session
 from app.schemas import SessionRequest, SessionResponse
@@ -21,4 +22,5 @@ def create_session(body: SessionRequest) -> SessionResponse:
         assignment=row,
         sequence=dashboard_sequence(row),
         alreadyStarted=already_started,
+        assistantBackend=config.ASSISTANT_BACKEND,
     )
