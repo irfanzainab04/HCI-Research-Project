@@ -65,6 +65,39 @@ by less than 3 %.
   `chart_click` with `action: "sort"`).
 - Dashboard data covers the calendar year 2026.
 
+## 6. Session and questionnaire drafts (Phases 3-4)
+
+- Consent reminder wording: `frontend/src/session/SessionApp.tsx`.
+- Perceived difficulty item, modality preference options and comment prompt:
+  `frontend/src/questionnaires/instruments.ts`. SUS, SEQ and NASA-TLX use their
+  standard wording.
+- Practice tasks also ask the SEQ, so participants learn the form. Practice is
+  left out of the analysis tables.
+- Skipped and timed-out tasks still get the SEQ.
+- A page reload restarts the current task and its 180 s timer.
+
+## 7. Scoring rules (Phase 8, please confirm)
+
+Implemented in `scripts/logs_to_tables.py`:
+
+- Skipped and timed-out tasks count as incorrect, even if the dashboard happened
+  to be in the required state.
+- A state task is correct when the filters match exactly and no other filter is
+  set. Cross-filters and drill-downs are ignored.
+- Wrong filter: each filter change contradicting the required state, on
+  `apply_filter` tasks. A half-entered date range is not an error.
+- Wrong drill-down: a drill into a value other than the one the answer depends
+  on, checked at each level.
+- Tooltip workaround: three or more different marks hovered with no filter or
+  cross-filter, on `find_value` tasks.
+- `tlx_raw` is the mean of the six subscales.
+
+## 8. Assistant behaviour decisions (Phase 7, please confirm)
+
+- Answers are read aloud only for questions asked by voice, not typed ones.
+- Speech recognition is fixed to `en-US`.
+- Collapsing the assistant panel is not logged (no event for it in the schema).
+
 ## Checks to run after editing study content
 
 ```bash

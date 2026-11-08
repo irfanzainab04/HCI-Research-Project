@@ -59,6 +59,13 @@ def test_every_assigned_code_gets_its_own_row_sequence():
         assert {seq[1], seq[2], seq[3]} == {row.lowVersion, row.medVersion, row.highVersion}, code
 
 
+def test_every_participant_code_loads_the_assigned_session():
+    for code, row in load_assignment().items():
+        res = client.post("/api/session", json={"participantCode": code}).json()
+        assert res["condition"] == row.condition, code
+        assert res["sequence"] == dashboard_sequence(row), code
+
+
 def test_log_appends_and_ignores_exact_resends(log_dir):
     client.post("/api/session", json={"participantCode": "P01"})
     assert client.post("/api/log", json={"events": [event()]}).json()["written"] == 1

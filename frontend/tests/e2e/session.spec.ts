@@ -70,6 +70,29 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   expect(resets.filter((s) => s === "task_start")).toHaveLength(14);
 });
 
+test("full session in the assistant condition", async ({ page }) => {
+  test.setTimeout(180_000);
+  clearLog("P01"); // P01: assistant, low_a, med_a, high_a
+  await startSession(page, "P01");
+  await finishDashboard(page, "practice");
+  for (const id of ["low_a", "med_a", "high_a"]) {
+    await page.getByTestId("chat-input").fill("How do I use the filters?");
+    await page.getByTestId("chat-send").click();
+    await expect(page.getByTestId("message-assistant")).toHaveCount(1);
+    await finishDashboard(page, id);
+    await fillPostDashboard(page);
+  }
+  await fillInstrument(page, "modality_preference");
+  await fillInstrument(page, "comments");
+  await expect(page.getByTestId("session-end")).toBeVisible();
+
+  await expect.poll(() => readLog("P01").some((e) => e.event === "session_end"), { timeout: 10_000 }).toBe(true);
+  const log = readLog("P01");
+  expect(log[0].condition).toBe("assistant");
+  expect(log.filter((e) => e.event === "assist_response")).toHaveLength(3);
+  expect(log.filter((e) => e.event === "questionnaire_submit" && e.data.instrument === "modality_preference")).toHaveLength(1);
+});
+
 test("unknown participant code is refused", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("participant-code").fill("P999");

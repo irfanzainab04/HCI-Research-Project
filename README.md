@@ -40,9 +40,17 @@ uvicorn app.main:app --reload --port 8765
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. It should say **backend OK** and list every dashboard.
-Click a dashboard ID to open its preview. The panel on the right shows the draft
-tasks, the live `getDashboardState()` output and every interaction event.
+| Address | Who uses it | What it is |
+|---|---|---|
+| http://127.0.0.1:5173/ | Experimenter and participant | A full session, starting from the participant code (for example `P01`) |
+| http://127.0.0.1:5173/dev | Research team | Backend status and links to every dashboard preview |
+
+Each session writes `logs/<code>.jsonl`. Re-entering a code that already has a log
+shows a warning first.
+
+**The assistant is a placeholder.** It answers from the description files only and
+says so on screen, because the AI model is not integrated yet. See
+[docs/PILOT_CHECKLIST.md](docs/PILOT_CHECKLIST.md) for what remains before the pilot.
 
 ## Study content
 
@@ -64,6 +72,10 @@ Scripts (run from the repo root with the backend venv's Python):
 python scripts/generate_data.py --seed 42   # regenerate study/data (deterministic)
 python scripts/compute_answer_key.py        # recompute answers; fails on ties
 python scripts/make_assignment.py --n 48    # participant assignment table
+python scripts/logs_to_tables.py logs/ --out analysis/tables/   # analysis tables from real logs
+python scripts/simulate_sessions.py --n 48  # fake logs for trying the analysis (analysis/simulated_logs)
+python scripts/preflight.py                 # automated pre-pilot checks (after npm run build)
+Rscript analysis/models.R analysis/tables   # statistical models (needs R, lme4, tidyverse)
 ```
 
 ## Tests
