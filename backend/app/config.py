@@ -14,3 +14,10 @@ def get(name: str, default: str = "") -> str:
 
 PROMPT_VERSION = get("PROMPT_VERSION", "v1")
 LOG_DIR = (BACKEND_DIR / get("LOG_DIR", "../logs")).resolve()
+
+# Recorded in every log header. Nothing calls these models yet: the assistant
+# currently answers from a placeholder (see ASSISTANT_BACKEND).
+LLM_PRIMARY_MODEL = get("LLM_PRIMARY_MODEL", "openai/gpt-oss-24b")
+LLM_FALLBACK_MODEL = get("LLM_FALLBACK_MODEL", "qwen2.5:7b")
+LLM_TEMPERATURE = float(get("LLM_TEMPERATURE", "0"))
+ASSISTANT_BACKEND = "stub"

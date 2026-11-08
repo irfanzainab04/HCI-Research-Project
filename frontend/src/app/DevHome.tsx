@@ -24,7 +24,7 @@ export default function DevHome() {
       </header>
 
       <p className="dev-note">
-        Research-team preview. Participants will start from a session screen instead (built in Phase 3).
+        Research-team preview. Participant sessions start at the site root (/).
       </p>
 
       <h2>Dashboards</h2>

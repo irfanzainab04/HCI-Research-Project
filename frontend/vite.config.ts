@@ -13,7 +13,7 @@ export default defineConfig({
     fs: { allow: [".."] },
     // Forward /api calls to the FastAPI backend so the browser never talks to the LLM directly.
     proxy: {
-      "/api": "http://127.0.0.1:8765",
+      "/api": process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8765",
     },
   },
   test: {

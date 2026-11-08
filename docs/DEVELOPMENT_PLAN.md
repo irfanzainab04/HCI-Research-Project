@@ -17,7 +17,7 @@ Estimated effort: about 4 weeks of development (weeks 1–4 of a 9-week project)
   ```
   LLM_PRIMARY_BASE_URL=https://api.groq.com/openai/v1
   LLM_PRIMARY_API_KEY=
-  LLM_PRIMARY_MODEL=openai/gpt-oss-120b
+  LLM_PRIMARY_MODEL=openai/gpt-oss-24b
   LLM_FALLBACK_BASE_URL=http://localhost:11434/v1
   LLM_FALLBACK_API_KEY=ollama
   LLM_FALLBACK_MODEL=qwen2.5:7b

@@ -19,7 +19,8 @@ export type InteractionEvent =
 
 export interface DashboardHandle {
   getDashboardState: () => DashboardStateSnapshot;
-  reset: () => void;
+  /** source "task_start" marks the automatic reset so it is not counted as a participant action. */
+  reset: (source?: "user" | "task_start") => void;
 }
 
 interface Props {
@@ -47,9 +48,9 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
   const lastTooltip = useRef(new Map<string, string>());
 
   const getDashboardState = useCallback(() => snapshot(config.id, stateRef.current), [config.id]);
-  const reset = useCallback(() => {
+  const reset = useCallback((source: "user" | "task_start" = "user") => {
     dispatch({ type: "reset", config });
-    emit("reset", {});
+    emit("reset", { source });
   }, [config, emit]);
 
   useImperativeHandle(handleRef, () => ({ getDashboardState, reset }), [getDashboardState, reset]);
@@ -126,7 +127,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
           dispatch({ type: "removeCrossFilter", chartId });
           if (existing) emit("cross_filter", { ...existing, action: "remove", via: "chip" });
         }}
-        onReset={reset}
+        onReset={() => reset()}
       />
       <div className="chart-grid">
         {config.charts.map((chart) => (

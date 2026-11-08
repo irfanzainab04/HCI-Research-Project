@@ -1,12 +1,15 @@
 """FastAPI app for the Dashboard Assistant Study.
 
-Run from backend/:  uvicorn app.main:app --reload
+Run from backend/:  uvicorn app.main:app --reload --port 8765
 """
 from fastapi import FastAPI
 
 from app import config
+from app.routes import log, session
 
 app = FastAPI(title="Dashboard Assistant Study API")
+app.include_router(session.router)
+app.include_router(log.router)
 
 
 @app.get("/api/health")

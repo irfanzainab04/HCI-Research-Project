@@ -151,3 +151,99 @@ body,
 .muted {
   color: #8c959f;
 }
+
+/* ---------------------------------------------------------------- session */
+.screen {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.screen h1 {
+  font-size: 26px;
+  margin: 0 0 12px;
+}
+.screen button,
+.task-panel button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #d8dee4;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.screen button.primary,
+.task-panel button.primary {
+  background: #1c5cab;
+  border-color: #1c5cab;
+  color: #fff;
+  font-weight: 600;
+}
+.setup-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.setup-form input {
+  font: inherit;
+  padding: 6px 8px;
+  width: 140px;
+}
+.form-error {
+  color: #a40e26;
+}
+.form-warning {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #fff8c5;
+  border: 1px solid #d4a72c;
+  border-radius: 6px;
+}
+.session-dashboard {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+.session-dashboard-area {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+}
+.task-panel {
+  width: 320px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 18px 16px;
+  background: #fff;
+  border-right: 1px solid #d8dee4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+.task-count {
+  margin: 0;
+  font-size: 13px;
+  color: #57606a;
+}
+.task-prompt {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.task-panel input,
+.task-panel select {
+  font: inherit;
+  padding: 6px 8px;
+}
+.task-actions {
+  display: flex;
+  gap: 8px;
+}

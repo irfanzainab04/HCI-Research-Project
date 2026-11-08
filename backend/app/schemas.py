@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 Agg = Literal["count", "sum", "avg"]
 ValueFormat = Literal["integer", "decimal1", "currency", "currency2", "hours"]
@@ -144,3 +144,52 @@ class DataFile(Strict):
     seed: int
     rowCount: int
     rows: list[dict]
+
+
+# ---------------------------------------------------------------- session and log
+# Keep in sync with frontend/src/types/log.ts (test_session_log.py compares them).
+Condition = Literal["guide", "assistant"]
+LogEventName = Literal[
+    "session_start", "session_end", "dashboard_start", "dashboard_end",
+    "task_start", "task_submit", "task_skip", "task_timeout",
+    "filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click",
+    "guide_open", "guide_section_view", "guide_tab_focus", "guide_tab_blur",
+    "assist_request", "assist_response", "assist_error", "highlight_shown",
+    "voice_start", "voice_end", "lasso_select",
+    "questionnaire_submit",
+]
+
+
+class LogEvent(Strict):
+    ts: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+    participant: str
+    condition: Condition
+    dashboardId: Optional[str]
+    taskId: Optional[str]
+    event: LogEventName
+    data: dict
+
+
+class LogBatch(Strict):
+    events: list[LogEvent]
+
+
+class SessionRequest(Strict):
+    participantCode: str
+
+
+class AssignmentRow(Strict):
+    participantCode: str
+    condition: Condition
+    lowVersion: str
+    medVersion: str
+    highVersion: str
+    order: str
+
+
+class SessionResponse(Strict):
+    participantCode: str
+    condition: Condition
+    assignment: AssignmentRow
+    sequence: list[str]
+    alreadyStarted: bool
