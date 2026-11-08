@@ -51,13 +51,15 @@ export class Logger {
     this.context = { ...this.context, ...context };
   }
 
-  log(event: LogEventName, data: Record<string, unknown> = {}) {
+  /** `context` overrides the current one, e.g. for a reply that arrives after the task has changed. */
+  log(event: LogEventName, data: Record<string, unknown> = {}, context: Partial<LogContext> = {}) {
+    const { dashboardId, taskId } = { ...this.context, ...context };
     this.unsent.push({
       ts: new Date().toISOString(),
       participant: this.participant,
       condition: this.condition,
-      dashboardId: this.context.dashboardId,
-      taskId: this.context.taskId,
+      dashboardId,
+      taskId,
       event,
       data,
     });

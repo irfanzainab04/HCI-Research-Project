@@ -1,0 +1,131 @@
+.assistant {
+  width: 340px;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-left: 1px solid #d8dee4;
+  font-size: 14px;
+}
+.assistant-collapsed {
+  width: 36px;
+  padding: 8px 4px;
+}
+.assistant button {
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid #d8dee4;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eef1f4;
+}
+.assistant-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.assistant-placeholder {
+  margin: 0;
+  padding: 6px 14px;
+  background: #fff8c5;
+  border-bottom: 1px solid #d4a72c;
+  font-size: 12px;
+}
+.assistant-messages {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.message {
+  padding: 7px 10px;
+  border-radius: 8px;
+  line-height: 1.4;
+  max-width: 92%;
+}
+.message-user {
+  align-self: flex-end;
+  background: #1c5cab;
+  color: #fff;
+}
+.message-live {
+  opacity: 0.7;
+}
+.message-assistant {
+  align-self: flex-start;
+  background: #f3f5f7;
+}
+.message-thinking {
+  align-self: flex-start;
+  color: #57606a;
+  font-style: italic;
+}
+.element-chip {
+  background: #dbeafe;
+  border-radius: 4px;
+  padding: 0 4px;
+  cursor: default;
+  font-weight: 600;
+}
+.assistant-selection {
+  margin: 0;
+  padding: 6px 14px;
+  color: #1c5cab;
+  font-size: 13px;
+}
+.assistant-tools {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid #eef1f4;
+  flex-wrap: wrap;
+}
+.assistant-tools .listening {
+  background: #ffebe9;
+  border-color: #a40e26;
+}
+.assistant-input {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px 14px;
+}
+.assistant-input input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 6px 8px;
+}
+.lasso-overlay {
+  position: fixed;
+  z-index: 40;
+  cursor: crosshair;
+  background: rgba(42, 120, 214, 0.04);
+  touch-action: none;
+}
+.outline {
+  position: fixed;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: 6px;
+  z-index: 50;
+}
+.outline-selection {
+  border: 2px dashed #2a78d6;
+}
+.outline-highlight {
+  border: 3px solid #e8590c;
+  animation: outline-pulse 1s ease-in-out infinite;
+}
+@keyframes outline-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 89, 12, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(232, 89, 12, 0); }
+}

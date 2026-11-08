@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import AssistantPanel from "../assistant/AssistantPanel";
 import DashboardView, { type DashboardHandle } from "../dashboard/DashboardView";
 import { getConfig, getTasks, loadData } from "../dashboard/studyFiles";
 import { CURRENT_TASK_KEY, guideUrl } from "../guide/GuidePage";
@@ -35,6 +36,7 @@ export default function DashboardStep({ session, dashboardId, logger, taskIndex,
   const task = tasks[taskIndex];
   const [rows, setRows] = useState<Row[] | null>(null);
   const handle = useRef<DashboardHandle>(null);
+  const area = useRef<HTMLDivElement>(null);
   const started = useRef<string | null>(null);
   const taskStartedAt = useRef(0);
   const startedTask = useRef<string | null>(null);
@@ -83,11 +85,15 @@ export default function DashboardStep({ session, dashboardId, logger, taskIndex,
 
   return (
     <div className="session-dashboard">
+      {awaitingSeq && <section className="task-panel" aria-hidden="true" />}
       {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask}
         onOpenGuide={() => window.open(guideUrl(dashboardId, session.participantCode, session.condition), `study-guide-${dashboardId}`)} />}
-      <div className="session-dashboard-area">
+      <div className="session-dashboard-area" ref={area}>
         <DashboardView config={config} rows={rows} onEvent={onEvent} handleRef={handle} />
       </div>
+      {session.condition === "assistant" && (
+        <AssistantPanel session={session} dashboardId={dashboardId} taskId={task.taskId} logger={logger} dashboardArea={() => area.current} />
+      )}
       {awaitingSeq && (
         <div className="modal-backdrop">
           <div className="modal" role="dialog" aria-modal="true">
