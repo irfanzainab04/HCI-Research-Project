@@ -38,7 +38,7 @@ class Session:
 
     def start(self, task_id):
         self.task = task_id
-        self.ev("task_start")
+        self.ev("task_start", {"position": int(task_id[-1])})
         self.ev("reset", {"source": "task_start"})
 
     def submit(self, answer, ms=12000, filters=None):
@@ -65,6 +65,7 @@ def tables(tmp_path_factory):
     p.submit("3")
     p.dash("low_a", at=100)
     p.start("low_a_t1")
+    p.ev("lasso_select", {"elementIds": ["c1"], "box": {}}, at=102.5)
     p.ev("assist_request", {"modality": "lasso_voice", "question": "how?", "selectedElementIds": ["c1"]}, at=103)
     p.ev("assist_response", {"answer": "Use the filter.", "status": "ok", "highlights": ["f_branch"], "provider": "stub",
                              "latencyMs": 42, "promptVersion": "stub"}, at=104)
@@ -93,22 +94,24 @@ def tables(tmp_path_factory):
     p.submit(f"  {KEY['high_a_t4'].upper()} ")
     p.write(folder)
 
-    # P02 (guide): wrong number with the tooltip workaround and a guide open; a timeout.
+    # P02 (guide): wrong number with the tooltip workaround and a guide open; a skip while in the right state.
     g = Session("P02")
     g.dash("low_a", at=10)
     g.start("low_a_t1")
     g.ev("guide_open")
     for category in ["A", "B", "C", "C"]:
-        g.ev("tooltip_show", {"chartId": "c1", "category": category})
+        g.ev("tooltip_show", {"chartId": "c_month_line", "category": category})
     g.submit(str(int(KEY["low_a_t1"]) + 1))
     g.start("low_a_t2")
-    g.ev("task_timeout", {"elapsedMs": 180000, "state": {"filters": {"f_branch": "Hillcrest"}}})
+    g.ev("task_skip", {"elapsedMs": 240000, "state": {"filters": {"f_branch": "Hillcrest"}}})
     g.write(folder)
 
     # P03 (assistant): correct choice.
     a = Session("P03")
     a.dash("low_a")
     a.start("low_a_t3")
+    a.ev("assist_response", {"answer": "Look at the bars.", "status": "ok", "highlights": ["c_genre_bar:x_axis"], "provider": "stub", "latencyMs": 1, "promptVersion": "stub"})
+    a.ev("tooltip_show", {"chartId": "c_genre_bar", "category": "Fiction"})
     a.submit(KEY["low_a_t3"])
     a.write(folder)
 
@@ -119,9 +122,22 @@ def tables(tmp_path_factory):
     s.ev("task_skip", {"elapsedMs": 4000, "state": {"filters": {}}})
     s.write(folder)
 
+    # P09: background answers, then exits during a task after opening a guide section.
+    e = Session("P09")
+    e.ev("questionnaire_submit", {"instrument": "background", "responses": {"age_group": "25-34", "dashboard_experience": 2}})
+    e.dash("low_a")
+    e.start("low_a_t1")
+    e.submit(KEY["low_a_t1"])
+    e.start("low_a_t2")
+    e.ev("guide_section_view", {"elementId": "f_branch"})
+    e.ev("guide_section_view", {"elementId": "interactions"})
+    e.ev("tooltip_show", {"chartId": "c_genre_bar", "category": "Fiction"})
+    e.ev("session_exit", {"step": "dashboard", "elapsedMs": 9000})
+    e.write(folder)
+
     out = tmp_path_factory.mktemp("tables")
     built = ltt.build_tables(folder, out)
-    assert {p.name for p in out.iterdir()} == {"tasks.csv", "ai_responses.csv", "questionnaires.csv", "seq.csv", "discoverability.csv"}
+    assert {p.name for p in out.iterdir()} == {"tasks.csv", "ai_responses.csv", "questionnaires.csv", "seq.csv", "discoverability.csv", "participants.csv"}
     return built
 
 
@@ -137,6 +153,44 @@ def task(tables, participant, task_id):
     return row(tables["tasks"], participant=participant, taskId=task_id)
 
 
+def test_help_source_says_who_solved_it(tables):
+    assert task(tables, "P01", "low_a_t1").help_source == "assistant"
+    assert task(tables, "P02", "low_a_t1").help_source == "guide"
+    assert task(tables, "P04", "low_a_t1").help_source == "none"
+
+
+def test_viewing_a_guide_section_is_guide_use(tables):
+    assert task(tables, "P09", "low_a_t1").help_source == "none"
+    assert task(tables, "P09", "low_a_t2").help_source == "guide"
+
+
+def test_modality_sequence_and_switches(tables):
+    r = task(tables, "P01", "low_a_t1")
+    assert r.modality_sequence == "mouse;voice"
+    assert r.n_modality_switches == 1
+    assert r.n_lasso_selects == 1
+
+
+def test_outcomes_separate_accuracy_from_completeness(tables):
+    assert task(tables, "P01", "low_a_t1").outcome == "correct"
+    assert task(tables, "P02", "low_a_t1").outcome == "incorrect"
+    assert task(tables, "P02", "low_a_t2").outcome == "not_solved"
+    assert task(tables, "P04", "low_a_t1").outcome == "not_solved"
+
+
+def test_exit_is_recorded_and_not_scored_as_wrong(tables):
+    r = task(tables, "P09", "low_a_t2")
+    assert r.outcome == "exited" and r.exited == 1 and pd.isna(r.correct) and r.time_on_task_s == 9
+    person = row(tables["participants"], participant="P09")
+    assert person.exited == 1 and person.finished == 0 and person.exit_step == "dashboard"
+    assert person.age_group == "25-34" and person.dashboard_experience == 2
+
+
+def test_task_metadata_columns(tables):
+    r = task(tables, "P01", "high_a_t4")
+    assert (r.task_category, r.task_views, r.task_difficulty) == ("explore", 1, "hard")
+
+
 def test_practice_is_excluded(tables):
     assert "practice" not in set(tables["tasks"].dashboardId)
 
@@ -144,8 +198,9 @@ def test_practice_is_excluded(tables):
 def test_correct_number_row(tables):
     r = task(tables, "P01", "low_a_t1")
     assert (r.condition, r.level, r.version, r.order_position) == ("assistant", "low", "a", 1)
-    assert (r.correct, r.timed_out, r.skipped, r.time_to_submit_s) == (1, 0, 0, 12.5)
+    assert (r.correct, r.skipped, r.time_to_submit_s, r.time_on_task_s) == (1, 0, 12.5, 12.5)
     assert (r.n_filter_change, r.n_reset, r.n_assistant_requests, r.modalities_used) == (1, 1, 1, "lasso_voice")
+    assert (r.task_position, r.hidden_count, r.task_restarted) == (1, 2, 0)
 
 
 def test_state_task_correct_after_wrong_filter(tables):
@@ -163,9 +218,9 @@ def test_wrong_number_with_tooltip_workaround_and_guide(tables):
     assert (r.correct, r.err_tooltip_workaround, r.n_guide_events, r.n_tooltip_show) == (0, 1, 1, 4)
 
 
-def test_timeout_is_incorrect_even_in_the_right_state(tables):
+def test_a_skip_is_incorrect_even_in_the_right_state_but_keeps_its_time(tables):
     r = task(tables, "P02", "low_a_t2")
-    assert (r.correct, r.timed_out) == (0, 1) and pd.isna(r.time_to_submit_s)
+    assert (r.correct, r.skipped, r.time_on_task_s) == (0, 1, 240) and pd.isna(r.time_to_submit_s)
 
 
 def test_choice_and_skip(tables):
@@ -186,14 +241,34 @@ def test_questionnaire_row(tables):
     assert row(tables["seq"], participant="P01", taskId="low_a_t1").seq == 6
 
 
-def test_discoverability(tables):
+def test_complexity_is_the_number_of_hidden_interactions():
+    study = ltt.Study()
+    expected = {"low": 2, "med": 5, "high": 12}
+    for level, count in expected.items():
+        for version in "ab":
+            assert study.hidden_count(f"{level}_{version}") == count
+
+
+def test_discovery_has_one_row_per_hidden_interaction(tables):
     d = tables["discoverability"]
-    used = row(d, participant="P01", dashboardId="low_a", interaction="filter")
-    assert (used.used, used.available, used.after_help_30s, used.time_to_first_use_s) == (1, 1, 1, 10)
-    unused = row(d, participant="P01", dashboardId="low_a", interaction="drilldown")
-    assert (unused.used, unused.available) == (0, 0) and pd.isna(unused.time_to_first_use_s)
-    no_help = row(d, participant="P02", dashboardId="low_a", interaction="tooltip")
-    assert (no_help.used, no_help.after_help_30s) == (1, 1)  # guide opened 1 s before
+    assert len(d[(d.participant == "P01") & (d.dashboardId == "high_a")]) == 12
+    assert set(d[d.dashboardId == "low_a"].interaction) == {"tooltip"}
+
+
+def test_discovery_records_use_and_time(tables):
+    d = tables["discoverability"]
+    used = row(d, participant="P02", chart_id="c_month_line")
+    assert (used.used, used.help_about_it, used.hidden_count) == (1, "none", 2)
+    assert used.time_to_first_use_s > 0
+    unused = row(d, participant="P02", chart_id="c_genre_bar")
+    assert unused.used == 0 and pd.isna(unused.time_to_first_use_s)
+
+
+def test_discovery_links_help_to_the_specific_chart(tables):
+    d = tables["discoverability"]
+    assert row(d, participant="P03", chart_id="c_genre_bar").help_about_it == "assistant"
+    assert row(d, participant="P03", chart_id="c_month_line").help_about_it == "none"
+    assert row(d, participant="P09", chart_id="c_genre_bar").help_about_it == "guide"
 
 
 def test_simulator_output_goes_through_the_pipeline(tmp_path):

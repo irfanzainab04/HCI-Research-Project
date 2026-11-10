@@ -32,7 +32,7 @@ describe("applyFilters", () => {
 });
 
 describe("applyCrossFilters", () => {
-  const cf = [{ chartId: "c1", field: "status", value: "Open" }];
+  const cf = [{ chartId: "c1", field: "status", values: ["Open"] }];
   it("filters other charts", () => {
     expect(applyCrossFilters(rows, cf, "c2")).toHaveLength(3);
   });

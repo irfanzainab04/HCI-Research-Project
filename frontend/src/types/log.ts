@@ -1,12 +1,13 @@
 // Log event schema. Keep in sync with backend/app/schemas.py (a pytest compares the names).
 
 export const LOG_EVENT_NAMES = [
-  "session_start", "session_end", "dashboard_start", "dashboard_end",
-  "task_start", "task_submit", "task_skip", "task_timeout",
+  "session_start", "session_end", "session_exit", "dashboard_start", "dashboard_end",
+  "training_start", "training_end",
+  "task_start", "task_submit", "task_skip",
   "filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click",
   "guide_open", "guide_section_view", "guide_tab_focus", "guide_tab_blur",
   "assist_request", "assist_response", "assist_error", "highlight_shown",
-  "voice_start", "voice_end", "lasso_select",
+  "voice_start", "voice_end", "lasso_select", "info_box_shown",
   "questionnaire_submit",
 ] as const;
 
@@ -30,6 +31,8 @@ export interface AssignmentRow {
   medVersion: string;
   highVersion: string;
   order: string;
+  /** Task numbers in display order, e.g. "2-3-1-4". */
+  taskOrder: string;
 }
 
 export interface SessionInfo {

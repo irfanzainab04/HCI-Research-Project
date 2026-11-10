@@ -116,6 +116,9 @@ export interface DashboardDescription {
 export interface Task {
   taskId: string;
   type: "find_value" | "apply_filter" | "compare" | "explore";
+  category: "lookup" | "explore" | "interpret";
+  views: number;
+  difficulty: "easy" | "medium" | "hard";
   prompt: string;
   answerType: "number" | "text" | "choice" | "state";
   options?: string[] | null;
@@ -139,7 +142,7 @@ export type FilterValue = string | [string | null, string | null] | null;
 export interface CrossFilter {
   chartId: string;
   field: string;
-  value: string;
+  values: string[];
 }
 
 /** Snapshot returned by getDashboardState(); logged with every task_submit. */

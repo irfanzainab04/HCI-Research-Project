@@ -170,9 +170,6 @@
   color: var(--ink-2);
   min-width: 0;
 }
-.drill-hint {
-  color: var(--ink-3);
-}
 .drill-path {
   white-space: nowrap;
   overflow: hidden;

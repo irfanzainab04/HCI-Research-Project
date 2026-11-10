@@ -27,10 +27,24 @@ describe("dashboard state", () => {
   it("toggles a cross-filter: add, replace, remove", () => {
     let s = initialState(config);
     s = reducer(s, { type: "toggleCrossFilter", chartId: "c1", field: "status", value: "Open" });
-    expect(s.crossFilters).toEqual([{ chartId: "c1", field: "status", value: "Open" }]);
+    expect(s.crossFilters).toEqual([{ chartId: "c1", field: "status", values: ["Open"] }]);
     s = reducer(s, { type: "toggleCrossFilter", chartId: "c1", field: "status", value: "Closed" });
-    expect(s.crossFilters).toEqual([{ chartId: "c1", field: "status", value: "Closed" }]);
+    expect(s.crossFilters).toEqual([{ chartId: "c1", field: "status", values: ["Closed"] }]);
     s = reducer(s, { type: "toggleCrossFilter", chartId: "c1", field: "status", value: "Closed" });
+    expect(s.crossFilters).toEqual([]);
+  });
+
+  it("Ctrl+click adds and removes values; a plain click narrows back to one", () => {
+    const click = (value: string, additive = false) => ({ type: "toggleCrossFilter" as const, chartId: "c1", field: "status", value, additive });
+    let s = reducer(initialState(config), click("Open"));
+    s = reducer(s, click("Closed", true));
+    expect(s.crossFilters[0].values).toEqual(["Open", "Closed"]);
+    s = reducer(s, click("Open", true));
+    expect(s.crossFilters[0].values).toEqual(["Closed"]);
+    s = reducer(s, click("Pending", true));
+    s = reducer(s, click("Closed"));
+    expect(s.crossFilters[0].values).toEqual(["Closed"]);
+    s = reducer(s, click("Closed", true));
     expect(s.crossFilters).toEqual([]);
   });
 
@@ -40,7 +54,7 @@ describe("dashboard state", () => {
     s = reducer(s, { type: "toggleCrossFilter", chartId: "c2", field: "dept", value: "A" });
     expect(s.crossFilters).toHaveLength(2);
     s = reducer(s, { type: "removeCrossFilter", chartId: "c1" });
-    expect(s.crossFilters).toEqual([{ chartId: "c2", field: "dept", value: "A" }]);
+    expect(s.crossFilters).toEqual([{ chartId: "c2", field: "dept", values: ["A"] }]);
   });
 
   it("drills down and back", () => {

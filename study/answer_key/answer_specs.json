@@ -29,12 +29,10 @@
     }
   },
   "low_a_t4": {
-    "op": "argmax",
-    "groupBy": "month",
-    "metric": {
-      "agg": "count"
-    },
-    "label": "monthName"
+    "op": "count",
+    "where": {
+      "month": "2026-03"
+    }
   },
   "low_b_t1": {
     "op": "count",
@@ -56,12 +54,10 @@
     }
   },
   "low_b_t4": {
-    "op": "argmax",
-    "groupBy": "month",
-    "metric": {
-      "agg": "count"
-    },
-    "label": "monthName"
+    "op": "count",
+    "where": {
+      "month": "2026-10"
+    }
   },
   "med_a_t1": {
     "op": "count",
@@ -132,11 +128,12 @@
   "high_a_t3": {
     "op": "argmax",
     "where": {
-      "status": "Rejected"
+      "status": "Pending"
     },
     "groupBy": "department",
     "metric": {
-      "agg": "count"
+      "agg": "avg",
+      "field": "cost"
     }
   },
   "high_a_t4": {
@@ -164,7 +161,8 @@
     },
     "groupBy": "department",
     "metric": {
-      "agg": "count"
+      "agg": "avg",
+      "field": "time_spent_hours"
     }
   },
   "high_b_t4": {

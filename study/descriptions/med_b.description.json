@@ -41,13 +41,13 @@
     {
       "elementId": "c_roomtype_bar", "kind": "chart", "title": "Bookings by Room Type", "position": "bottom left",
       "shows": "Bar chart of the number of bookings for each room type, largest first.",
-      "howToUse": "Hover a bar to see its count and the average booking duration for that room type. Click a bar to filter the other charts to that room type; click it again, or remove the chip in the filter bar, to clear it.",
+      "howToUse": "Hover a bar to see its count and the average booking duration for that room type. Click a bar to filter the other charts to that room type; click it again, or remove the chip in the filter bar, to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Room type", "y_axis": "Number of bookings", "legend": null}
     },
     {
       "elementId": "c_purpose_pie", "kind": "chart", "title": "Bookings by Purpose", "position": "bottom centre",
       "shows": "Pie chart of what rooms were booked for: teaching, study groups, meetings or events.",
-      "howToUse": "Hover a slice to see its count and average booking duration. Click a slice to filter the other charts to that purpose; click it again to clear it.",
+      "howToUse": "Hover a slice to see its count and average booking duration. Click a slice to filter the other charts to that purpose; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Booking purpose"}
     },
     {

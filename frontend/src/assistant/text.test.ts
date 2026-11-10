@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { boundingBox, boxesIntersect, isTypingTarget, splitAnswer } from "./text";
+import { boundingBox, boxesIntersect, isTypingTarget, overlapShare, splitAnswer } from "./text";
+
+describe("overlapShare", () => {
+  const part = { left: 0, top: 0, right: 10, bottom: 10 };
+  it.each([
+    ["fully inside", { left: 1, top: 1, right: 5, bottom: 5 }, 1],
+    ["half inside", { left: 5, top: 0, right: 15, bottom: 10 }, 0.5],
+    ["outside", { left: 20, top: 0, right: 30, bottom: 10 }, 0],
+    ["empty box", { left: 2, top: 2, right: 2, bottom: 2 }, 0],
+  ])("%s", (_name, box, expected) => expect(overlapShare(box, part)).toBe(expected));
+});
 
 describe("boundingBox and boxesIntersect", () => {
   it("wraps a freeform path", () => {

@@ -22,6 +22,6 @@ it("defines the planned instruments", () => {
 });
 
 it("asks about modality only in the assistant condition", () => {
-  expect(finalInstruments("assistant").map((i) => i.id)).toEqual(["modality_preference", "comments"]);
-  expect(finalInstruments("guide").map((i) => i.id)).toEqual(["comments"]);
+  expect(finalInstruments("assistant").map((i) => i.id)).toEqual(["modality_preference", "reflection", "comments"]);
+  expect(finalInstruments("guide").map((i) => i.id)).toEqual(["reflection", "comments"]);
 });

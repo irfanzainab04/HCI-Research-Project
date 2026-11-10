@@ -3,8 +3,9 @@
     python scripts/logs_to_tables.py logs/ --out analysis/tables/
 
 Reads logs/*.jsonl (not subfolders) and writes tasks.csv, ai_responses.csv,
-questionnaires.csv, seq.csv and discoverability.csv. Practice is left out of
-every table. Error rules are drafts (see docs/TEAM_INPUT_NEEDED.md).
+questionnaires.csv, seq.csv, discoverability.csv and participants.csv. Practice
+is left out of every task-level table. Error rules are drafts (see
+docs/TEAM_INPUT_NEEDED.md).
 """
 from __future__ import annotations
 
@@ -23,9 +24,9 @@ STUDY = ROOT / "study"
 INTERACTIONS = ["filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click"]
 TLX_ITEMS = ["tlx_mental", "tlx_physical", "tlx_temporal", "tlx_performance", "tlx_effort", "tlx_frustration"]
 HELP_ITEMS = ["help_access", "help_needed", "help_trust"]
-HELP_EVENTS = {"guide_open", "guide_section_view", "guide_tab_focus", "assist_response", "highlight_shown"}
-HELP_WINDOW_S = 30
-DISCOVERABLE = {"filter": "filter_change", "cross_filter": "cross_filter", "tooltip": "tooltip_show", "drilldown": "drilldown"}
+HIDDEN_EVENT = {"tooltip": "tooltip_show", "extra_tooltip": "tooltip_show", "cross_filter": "cross_filter", "drilldown": "drilldown"}
+ASKED_WITH = {"chat": "keyboard", "lasso_chat": "keyboard", "voice": "voice", "lasso_voice": "voice"}
+PROFILE_INSTRUMENTS = {"background", "reflection", "modality_preference"}
 
 
 def read_json(path: Path):
@@ -45,6 +46,20 @@ def sus_score(responses: dict) -> float:
     return total * 2.5
 
 
+def hidden_interactions(config: dict) -> list[tuple[str, str]]:
+    """Interactions with no visible cue, as (chart, kind). Their number is the dashboard's complexity."""
+    found = []
+    for chart in config["charts"]:
+        interactions = chart["interactions"]
+        if interactions.get("tooltip"):
+            found.append((chart["id"], "extra_tooltip" if isinstance(interactions["tooltip"], dict) else "tooltip"))
+        if interactions.get("crossFilter"):
+            found.append((chart["id"], "cross_filter"))
+        if interactions.get("drilldown"):
+            found.append((chart["id"], "drilldown"))
+    return found
+
+
 class Study:
     """The study content needed to interpret the logs."""
 
@@ -52,14 +67,17 @@ class Study:
         self.configs = {p.name.split(".")[0]: read_json(p) for p in (STUDY / "dashboards").glob("*.config.json")}
         self.tasks = {}
         for path in (STUDY / "tasks").glob("*.tasks.json"):
-            for position, task in enumerate(read_json(path), start=1):
-                self.tasks[task["taskId"]] = {**task, "position": position}
+            for task in read_json(path):
+                self.tasks[task["taskId"]] = task
         with open(STUDY / "answer_key" / "answer_key.csv", encoding="utf-8", newline="") as f:
             self.key = {r["taskId"]: r for r in csv.DictReader(f)}
         self.specs = read_json(STUDY / "answer_key" / "answer_specs.json")
 
     def level(self, dashboard_id: str) -> str:
         return self.configs[dashboard_id]["level"]
+
+    def hidden_count(self, dashboard_id: str) -> int:
+        return len(hidden_interactions(self.configs[dashboard_id]))
 
 
 def read_logs(log_dir: Path) -> dict[str, list[dict]]:
@@ -135,6 +153,40 @@ def tooltip_workaround(task: dict, events: list[dict]) -> int:
     return int(len(marks) >= 3)
 
 
+def modality_sequence(events: list[dict]) -> list[str]:
+    """The order of input modalities in a task: a lasso is mouse, then how the question was asked."""
+    steps = []
+    for e in events:
+        if e["event"] == "lasso_select":
+            steps.append("mouse")
+        elif e["event"] == "assist_request":
+            steps.append(ASKED_WITH[e["data"]["modality"]])
+    return steps
+
+
+def used_guide(events: list[dict]) -> bool:
+    """The guide opens in its own tab through a button, so any of its events means it was used."""
+    return any(e["event"] in ("guide_open", "guide_tab_focus", "guide_section_view") for e in events)
+
+
+def help_source(events: list[dict]) -> str:
+    """Which help was used on a task: none, guide, assistant or both."""
+    guide = used_guide(events)
+    assistant = any(e["event"] == "assist_request" for e in events)
+    if guide and assistant:
+        return "both"
+    return "guide" if guide else "assistant" if assistant else "none"
+
+
+def outcome_label(name: str | None, correct: int | None, exited: bool) -> str:
+    """Separates accuracy (correct or incorrect) from completeness (not solved), as the original study did."""
+    if name == "task_submit":
+        return "correct" if correct else "incorrect"
+    if name == "task_skip":
+        return "not_solved"
+    return "exited" if exited else "not_finished"
+
+
 def tasks_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
     rows = []
     for participant, events in logs.items():
@@ -148,25 +200,36 @@ def tasks_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
             dashboard_id = task_events[0]["dashboardId"]
             if dashboard_id == "practice" or not any(e["event"] == "task_start" for e in task_events):
                 continue
-            terminal = [e for e in task_events if e["event"] in ("task_submit", "task_skip", "task_timeout")]
+            terminal = [e for e in task_events if e["event"] in ("task_submit", "task_skip")]
             outcome = terminal[-1] if terminal else None
             name = outcome["event"] if outcome else None
             modalities = sorted({e["data"]["modality"] for e in task_events if e["event"] == "assist_request"})
+            exit_event = next((e for e in task_events if e["event"] == "session_exit"), None) if outcome is None else None
+            correct = None if exit_event else is_correct(task, study.key[task_id], outcome)  # an exit is not a wrong answer
+            ended = outcome or exit_event
+            sequence = modality_sequence(task_events)
             row = {
                 "participant": participant,
                 "condition": info["condition"],
                 "dashboardId": dashboard_id,
                 "level": study.level(dashboard_id),
+                "hidden_count": study.hidden_count(dashboard_id),
                 "version": dashboard_id.rsplit("_", 1)[1],
                 "order_position": info["sequence"].index(dashboard_id) + 1,
-                "task_position": task["position"],
+                "task_position": next(e for e in task_events if e["event"] == "task_start")["data"]["position"],
                 "taskId": task_id,
                 "task_type": task["type"],
+                "task_category": task["category"],
+                "task_views": task["views"],
+                "task_difficulty": task["difficulty"],
                 "answer": outcome["data"].get("answer") if name == "task_submit" else None,
-                "correct": is_correct(task, study.key[task_id], outcome),
-                "timed_out": int(name == "task_timeout"),
+                "correct": correct,
+                "outcome": outcome_label(name, correct, exit_event is not None),
                 "skipped": int(name == "task_skip"),
+                "exited": int(exit_event is not None),
                 "time_to_submit_s": outcome["data"]["elapsedMs"] / 1000 if name == "task_submit" else None,
+                "time_on_task_s": ended["data"]["elapsedMs"] / 1000 if ended and ended["data"].get("elapsedMs") is not None else None,
+                "task_restarted": int(sum(e["event"] == "task_start" for e in task_events) > 1),  # a reload restarts the time
             }
             counted = [e for e in task_events if not (e["event"] == "reset" and e["data"].get("source") == "task_start")]
             for interaction in INTERACTIONS:
@@ -178,6 +241,11 @@ def tasks_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
             row["n_assistant_requests"] = sum(e["event"] == "assist_request" for e in task_events)
             row["modalities_used"] = ";".join(modalities)
             row["n_modalities"] = len(modalities)
+            row["help_source"] = help_source(task_events)
+            row["modality_sequence"] = ";".join(sequence)
+            row["n_modality_switches"] = sum(a != b for a, b in zip(sequence, sequence[1:]))
+            row["n_lasso_selects"] = sum(e["event"] == "lasso_select" for e in task_events)
+            row["n_highlight_hovers"] = sum(e["event"] == "highlight_shown" and e["data"].get("source") == "chip" for e in task_events)
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -222,7 +290,8 @@ def questionnaire_tables(study: Study, logs: dict[str, list[dict]]) -> tuple[pd.
             instrument, responses, dashboard_id = e["data"]["instrument"], e["data"]["responses"], e["dashboardId"]
             base = {"participant": participant, "condition": condition, "dashboardId": dashboard_id, "level": study.level(dashboard_id)}
             if instrument == "SEQ":
-                seq.append({**base, "taskId": e["taskId"], "seq": responses["seq"]})
+                seq.append({**base, "taskId": e["taskId"], "seq": responses["seq"],
+                            "guidance": responses.get("guidance"), "autonomy": responses.get("autonomy")})
                 continue
             row = per_dashboard.setdefault((participant, dashboard_id), base)
             if instrument == "SUS":
@@ -237,18 +306,27 @@ def questionnaire_tables(study: Study, logs: dict[str, list[dict]]) -> tuple[pd.
     return pd.DataFrame(list(per_dashboard.values())), pd.DataFrame(seq)
 
 
-def feature_available(config: dict, interaction: str) -> bool:
-    if interaction == "filter":
-        return bool(config["filters"])
-    interactions = [c["interactions"] for c in config["charts"]]
-    if interaction == "cross_filter":
-        return any(i.get("crossFilter") for i in interactions)
-    if interaction == "drilldown":
-        return any(i.get("drilldown") for i in interactions)
-    return any(i.get("tooltip") for i in interactions)
+def help_about(event: dict, chart_id: str, title: str) -> str | None:
+    """Which help, if any, this event gave about one chart."""
+    data, name = event["data"], event["event"]
+    points_at_chart = lambda ids: any(i.split(":")[0] == chart_id for i in ids)
+    if name == "guide_section_view":
+        return "guide" if data.get("elementId") in (chart_id, "interactions") else None  # that section lists every hidden interaction
+    if name == "assist_response":
+        return "assistant" if points_at_chart(data["highlights"]) or title.casefold() in data["answer"].casefold() else None
+    if name in ("highlight_shown", "info_box_shown"):
+        return "assistant" if points_at_chart(data["elementIds"]) else None
+    return None
+
+
+def combine_help(kinds: set[str]) -> str:
+    if len(kinds) == 2:
+        return "both"
+    return next(iter(kinds), "none")
 
 
 def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
+    """RQ1: one row per participant and hidden interaction."""
     rows = []
     for participant, events in logs.items():
         info = session_info(events)
@@ -258,21 +336,43 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
             if not starts:
                 continue
             t0 = seconds(starts[-1]["ts"])
-            help_times = [seconds(e["ts"]) for e in dash if e["event"] in HELP_EVENTS]
-            for name, event in DISCOVERABLE.items():
-                uses = [e for e in dash if e["event"] == event and e["data"].get("action") != "remove"]
+            config = study.configs[dashboard_id]
+            titles = {c["id"]: c["title"] for c in config["charts"]}
+            for chart_id, interaction in hidden_interactions(config):
+                uses = [e for e in dash if e["event"] == HIDDEN_EVENT[interaction] and e["data"].get("chartId") == chart_id and e["data"].get("action") != "remove"]
                 first = seconds(uses[0]["ts"]) if uses else None
+                seen = [e for e in dash if first is None or seconds(e["ts"]) <= first]
                 rows.append({
                     "participant": participant,
                     "condition": info["condition"],
                     "dashboardId": dashboard_id,
                     "level": study.level(dashboard_id),
-                    "interaction": name,
-                    "available": int(feature_available(study.configs[dashboard_id], name)),
+                    "hidden_count": study.hidden_count(dashboard_id),
+                    "chart_id": chart_id,
+                    "interaction": interaction,
                     "used": int(bool(uses)),
                     "time_to_first_use_s": round(first - t0, 3) if uses else None,
-                    "after_help_30s": int(any(0 <= first - h <= HELP_WINDOW_S for h in help_times)) if uses else 0,
+                    "help_about_it": combine_help({k for k in (help_about(e, chart_id, titles[chart_id]) for e in seen) if k}),  # before first use, if it was used
                 })
+    return pd.DataFrame(rows)
+
+
+def participants_table(logs: dict[str, list[dict]]) -> pd.DataFrame:
+    """One row per participant: background, final reflections and how the session ended."""
+    rows = []
+    for participant, events in logs.items():
+        exits = [e for e in events if e["event"] == "session_exit"]
+        row = {
+            "participant": participant,
+            "condition": session_info(events)["condition"],
+            "finished": int(any(e["event"] == "session_end" for e in events)),
+            "exited": int(bool(exits)),
+            "exit_step": exits[-1]["data"].get("step") if exits else None,
+        }
+        for e in events:
+            if e["event"] == "questionnaire_submit" and e["data"]["instrument"] in PROFILE_INSTRUMENTS:
+                row.update(e["data"]["responses"])
+        rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -286,6 +386,7 @@ def build_tables(log_dir: Path, out_dir: Path) -> dict[str, pd.DataFrame]:
         "questionnaires": questionnaires,
         "seq": seq,
         "discoverability": discoverability_table(study, logs),
+        "participants": participants_table(logs),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():

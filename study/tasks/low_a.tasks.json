@@ -2,6 +2,9 @@
   {
     "taskId": "low_a_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "easy",
     "prompt": "How many loans were made at the Riverside branch?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "low_a_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 1,
+    "difficulty": "easy",
     "prompt": "Show only the loans from the Hillcrest branch.",
     "answerType": "state",
     "options": null,
@@ -22,6 +28,9 @@
   {
     "taskId": "low_a_t3",
     "type": "compare",
+    "category": "interpret",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Which genre has the most loans at the Central branch?",
     "answerType": "choice",
     "options": [
@@ -36,22 +45,12 @@
   {
     "taskId": "low_a_t4",
     "type": "explore",
-    "prompt": "Across all branches, in which month were the most books loaned?",
-    "answerType": "choice",
-    "options": [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ],
+    "category": "lookup",
+    "views": 1,
+    "difficulty": "easy",
+    "prompt": "Across all branches, how many books were loaned in March?",
+    "answerType": "number",
+    "options": null,
     "requiredState": null
   }
 ]

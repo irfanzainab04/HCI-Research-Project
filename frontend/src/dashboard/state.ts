@@ -9,7 +9,7 @@ export interface DashState {
 
 export type DashAction =
   | { type: "setFilter"; filterId: string; value: FilterValue }
-  | { type: "toggleCrossFilter"; chartId: string; field: string; value: string }
+  | { type: "toggleCrossFilter"; chartId: string; field: string; value: string; additive?: boolean }
   | { type: "removeCrossFilter"; chartId: string }
   | { type: "drillDown"; chartId: string; value: string }
   | { type: "drillBack"; chartId: string }
@@ -33,13 +33,14 @@ export function reducer(state: DashState, action: DashAction): DashState {
     case "setFilter":
       return { ...state, filters: { ...state.filters, [action.filterId]: cleanFilterValue(action.value) } };
     case "toggleCrossFilter": {
-      const existing = state.crossFilters.find((c) => c.chartId === action.chartId);
+      const current = state.crossFilters.find((c) => c.chartId === action.chartId)?.values ?? [];
       const others = state.crossFilters.filter((c) => c.chartId !== action.chartId);
-      if (existing && existing.value === action.value) return { ...state, crossFilters: others };
-      return {
-        ...state,
-        crossFilters: [...others, { chartId: action.chartId, field: action.field, value: action.value }],
-      };
+      const selected = current.includes(action.value);
+      let values: string[];
+      if (action.additive) values = selected ? current.filter((v) => v !== action.value) : [...current, action.value];
+      else values = selected && current.length === 1 ? [] : [action.value];
+      if (values.length === 0) return { ...state, crossFilters: others };
+      return { ...state, crossFilters: [...others, { chartId: action.chartId, field: action.field, values }] };
     }
     case "removeCrossFilter":
       return { ...state, crossFilters: state.crossFilters.filter((c) => c.chartId !== action.chartId) };
@@ -62,7 +63,7 @@ export function snapshot(dashboardId: string, state: DashState): DashboardStateS
   return {
     dashboardId,
     filters: { ...state.filters },
-    crossFilters: state.crossFilters.map((c) => ({ ...c })),
+    crossFilters: state.crossFilters.map((c) => ({ ...c, values: [...c.values] })),
     drill: Object.fromEntries(Object.entries(state.drill).filter(([, p]) => p.length > 0).map(([k, p]) => [k, [...p]])),
   };
 }

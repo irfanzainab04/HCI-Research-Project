@@ -20,6 +20,10 @@ _lock = threading.Lock()
 _seen: dict[Path, set[str]] = {}
 
 
+def now_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 def log_path(participant: str) -> Path:
     return Path(config.LOG_DIR) / f"{participant}.jsonl"
 
@@ -70,9 +74,8 @@ def start_session(row: AssignmentRow) -> bool:
     if session_exists(row.participantCode):
         return True
     Path(config.LOG_DIR).mkdir(parents=True, exist_ok=True)
-    now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     header = LogEvent(
-        ts=now,
+        ts=now_timestamp(),
         participant=row.participantCode,
         condition=row.condition,
         dashboardId=None,

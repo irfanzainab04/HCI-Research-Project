@@ -127,11 +127,21 @@ class DashboardDescription(Strict):
     overview: str
     elements: list[DescriptionElement]
 
+    def highlight_ids(self) -> set[str]:
+        """Everything that can be selected or highlighted: elements and "elementId:part" chart parts."""
+        ids = {e.elementId for e in self.elements}
+        for e in self.elements:
+            ids |= {f"{e.elementId}:{part}" for part, label in (e.parts or {}).items() if label}
+        return ids
+
 
 # ---------------------------------------------------------------- tasks
 class Task(Strict):
     taskId: str
     type: Literal["find_value", "apply_filter", "compare", "explore"]
+    category: Literal["lookup", "explore", "interpret"]
+    views: int = Field(ge=1)
+    difficulty: Literal["easy", "medium", "hard"]
     prompt: str
     answerType: Literal["number", "text", "choice", "state"]
     options: Optional[list[str]] = None
@@ -150,12 +160,13 @@ class DataFile(Strict):
 # Keep in sync with frontend/src/types/log.ts (test_session_log.py compares them).
 Condition = Literal["guide", "assistant"]
 LogEventName = Literal[
-    "session_start", "session_end", "dashboard_start", "dashboard_end",
-    "task_start", "task_submit", "task_skip", "task_timeout",
+    "session_start", "session_end", "session_exit", "dashboard_start", "dashboard_end",
+    "training_start", "training_end",
+    "task_start", "task_submit", "task_skip",
     "filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click",
     "guide_open", "guide_section_view", "guide_tab_focus", "guide_tab_blur",
     "assist_request", "assist_response", "assist_error", "highlight_shown",
-    "voice_start", "voice_end", "lasso_select",
+    "voice_start", "voice_end", "lasso_select", "info_box_shown",
     "questionnaire_submit",
 ]
 
@@ -185,6 +196,7 @@ class AssignmentRow(Strict):
     medVersion: str
     highVersion: str
     order: str
+    taskOrder: str = Field(pattern=r"^[1-4]-[1-4]-[1-4]-[1-4]$")
 
 
 class SessionResponse(Strict):

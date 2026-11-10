@@ -119,8 +119,9 @@ Computes every task's correct answer directly from the generated data and writes
 
 ### 1g. Assignment — `scripts/make_assignment.py`
 Creates `study/assignment/assignment.csv` for N participants (default 48):
-`participantCode, condition, lowVersion, medVersion, highVersion, order`
+`participantCode, condition, lowVersion, medVersion, highVersion, order, taskOrder`
 - condition balanced 50/50; versions (a/b) balanced within each condition; level order rotated through all 6 permutations.
+- `taskOrder` rotates a balanced Latin square of the four tasks within each condition, and applies to all three study dashboards.
 - Practice dashboard `practice` always comes first (not in the table).
 
 **Accept when**
@@ -163,11 +164,12 @@ Each line in `logs/<participantCode>.jsonl`:
 First line of every file is a `session_start` event whose `data` contains: app git commit, prompt version, model IDs (primary + fallback), temperature, data seed, assignment row.
 
 Event types:
-- Session: `session_start`, `session_end`, `dashboard_start`, `dashboard_end`
-- Tasks: `task_start`, `task_submit` (answer + `getDashboardState()`), `task_skip`, `task_timeout`
+- Session: `session_start`, `session_end`, `session_exit` (the participant left early), `dashboard_start`, `dashboard_end`
+- Training: `training_start`, `training_end` (which ways of asking were tried)
+- Tasks: `task_start`, `task_submit` (answer + `getDashboardState()`), `task_skip`
 - Interaction: `filter_change`, `cross_filter`, `tooltip_show`, `drilldown`, `drill_back`, `reset`, `chart_click`
 - Guide: `guide_open`, `guide_section_view`, `guide_tab_focus`, `guide_tab_blur`
-- Assistant: `assist_request` (modality: `chat` | `voice` | `lasso_chat` | `lasso_voice`, question text, selected element IDs), `assist_response` (answer text, status, highlights, provider used, latency ms, prompt version), `assist_error`, `highlight_shown`, `voice_start`, `voice_end`, `lasso_select`
+- Assistant: `assist_request` (modality: `chat` | `voice` | `lasso_chat` | `lasso_voice`, question text, selected element IDs), `assist_response` (answer text, status, highlights, provider used, latency ms, prompt version), `assist_error`, `highlight_shown`, `voice_start`, `voice_end`, `lasso_select`, `info_box_shown`
 - Questionnaire: `questionnaire_submit` (instrument + item responses)
 
 ### Backend routes
@@ -176,7 +178,8 @@ Event types:
 
 ### Frontend
 - Logger buffers events and flushes every 2 s and on page hide; retries on failure; keeps an unsent-events copy in `localStorage` (wrapped in try/catch).
-- Session flow screens: experimenter enters participant code → consent reminder → practice → for each of 3 dashboards: task runner → questionnaires → end screen.
+- Session flow screens: experimenter enters participant code → consent reminder → background questionnaire → training → practice → for each of 3 dashboards: task runner → questionnaires → final questions → end screen.
+- An Exit session button is on every screen; it asks for confirmation, logs `session_exit` and ends the session.
 
 **Accept when**
 - A scripted Playwright run of one full session produces a JSONL file containing every event type it triggered.
@@ -188,16 +191,17 @@ Event types:
 
 **Task runner**
 - Side panel showing one task, answer input matching `answerType` (number, text, choice dropdown, or "Done" button for `state` tasks), Submit and Skip.
-- 180-second limit per task; visible countdown; on timeout log `task_timeout` and move on.
+- No time limit and no clock. The time taken is logged as `elapsedMs` when the task is submitted or skipped. Participants can skip a task or exit the session at any time.
 - On every task start, reset the dashboard to its initial state.
 
 **Questionnaires (built in, not Google Forms, so data lands in the same log)**
-- After each task: SEQ (Single Ease Question, 1–7).
+- Before the tasks: background (age group, gender, visualization, dashboard, onboarding and AI experience).
+- After each task: SEQ (Single Ease Question, 1–7), plus guidance and autonomy items (1–7).
 - After each dashboard: SUS (10 items, standard wording), perceived difficulty (1–7), raw NASA-TLX (6 subscales, 0–100 sliders), help questions (3 items, 1–7: "The help was easy to access", "The help told me what I needed", "I trusted the help").
-- End of session: modality preference question (assistant condition only) and a free-text comment box. The interview itself is done by the experimenter, not the app.
+- End of session: modality preference question (assistant condition only), reflection questions and a free-text comment box. The interview itself is done by the experimenter, not the app.
 
 **Accept when**
-- Timeout fires at 180 s and is logged.
+- A task stays open indefinitely and its duration is logged.
 - All questionnaire responses appear in the log with item-level values.
 - SUS score computed correctly by a unit test against known examples.
 
@@ -206,9 +210,9 @@ Event types:
 ## Phase 5 — Static guide
 
 **Build**
-- Route `/guide/:dashboardId` opened by a "User guide" button in a NEW browser tab (both conditions have it).
-- Generated from the description file: overview, then one section per element (title, what it shows, how to use it), with a table of contents.
-- Logs `guide_open`, section views (IntersectionObserver) and tab focus/blur (using `visibilitychange`), sent to the same participant log.
+- Route `/guide/:dashboardId` opened by a "User guide" button in a NEW browser tab (both conditions have it). The training screen introduces the button.
+- Generated from the config and description files: purpose and overview, what you can do here, tips, then one section per element (title, layout figure, what it shows, how to use it), with a table of contents.
+- The page logs `guide_open`, section views (IntersectionObserver) and tab focus/blur (using `visibilitychange`), sent to the same participant log.
 
 **Accept when**
 - Guide for every dashboard shows exactly the text in its description file.
@@ -279,6 +283,13 @@ Prompts are versioned files; changing wording means creating `v2.txt` and bumpin
 
 **Highlights**
 - Pulsing outline over each highlighted element's container for 4 s (re-triggerable); multiple highlights allowed; drawn on an overlay layer so charts are not re-rendered.
+- A highlight or selection can target one part of a chart, written `elementId:x_axis`, `elementId:y_axis` or `elementId:legend`.
+
+**Information box**
+- After a lasso, fixed text from the description file describes the selection. It uses no AI. Logged as `info_box_shown`.
+
+**Training**
+- Before practice, on the practice dashboard, assistant participants try chat, voice, lasso and a combination. Guide participants may read the guide or start directly.
 
 **No radial menu** — deliberately omitted (least used and confusing in the original study).
 
@@ -293,22 +304,25 @@ Prompts are versioned files; changing wording means creating `v2.txt` and bumpin
 
 ### `scripts/logs_to_tables.py`
 Reads all `logs/*.jsonl` and writes to `analysis/tables/`:
-1. `tasks.csv` — one row per participant × task: participant, condition, dashboardId, level, version, order position, taskId, task type, answer, correct (compared with answer key + required state), timed out, skipped, time to submit (s), interaction counts by type, error counts (see below), help/guide events count, assistant requests count, modalities used.
+1. `tasks.csv` — one row per participant × task: participant, condition, dashboardId, level, version, order position, taskId, task type, answer, correct (compared with answer key + required state), skipped, time to submit (s), interaction counts by type, error counts (see below), help/guide events count, assistant requests count, modalities used.
 2. `ai_responses.csv` — one row per assistant response: participant, dashboardId, level, taskId, modality, question, answer, status, highlights, provider, latency, prompt version, plus EMPTY columns `coder1_rating`, `coder2_rating` (correct / partially correct / incorrect / hallucinated) for manual coding.
 3. `questionnaires.csv` — one row per participant × dashboard: SUS score, difficulty, NASA-TLX subscales + raw total, help items; plus per-task SEQ in `seq.csv`.
-4. `discoverability.csv` — per participant × dashboard × interaction type (filter, cross-filter, tooltip, drill-down): used yes/no, time to first use, whether first use followed help/assistant within 30 s.
+4. `discoverability.csv` (RQ1) — one row per participant × hidden interaction (tooltip, extra_tooltip, cross_filter, drilldown, one per chart): used yes/no, time to first use, `hidden_count` for the dashboard, and `help_about_it` (none, assistant, guide, both) for help about that specific chart before first use.
+5. `participants.csv` — one row per participant: background answers, final reflections, finished or exited, and the step where they exited.
+
+`tasks.csv` also has: task category, views and difficulty; `outcome` (correct, incorrect, not_solved, exited); time on task; whether a reload restarted the task; `help_source` (none, guide, assistant, both); `modality_sequence` and number of switches.
 
 Error rules (TEAM INPUT NEEDED to confirm): wrong filter applied for a filter task; drill-down into a non-target category; ≥3 tooltip hovers on different marks without a filter in a find-value task (manual-summing workaround proxy).
 
 ### `analysis/models.R`
 Skeleton with:
-- `glmer(correct ~ condition * level + (1|participant) + (1|dashboardId), family = binomial)`
-- `lmer(log(time) ~ condition * level + (1|participant) + (1|dashboardId), subset = correct)`
-- `lmer(sus ~ condition * level + (1|participant) + (1|dashboardId))`
+- RQ1: `glmer(used ~ condition * hidden_count + (1|participant) + (1|dashboardId) + (1|interaction), family = binomial)`, and time to first use.
+- RQ2: `lmer(log(time) ~ condition * task_position + (1|participant) + (1|dashboardId) + (1|task_type))` on correct tasks, plus `correct` and `skipped`.
+- Secondary: `lmer(sus ~ condition * level + (1|participant) + (1|dashboardId))`
 - AI accuracy by level (from coded `ai_responses.csv`): `glmer(correct_ai ~ level + (1|participant) + (1|dashboardId), family = binomial)`
 - Modality count by level within the assistant condition.
 - Inter-rater agreement (Cohen's kappa) for AI response coding.
-- Plot: % correct by level, one line per condition.
+- Plot: % of hidden interactions discovered by number hidden, one line per condition.
 
 **Accept when**
 - Running the script on logs from 4 simulated sessions (generated by a test fixture) produces all tables with correct values for hand-checked rows.

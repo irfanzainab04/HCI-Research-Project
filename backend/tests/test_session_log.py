@@ -1,5 +1,6 @@
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import get_args
 
@@ -92,3 +93,12 @@ def test_event_names_match_typescript():
     ts = (Path(__file__).parents[2] / "frontend/src/types/log.ts").read_text(encoding="utf-8")
     block = re.search(r"LOG_EVENT_NAMES = \[(.*?)\]", ts, re.S).group(1)
     assert set(re.findall(r'"(\w+)"', block)) == set(get_args(LogEventName))
+
+
+def test_task_orders_are_valid_and_balanced_within_each_condition():
+    rows = list(load_assignment().values())
+    for row in rows:
+        assert sorted(row.taskOrder.split("-")) == ["1", "2", "3", "4"], row.participantCode
+    for condition in ("assistant", "guide"):
+        counts = Counter(r.taskOrder for r in rows if r.condition == condition)
+        assert len(counts) == 4 and len(set(counts.values())) == 1, counts

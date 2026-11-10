@@ -19,7 +19,7 @@ export default defineConfig({
       command: `${venvPython} -m uvicorn app.main:app --port 8775`,
       cwd: "../backend",
       url: "http://127.0.0.1:8775/api/health",
-      env: { LOG_DIR: "../logs/e2e" },
+      env: { LOG_DIR: "../logs/e2e", ASSISTANT_BACKEND: "stub" }, // tests never call a real model
     },
     {
       // Paired with the backend that outage.spec.ts starts and kills itself.

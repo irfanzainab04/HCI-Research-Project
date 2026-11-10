@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Logger } from "../logging/logger";
-import { POST_DASHBOARD, finalInstruments } from "../questionnaires/instruments";
+import { BACKGROUND, POST_DASHBOARD, finalInstruments } from "../questionnaires/instruments";
 import QuestionnaireStep from "../questionnaires/QuestionnaireStep";
 import type { SessionInfo } from "../types/log";
 import DashboardStep from "./DashboardStep";
+import ExitControl from "./ExitControl";
 import { buildSteps } from "./flow";
 import SessionSetup from "./SessionSetup";
+import TrainingStep from "./TrainingStep";
 
 const SAVED = "study.session";
 
@@ -45,6 +47,8 @@ function loggerFor(session: SessionInfo): Logger {
 /** Runs a participant through the whole session, one screen at a time. */
 export default function SessionApp() {
   const [progress, setProgress] = useState<Progress | null>(readProgress);
+  const [exited, setExited] = useState(false);
+  const exitDetails = useRef<(() => Record<string, unknown>) | null>(null);
   const update = (next: Progress | null) => {
     writeProgress(next);
     setProgress(next);
@@ -64,38 +68,68 @@ export default function SessionApp() {
     writeProgress(null);
   }, [atEnd, logger]);
 
+  if (exited) {
+    return (
+      <main className="screen" data-testid="session-exited">
+        <h1>Session ended</h1>
+        <p>Thank you. What you did so far has been saved. Please let the experimenter know.</p>
+      </main>
+    );
+  }
+
   if (!progress || !step || !logger) return <SessionSetup onStart={(s) => update({ session: s, step: 0, taskIndex: 0, awaitingSeq: false })} />;
 
   const next = () => update({ ...progress, step: progress.step + 1, taskIndex: 0, awaitingSeq: false });
   const setIndex = (taskIndex: number) => update({ ...progress, taskIndex });
 
-  switch (step.kind) {
-    case "consent":
-      return (
-        <main className="screen">
-          <h1>Before we begin</h1>
-          {/* TEAM INPUT NEEDED: final consent reminder wording */}
-          <p>Experimenter: confirm the participant has signed the consent form and that the screen recording has started.</p>
-          <button type="button" className="primary" data-testid="consent-continue" onClick={next}>Continue to practice</button>
-        </main>
-      );
-    case "dashboard":
-      return (
-        <DashboardStep key={step.dashboardId} session={progress.session} dashboardId={step.dashboardId} logger={logger} taskIndex={progress.taskIndex}
-          awaitingSeq={progress.awaitingSeq} onProgress={(taskIndex, awaitingSeq) => update({ ...progress, taskIndex, awaitingSeq })} onDone={next} />
-      );
-    case "questionnaires":
-      logger.setContext({ dashboardId: step.dashboardId, taskId: null });
-      return <QuestionnaireStep instruments={POST_DASHBOARD} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
-    case "final":
-      logger.setContext({ dashboardId: null, taskId: null });
-      return <QuestionnaireStep instruments={finalInstruments(session!.condition)} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
-    case "end":
-      return (
-        <main className="screen" data-testid="session-end">
-          <h1>Thank you</h1>
-          <p>The session is complete. Please let the experimenter know.</p>
-        </main>
-      );
-  }
+  const exit = () => {
+    logger.log("session_exit", { step: step.kind, stepIndex: progress.step, ...(exitDetails.current?.() ?? {}) });
+    void logger.drain();
+    update(null);
+    setExited(true);
+  };
+
+  const screen = () => {
+    switch (step.kind) {
+      case "consent":
+        return (
+          <main className="screen">
+            <h1>Before we begin</h1>
+            {/* TEAM INPUT NEEDED: final consent reminder wording */}
+            <p>Experimenter: confirm the participant has signed the consent form and that the audio and screen recordings have started. Remind the participant to think aloud throughout.</p>
+            <button type="button" className="primary" data-testid="consent-continue" onClick={next}>Continue</button>
+          </main>
+        );
+      case "background":
+        logger.setContext({ dashboardId: null, taskId: null });
+        return <QuestionnaireStep instruments={[BACKGROUND]} index={0} logger={logger} onIndex={setIndex} onDone={next} />;
+      case "training":
+        return <TrainingStep session={progress.session} logger={logger} onDone={next} />;
+      case "dashboard":
+        return (
+          <DashboardStep key={step.dashboardId} session={progress.session} dashboardId={step.dashboardId} logger={logger} taskIndex={progress.taskIndex}
+            awaitingSeq={progress.awaitingSeq} exitDetails={exitDetails} onProgress={(taskIndex, awaitingSeq) => update({ ...progress, taskIndex, awaitingSeq })} onDone={next} />
+        );
+      case "questionnaires":
+        logger.setContext({ dashboardId: step.dashboardId, taskId: null });
+        return <QuestionnaireStep instruments={POST_DASHBOARD} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
+      case "final":
+        logger.setContext({ dashboardId: null, taskId: null });
+        return <QuestionnaireStep instruments={finalInstruments(session!.condition)} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
+      case "end":
+        return (
+          <main className="screen" data-testid="session-end">
+            <h1>Thank you</h1>
+            <p>The session is complete. Please let the experimenter know.</p>
+          </main>
+        );
+    }
+  };
+
+  return (
+    <>
+      {screen()}
+      {step.kind !== "end" && <ExitControl onExit={exit} />}
+    </>
+  );
 }

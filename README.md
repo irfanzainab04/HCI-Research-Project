@@ -48,8 +48,9 @@ npm run dev
 Each session writes `logs/<code>.jsonl`. Re-entering a code that already has a log
 shows a warning first.
 
-**The assistant is a placeholder.** It answers from the description files only and
-says so on screen, because the AI model is not integrated yet. See
+The assistant calls the model set in `backend/.env` (Groq, with Ollama as fallback),
+so that file needs a Groq API key. Automated tests use an offline placeholder instead
+and never call a provider; set `ASSISTANT_BACKEND=stub` to use it by hand. See
 [docs/PILOT_CHECKLIST.md](docs/PILOT_CHECKLIST.md) for what remains before the pilot.
 
 ## Study content
@@ -65,6 +66,8 @@ says so on screen, because the AI model is not integrated yet. See
 
 Adding or changing a dashboard needs only these files, no component code.
 Drafts awaiting team review are listed in [docs/TEAM_INPUT_NEEDED.md](docs/TEAM_INPUT_NEEDED.md).
+[docs/PAPER_COMPARISON.md](docs/PAPER_COMPARISON.md) maps our study to the original paper, and
+[docs/EXPERIMENTER_PROTOCOL.md](docs/EXPERIMENTER_PROTOCOL.md) is the script for running a session.
 
 Scripts (run from the repo root with the backend venv's Python):
 
@@ -75,6 +78,7 @@ python scripts/make_assignment.py --n 48    # participant assignment table
 python scripts/logs_to_tables.py logs/ --out analysis/tables/   # analysis tables from real logs
 python scripts/simulate_sessions.py --n 48  # fake logs for trying the analysis (analysis/simulated_logs)
 python scripts/preflight.py                 # automated pre-pilot checks (after npm run build)
+python scripts/test_prompts.py --delay 22   # tests the prompt on the real model; uses API quota
 Rscript analysis/models.R analysis/tables   # statistical models (needs R, lme4, tidyverse)
 ```
 

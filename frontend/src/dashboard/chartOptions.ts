@@ -4,6 +4,9 @@ import type { ChartData } from "./aggregate";
 import { formatCategory, formatValue } from "./format";
 import { DIMMED_OPACITY, INK, SERIES_COLORS, SINGLE_SERIES_COLOR } from "./theme";
 
+/** Same cursor on every mark, so the cursor never signals which marks can be clicked. */
+const NO_CUE = "default";
+
 type CategoryData = Extract<ChartData, { kind: "category" }>;
 
 export interface TooltipHook {
@@ -21,13 +24,13 @@ function colorFor(name: string, order: string[] | null | undefined, fallbackInde
 }
 
 /**
- * @param selected category currently cross-filtered FROM this chart (others are dimmed)
+ * @param selected categories currently cross-filtered FROM this chart (others are dimmed)
  * @param drillLevel current drill depth (month formatting only applies at level 0)
  */
 export function buildOption(
   chart: ChartConfig,
   data: CategoryData,
-  selected: string | null,
+  selected: string[],
   onTooltip: TooltipHook,
   drillLevel = 0,
 ): Record<string, unknown> {
@@ -62,7 +65,7 @@ export function buildOption(
     },
   };
 
-  const opacity = (cat: string) => (selected !== null && cat !== selected ? DIMMED_OPACITY : 1);
+  const opacity = (cat: string) => (selected.length > 0 && !selected.includes(cat) ? DIMMED_OPACITY : 1);
   const textStyle = { fontFamily: "inherit" };
 
   if (isPie) {
@@ -75,6 +78,7 @@ export function buildOption(
       series: [
         {
           type: "pie",
+          cursor: NO_CUE,
           radius: ["42%", "68%"],
           center: ["50%", "45%"],
           label: { show: false },
@@ -116,10 +120,11 @@ export function buildOption(
     if (chart.type === "line") {
       return {
         type: "line",
+        cursor: NO_CUE,
         name: s.name,
         data: s.values.map((v, i) => ({
           value: v,
-          symbolSize: selected === data.categories[i] ? 14 : 9,
+          symbolSize: selected.includes(data.categories[i]) ? 14 : 9,
           itemStyle: { opacity: opacity(data.categories[i]) },
         })),
         symbol: "circle",
@@ -132,6 +137,7 @@ export function buildOption(
     const color = isStacked ? colorFor(s.name, chart.seriesOrder, si) : SINGLE_SERIES_COLOR;
     return {
       type: "bar",
+      cursor: NO_CUE,
       name: s.name,
       stack: isStacked ? "total" : undefined,
       barMaxWidth: 56,

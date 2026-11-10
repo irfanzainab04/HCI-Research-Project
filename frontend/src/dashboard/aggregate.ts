@@ -22,7 +22,7 @@ export function applyFilters(rows: Row[], filters: FilterConfig[], values: Recor
 export function applyCrossFilters(rows: Row[], crossFilters: CrossFilter[], chartId: string): Row[] {
   const active = crossFilters.filter((c) => c.chartId !== chartId);
   if (!active.length) return rows;
-  return rows.filter((row) => active.every((c) => String(row[c.field]) === c.value));
+  return rows.filter((row) => active.every((c) => c.values.includes(String(row[c.field]))));
 }
 
 // ---------------------------------------------------------------- aggregation

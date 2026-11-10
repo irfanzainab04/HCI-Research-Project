@@ -1,20 +1,20 @@
 taskId,correctAnswer,tolerance
 high_a_t1,101,0
 high_a_t2,"{""filters"": {""f_date"": [""2026-04-01"", ""2026-06-30""], ""f_department"": ""Engineering""}}",
-high_a_t3,Business,
+high_a_t3,Engineering,
 high_a_t4,Olga Dalton,
 high_b_t1,48,0
 high_b_t2,"{""filters"": {""f_date"": [""2026-04-01"", ""2026-06-30""], ""f_department"": ""Finance""}}",
-high_b_t3,HR,
+high_b_t3,Science,
 high_b_t4,Bea Lindgren,
 low_a_t1,220,0
 low_a_t2,"{""filters"": {""f_branch"": ""Hillcrest""}}",
 low_a_t3,Science,
-low_a_t4,October,
+low_a_t4,73,0
 low_b_t1,215,0
 low_b_t2,"{""filters"": {""f_cafeteria"": ""Library Café""}}",
 low_b_t3,Drinks,
-low_b_t4,March,
+low_b_t4,87,0
 med_a_t1,47,0
 med_a_t2,"{""filters"": {""f_date"": [""2026-04-01"", ""2026-06-30""], ""f_faculty"": ""Arts""}}",
 med_a_t3,Mobile app,

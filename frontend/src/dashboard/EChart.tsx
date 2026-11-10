@@ -1,9 +1,17 @@
 import { useMemo, useRef } from "react";
 import ReactECharts from "echarts-for-react";
 
+export interface ChartClick {
+  name: string;
+  seriesName?: string;
+  dataIndex: number;
+  /** ECharts wraps the browser's click event here; used to detect Ctrl+click. */
+  event?: { event?: { ctrlKey?: boolean; metaKey?: boolean } };
+}
+
 interface Props {
   option: Record<string, unknown>;
-  onClick: (params: { name: string; seriesName?: string; dataIndex: number }) => void;
+  onClick: (params: ChartClick) => void;
   onMouseOut: () => void;
 }
 
@@ -17,7 +25,7 @@ export default function EChart({ option, onClick, onMouseOut }: Props) {
 
   const events = useMemo(
     () => ({
-      click: (p: { name: string; seriesName?: string; dataIndex: number }) => handlers.current.onClick(p),
+      click: (p: ChartClick) => handlers.current.onClick(p),
       globalout: () => handlers.current.onMouseOut(),
     }),
     [],

@@ -2,6 +2,9 @@
   {
     "taskId": "high_a_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "hard",
     "prompt": "How many laptop requests were rejected?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "high_a_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Show only Engineering's requests from April to June.",
     "answerType": "state",
     "options": null,
@@ -26,7 +32,10 @@
   {
     "taskId": "high_a_t3",
     "type": "compare",
-    "prompt": "Which department has the highest number of rejected requests?",
+    "category": "interpret",
+    "views": 1,
+    "difficulty": "hard",
+    "prompt": "Which department has the highest average cost for its pending requests?",
     "answerType": "choice",
     "options": [
       "Arts",
@@ -41,7 +50,10 @@
   {
     "taskId": "high_a_t4",
     "type": "explore",
-    "prompt": "Open the list of requests for the 'ProBook 14' laptop. Who made the most expensive request?",
+    "category": "explore",
+    "views": 1,
+    "difficulty": "hard",
+    "prompt": "Who made the most expensive request for the 'ProBook 14' laptop?",
     "answerType": "text",
     "options": null,
     "requiredState": null

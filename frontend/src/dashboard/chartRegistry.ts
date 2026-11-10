@@ -8,6 +8,41 @@ export function getChartInstance(chartId: string): ECharts | undefined {
   return el ? getInstanceByDom(el) : undefined;
 }
 
+const PIE_LEGEND_HEIGHT = 28;
+
+/**
+ * Page rectangle of one chart part (x_axis, y_axis or legend), or null when the
+ * chart has no such part on screen. Axes come from the drawn plot area; the
+ * legend is the strip above the plot, or below a pie, as set in chartOptions.
+ */
+export function partBox(chartId: string, part: string): { left: number; top: number; right: number; bottom: number } | null {
+  const inst = getChartInstance(chartId);
+  if (!inst || inst.isDisposed()) return null;
+  // getModel() is internal to ECharts but stable; only used to locate the plot area.
+  const model = (inst as unknown as {
+    getModel(): { getComponent(type: string): { coordinateSystem?: { getRect(): { x: number; y: number; width: number; height: number } } } | undefined } | null;
+  }).getModel();
+  const plot = model?.getComponent("grid")?.coordinateSystem?.getRect();
+  const hasLegend = Boolean(model?.getComponent("legend"));
+  const page = inst.getDom().getBoundingClientRect();
+  const within = (left: number, top: number, right: number, bottom: number) => ({
+    left: page.left + left,
+    top: page.top + top,
+    right: page.left + right,
+    bottom: page.top + bottom,
+  });
+  const width = page.width;
+  const height = page.height;
+  if (part === "legend") {
+    if (!hasLegend) return null;
+    return plot ? within(0, 0, width, plot.y) : within(0, height - PIE_LEGEND_HEIGHT, width, height);
+  }
+  if (!plot) return null;
+  if (part === "x_axis") return within(plot.x, plot.y + plot.height, plot.x + plot.width, height);
+  if (part === "y_axis") return within(0, plot.y, plot.x, plot.y + plot.height);
+  return null;
+}
+
 type ItemLayout =
   | { x: number; y: number; width: number; height: number }
   | { cx: number; cy: number; r: number; r0: number; startAngle: number; endAngle: number }

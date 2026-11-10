@@ -45,6 +45,22 @@ def test_unknown_selected_ids_are_dropped():
     assert res["highlight"] == [good]
 
 
+def test_a_selected_chart_part_counts_as_its_chart():
+    element = next(e for e in load_description("high_a").elements if e.parts and e.parts.get("x_axis"))
+    res = ask(selected=[f"{element.elementId}:x_axis"], modality="lasso_chat").json()
+    assert res["status"] == "ok" and res["highlight"] == [element.elementId]
+
+
+def test_highlight_ids_include_only_parts_that_exist():
+    description = load_description("high_a")
+    with_axis = next(e for e in description.elements if e.parts and e.parts.get("x_axis"))
+    no_legend = next(e for e in description.elements if e.parts and e.parts.get("legend") is None)
+    ids = description.highlight_ids()
+    assert f"{with_axis.elementId}:x_axis" in ids
+    assert f"{no_legend.elementId}:legend" not in ids
+    assert "not_a_chart:x_axis" not in ids
+
+
 def test_guide_participants_are_refused():
     assert ask(participant=GUIDE).status_code == 403
 

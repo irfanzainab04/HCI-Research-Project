@@ -2,6 +2,9 @@
   {
     "taskId": "practice_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "easy",
     "prompt": "How many rentals started at the Library station?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "practice_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 1,
+    "difficulty": "easy",
     "prompt": "Show only electric bike rentals.",
     "answerType": "state",
     "options": null,

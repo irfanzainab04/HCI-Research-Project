@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { type Box, boundingBox, boxesIntersect } from "./text";
+import { partBox } from "../dashboard/chartRegistry";
+import { type Box, boundingBox, boxesIntersect, overlapShare } from "./text";
+
+const PART_SHARE = 0.6; // a lasso mostly inside one axis or legend selects just that part
 
 const elementBox = (e: Element): Box => {
   const r = e.getBoundingClientRect();
@@ -14,17 +17,34 @@ export function elementsInBox(box: Box): string[] {
     .map((e) => e.dataset.elementId!);
 }
 
+/** Narrows a selection of one chart to "chartId:part" when the lasso sits mostly on that part. */
+export function refineToPart(ids: string[], box: Box, partsOf: (elementId: string) => string[]): string[] {
+  if (ids.length !== 1) return ids;
+  for (const part of partsOf(ids[0])) {
+    const area = partBox(ids[0], part);
+    if (area && overlapShare(box, area) >= PART_SHARE) return [`${ids[0]}:${part}`];
+  }
+  return ids;
+}
+
+/** Page rectangle for an element, or for one part of a chart ("chartId:part"). */
+function targetBox(id: string): Box | null {
+  const [elementId, part] = id.split(":");
+  const element = findElement(elementId);
+  if (!element) return null;
+  return (part ? partBox(elementId, part) : null) ?? elementBox(element); // no such part drawn: outline the whole element
+}
+
 /** Outlines drawn above the dashboard so the charts are never re-rendered. */
 export function Outlines({ ids, kind, stamp }: { ids: string[]; kind: "selection" | "highlight"; stamp?: number }) {
   return (
     <>
       {ids.map((id) => {
-        const element = findElement(id);
-        if (!element) return null;
-        const r = element.getBoundingClientRect();
+        const r = targetBox(id);
+        if (!r) return null;
         return (
           <div key={`${id}-${stamp ?? 0}`} className={`outline outline-${kind}`} data-testid={`${kind}-${id}`}
-            style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
+            style={{ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top }} />
         );
       })}
     </>

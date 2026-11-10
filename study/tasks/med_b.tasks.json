@@ -2,6 +2,9 @@
   {
     "taskId": "med_b_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 3,
+    "difficulty": "medium",
     "prompt": "How many bookings in the Library building were made by staff?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "med_b_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Show only Engineering building bookings from April to June.",
     "answerType": "state",
     "options": null,
@@ -26,6 +32,9 @@
   {
     "taskId": "med_b_t3",
     "type": "compare",
+    "category": "interpret",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Which booking purpose is most common for Seminar rooms?",
     "answerType": "choice",
     "options": [
@@ -39,6 +48,9 @@
   {
     "taskId": "med_b_t4",
     "type": "explore",
+    "category": "lookup",
+    "views": 1,
+    "difficulty": "medium",
     "prompt": "Which room type has the longest average booking duration?",
     "answerType": "choice",
     "options": [

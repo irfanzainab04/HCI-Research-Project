@@ -82,6 +82,24 @@
   color: #1c5cab;
   font-size: 13px;
 }
+.assistant-info {
+  max-height: 180px;
+  overflow: auto;
+  margin: 0 14px 8px;
+  padding: 8px 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.assistant-info h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.assistant-info p {
+  margin: 0 0 4px;
+}
 .assistant-tools {
   display: flex;
   gap: 8px;

@@ -35,7 +35,8 @@ def respond(
 ) -> tuple[str, AssistStatus, list[str]]:
     """Returns (answer, status, element ids to highlight)."""
     by_id = {e.elementId: e for e in description.elements}
-    selected = [by_id[i] for i in selected_ids if i in by_id][:MAX_ELEMENTS]
+    whole_elements = [i.split(":", 1)[0] for i in selected_ids]  # "chart:x_axis" counts as its chart
+    selected = [by_id[i] for i in whole_elements if i in by_id][:MAX_ELEMENTS]
     elements = selected or _best_matches(question, description)
     if not elements:
         return (

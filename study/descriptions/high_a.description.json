@@ -41,25 +41,25 @@
     {
       "elementId": "c_status_bar", "kind": "chart", "title": "Requests by Status", "position": "top, second from left",
       "shows": "Bar chart of the number of requests in each status: pending, approved and rejected.",
-      "howToUse": "Hover a bar to see its count, total cost and average cost. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it.",
+      "howToUse": "Hover a bar to see its count, total cost and average cost. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Status", "y_axis": "Number of requests", "legend": null}
     },
     {
       "elementId": "c_priority_pie", "kind": "chart", "title": "Requests by Priority", "position": "top, centre",
       "shows": "Pie chart of requests by priority: low, medium and high.",
-      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it.",
+      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
     },
     {
       "elementId": "c_month_line", "kind": "chart", "title": "Requests by Month", "position": "top right",
       "shows": "Line chart of the number of requests in each month.",
-      "howToUse": "Hover a point to see its count and total cost. Click a point to filter all other charts to that month; click it again to clear it.",
+      "howToUse": "Hover a point to see its count and total cost. Click a point to filter all other charts to that month; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Month", "y_axis": "Number of requests", "legend": null}
     },
     {
       "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Requests by Department and Status", "position": "bottom left",
       "shows": "Stacked bar chart: one bar per department, split into pending, approved and rejected requests.",
-      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it.",
+      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Department", "y_axis": "Number of requests", "legend": "Status (colour)"}
     },
     {

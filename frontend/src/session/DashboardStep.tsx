@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import AssistantPanel from "../assistant/AssistantPanel";
 import DashboardView, { type DashboardHandle } from "../dashboard/DashboardView";
 import { getConfig, getTasks, loadData } from "../dashboard/studyFiles";
-import { CURRENT_TASK_KEY, guideUrl } from "../guide/GuidePage";
+import { openGuide, shareCurrentTask } from "../guide/GuidePage";
 import type { Logger } from "../logging/logger";
 import { SEQ } from "../questionnaires/instruments";
 import QuestionnaireForm from "../questionnaires/QuestionnaireForm";
@@ -10,14 +10,10 @@ import { logQuestionnaire } from "../questionnaires/QuestionnaireStep";
 import TaskRunner, { type TaskOutcome } from "../tasks/TaskRunner";
 import type { SessionInfo } from "../types/log";
 import type { Row } from "../types/study";
+import { orderTasks } from "./flow";
 
-function shareCurrentTask(taskId: string) {
-  try {
-    localStorage.setItem(CURRENT_TASK_KEY, taskId); // read by the guide tab for its log events
-  } catch {
-    // The guide then logs a null taskId; timestamps still place its events.
-  }
-}
+/** Lets the exit button record the dashboard state and time on the current task. */
+export type ExitDetails = MutableRefObject<(() => Record<string, unknown>) | null>;
 
 interface Props {
   session: SessionInfo;
@@ -25,14 +21,15 @@ interface Props {
   logger: Logger;
   taskIndex: number;
   awaitingSeq: boolean;
+  exitDetails: ExitDetails;
   onProgress: (taskIndex: number, awaitingSeq: boolean) => void;
   onDone: () => void;
 }
 
 /** One dashboard with its tasks, from dashboard_start to dashboard_end. */
-export default function DashboardStep({ session, dashboardId, logger, taskIndex, awaitingSeq, onProgress, onDone }: Props) {
+export default function DashboardStep({ session, dashboardId, logger, taskIndex, awaitingSeq, exitDetails, onProgress, onDone }: Props) {
   const config = getConfig(dashboardId)!;
-  const tasks = getTasks(dashboardId);
+  const tasks = orderTasks(getTasks(dashboardId), session.assignment.taskOrder);
   const task = tasks[taskIndex];
   const [rows, setRows] = useState<Row[] | null>(null);
   const handle = useRef<DashboardHandle>(null);
@@ -60,14 +57,24 @@ export default function DashboardStep({ session, dashboardId, logger, taskIndex,
     handle.current?.reset("task_start");
   }, [rows, task, taskIndex, awaitingSeq, logger]);
 
+  useEffect(() => {
+    exitDetails.current = () => ({
+      state: handle.current?.getDashboardState() ?? null,
+      elapsedMs: taskStartedAt.current ? Date.now() - taskStartedAt.current : null,
+      awaitingSeq,
+    });
+    return () => {
+      exitDetails.current = null;
+    };
+  }, [exitDetails, awaitingSeq]);
+
   const onEvent = useCallback((event: Parameters<Logger["log"]>[0], data: Record<string, unknown>) => logger.log(event, data), [logger]);
 
   const finishTask = (outcome: TaskOutcome) => {
     const state = handle.current?.getDashboardState() ?? null;
     const elapsedMs = Date.now() - taskStartedAt.current;
     if (outcome.kind === "submit") logger.log("task_submit", { answer: outcome.answer, state, elapsedMs });
-    else if (outcome.kind === "skip") logger.log("task_skip", { state, elapsedMs });
-    else logger.log("task_timeout", { state, elapsedMs });
+    else logger.log("task_skip", { state, elapsedMs, draftAnswer: outcome.draft });
     onProgress(taskIndex, true);
   };
 
@@ -85,9 +92,10 @@ export default function DashboardStep({ session, dashboardId, logger, taskIndex,
 
   return (
     <div className="session-dashboard">
-      {awaitingSeq && <section className="task-panel" aria-hidden="true" />}
-      {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask}
-        onOpenGuide={() => window.open(guideUrl(dashboardId, session.participantCode, session.condition), `study-guide-${dashboardId}`)} />}
+      <div className="session-side">
+        {!awaitingSeq && <TaskRunner key={task.taskId} task={task} position={taskIndex + 1} total={tasks.length} onFinish={finishTask}
+          onOpenGuide={() => openGuide(dashboardId, session.participantCode, session.condition)} />}
+      </div>
       <div className="session-dashboard-area" ref={area}>
         <DashboardView config={config} rows={rows} onEvent={onEvent} handleRef={handle} />
       </div>

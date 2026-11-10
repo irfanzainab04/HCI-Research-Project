@@ -2,6 +2,9 @@
   {
     "taskId": "low_b_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "easy",
     "prompt": "How many orders were placed at the North Hall cafeteria?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "low_b_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 1,
+    "difficulty": "easy",
     "prompt": "Show only the orders from the Library Café.",
     "answerType": "state",
     "options": null,
@@ -22,6 +28,9 @@
   {
     "taskId": "low_b_t3",
     "type": "compare",
+    "category": "interpret",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Which item category has the most orders at the Main Cafeteria?",
     "answerType": "choice",
     "options": [
@@ -36,22 +45,12 @@
   {
     "taskId": "low_b_t4",
     "type": "explore",
-    "prompt": "Across all cafeterias, in which month were the most orders placed?",
-    "answerType": "choice",
-    "options": [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ],
+    "category": "lookup",
+    "views": 1,
+    "difficulty": "easy",
+    "prompt": "Across all cafeterias, how many orders were placed in October?",
+    "answerType": "number",
+    "options": null,
     "requiredState": null
   }
 ]

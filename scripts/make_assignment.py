@@ -5,7 +5,7 @@ Usage (from the repo root):
     python scripts/make_assignment.py --n 60
 
 Writes study/assignment/assignment.csv with columns
-participantCode, condition, lowVersion, medVersion, highVersion, order
+participantCode, condition, lowVersion, medVersion, highVersion, order, taskOrder
 
 Balancing:
 - Conditions alternate (P01 assistant, P02 guide, ...), so they stay 50/50
@@ -14,6 +14,9 @@ Balancing:
   permutations) and version set (k + k // 6) % 4. The four version sets give
   every level 'a' and 'b' equally often, and every order meets every version
   set once per 24 participants.
+- Within each condition, the four task orders of a balanced Latin square rotate
+  so that every level order meets every task order once per 24 participants.
+  taskOrder lists task numbers in the order shown on every study dashboard.
 - The practice dashboard always comes first and is not listed here.
 """
 from __future__ import annotations
@@ -32,6 +35,8 @@ CONDITIONS = ["assistant", "guide"]
 ORDERS = ["-".join(p) for p in permutations(["low", "med", "high"])]
 # (low, med, high) versions; each level is 'a' in exactly two of the four sets.
 VERSION_SETS = [("a", "a", "a"), ("a", "b", "b"), ("b", "a", "b"), ("b", "b", "a")]
+# Balanced Latin square: each task appears once in each position and follows each other task once.
+TASK_ORDERS = ["1-2-4-3", "2-3-1-4", "3-4-2-1", "4-1-3-2"]
 
 
 def build(n: int) -> list[dict]:
@@ -47,6 +52,7 @@ def build(n: int) -> list[dict]:
             "medVersion": f"med_{med}",
             "highVersion": f"high_{high}",
             "order": ORDERS[k % 6],
+            "taskOrder": TASK_ORDERS[(k % 6 // 2 + k // 6) % 4],
         })
     return rows
 
@@ -71,7 +77,11 @@ def main() -> None:
         print(f"{level} by condition:")
         print(pd.crosstab(df[level], df["condition"]).to_string(), "\n")
     print("Level order by condition:")
-    print(pd.crosstab(df["order"], df["condition"]).to_string())
+    print(pd.crosstab(df["order"], df["condition"]).to_string(), "\n")
+    print("Task order by condition:")
+    print(pd.crosstab(df["taskOrder"], df["condition"]).to_string(), "\n")
+    print("Task order by level order (assistant condition):")
+    print(pd.crosstab(df[df.condition == "assistant"]["taskOrder"], df["order"]).to_string())
 
 
 if __name__ == "__main__":

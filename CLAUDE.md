@@ -7,13 +7,13 @@ This repository contains the software for an HCI research study. Read this file 
 A web app that runs one participant session of a user study. It extends the CHI 2026 paper "Hey Dashboard!" (Dhanoa et al.), which tested an LLM onboarding assistant ("Diana") on ONE Power BI dashboard. We test a Diana-style assistant across SIX dashboards at three complexity levels.
 
 Research questions the software must support:
-1. Does the AI assistant improve correctness and speed compared with a static guide?
-2. Does that advantage grow with dashboard complexity (low / medium / high)?
-3. Does the AI's answer accuracy drop as complexity increases?
-4. Do participants use more input modalities (chat, voice, lasso) on complex dashboards?
+1. (Main) Does on-demand AI guidance help people discover hidden affordances better than a static guide, and does the gap grow as more of the dashboard's functions are hidden?
+2. Does it improve initial learnability: time, errors and improvement across tasks?
+
+Complexity is measured as the number of hidden interactions on a dashboard (2 low, 5 medium, 12 high). Hidden interactions must have no visible cue. AI accuracy and modality use are logged as secondary results.
 
 Two conditions (between-subjects):
-- `guide` — static user guide only (opens in a separate browser tab).
+- `guide` — static user guide only (opens in a separate browser tab from a User guide button).
 - `assistant` — the same static guide PLUS the AI assistant (chat, push-to-talk voice, lasso selection, highlights). This mirrors the original paper.
 
 Each participant uses 3 of the 6 dashboards (one per level), in an order set by an assignment table.

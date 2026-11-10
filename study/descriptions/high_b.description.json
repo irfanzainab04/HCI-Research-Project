@@ -41,25 +41,25 @@
     {
       "elementId": "c_status_bar", "kind": "chart", "title": "Tickets by Status", "position": "top, second from left",
       "shows": "Bar chart of the number of tickets in each status: open, in progress and resolved.",
-      "howToUse": "Hover a bar to see its count, total time spent and average time spent. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it.",
+      "howToUse": "Hover a bar to see its count, total time spent and average time spent. Click a bar to filter all other charts to that status; click it again, or remove the chip in the filter bar, to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Status", "y_axis": "Number of tickets", "legend": null}
     },
     {
       "elementId": "c_priority_pie", "kind": "chart", "title": "Tickets by Priority", "position": "top, centre",
       "shows": "Pie chart of tickets by priority: low, medium and high.",
-      "howToUse": "Hover a slice to see its count and average time spent. Click a slice to filter all other charts to that priority; click it again to clear it.",
+      "howToUse": "Hover a slice to see its count and average time spent. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
     },
     {
       "elementId": "c_month_line", "kind": "chart", "title": "Tickets by Month", "position": "top right",
       "shows": "Line chart of the number of tickets opened in each month.",
-      "howToUse": "Hover a point to see its count and total time spent. Click a point to filter all other charts to that month; click it again to clear it.",
+      "howToUse": "Hover a point to see its count and total time spent. Click a point to filter all other charts to that month; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Month", "y_axis": "Number of tickets", "legend": null}
     },
     {
       "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Tickets by Department and Status", "position": "bottom left",
       "shows": "Stacked bar chart: one bar per department, split into open, in-progress and resolved tickets.",
-      "howToUse": "Hover a coloured segment to see the number of tickets and average time spent for that department and status. Click a bar to filter all other charts to that department; click it again to clear it.",
+      "howToUse": "Hover a coloured segment to see the number of tickets and average time spent for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Department", "y_axis": "Number of tickets", "legend": "Status (colour)"}
     },
     {

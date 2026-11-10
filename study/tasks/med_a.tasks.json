@@ -2,6 +2,9 @@
   {
     "taskId": "med_a_t1",
     "type": "find_value",
+    "category": "explore",
+    "views": 3,
+    "difficulty": "medium",
     "prompt": "How many registrations did Science faculty events receive from external attendees?",
     "answerType": "number",
     "options": null,
@@ -10,6 +13,9 @@
   {
     "taskId": "med_a_t2",
     "type": "apply_filter",
+    "category": "explore",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Show only Arts faculty registrations made from April to June.",
     "answerType": "state",
     "options": null,
@@ -26,6 +32,9 @@
   {
     "taskId": "med_a_t3",
     "type": "compare",
+    "category": "interpret",
+    "views": 2,
+    "difficulty": "medium",
     "prompt": "Which registration channel was used most for Workshop events?",
     "answerType": "choice",
     "options": [
@@ -38,6 +47,9 @@
   {
     "taskId": "med_a_t4",
     "type": "explore",
+    "category": "lookup",
+    "views": 1,
+    "difficulty": "medium",
     "prompt": "Which event type has the highest average ticket price?",
     "answerType": "choice",
     "options": [

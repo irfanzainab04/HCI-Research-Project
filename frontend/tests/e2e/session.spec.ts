@@ -1,6 +1,6 @@
 // Scripted full session: the JSONL file must contain every event type triggered.
 import { expect, test } from "@playwright/test";
-import { answerSeq, clearLog, clickMark, fillInstrument, fillPostDashboard, finishDashboard, hoverMark, loadConfig, readLog, startSession } from "./helpers";
+import { answerSeq, clearLog, clickMark, fillInstrument, fillPostDashboard, finishDashboard, firstDashboardOf, hoverMark, loadConfig, loadTasks, readLog, startSession, taskOrderOf } from "./helpers";
 
 test("full session writes every triggered event to the log", async ({ page }) => {
   test.setTimeout(180_000);
@@ -34,6 +34,7 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   await answerSeq(page);
   await finishDashboard(page, "high_a", 1);
   await fillPostDashboard(page);
+  await fillInstrument(page, "reflection");
   await fillInstrument(page, "comments");
   await expect(page.getByTestId("session-end")).toBeVisible();
 
@@ -42,7 +43,7 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   expect(log[0].event).toBe("session_start");
   expect(log[0].data).toMatchObject({ assignment: { participantCode: "P02" }, dataSeed: 42 });
   const types = new Set(log.map((e) => e.event));
-  for (const t of ["session_start", "session_end", "dashboard_start", "dashboard_end", "task_start", "task_submit", "task_skip",
+  for (const t of ["session_start", "session_end", "training_start", "training_end", "dashboard_start", "dashboard_end", "task_start", "task_submit", "task_skip",
     "filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click", "questionnaire_submit"] as const) {
     expect(types, t).toContain(t);
   }
@@ -55,6 +56,9 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   // Every questionnaire is in the log with item-level values.
   const q = log.filter((e) => e.event === "questionnaire_submit");
   expect(q.filter((e) => e.data.instrument === "SEQ")).toHaveLength(14);
+  expect(Object.keys(q.find((e) => e.data.instrument === "SEQ")!.data.responses as object).sort()).toEqual(["autonomy", "guidance", "seq"]);
+  expect(Object.keys(q.find((e) => e.data.instrument === "background")!.data.responses as object)).toHaveLength(7);
+  expect(q.find((e) => e.data.instrument === "reflection")!.data.responses).toEqual({ vs_usual: "A comment" });
   const sus = q.filter((e) => e.data.instrument === "SUS");
   expect(sus.map((e) => e.dashboardId)).toEqual(["low_a", "med_a", "high_a"]);
   expect(Object.keys(sus[0].data.responses as object)).toHaveLength(10);
@@ -83,6 +87,7 @@ test("full session in the assistant condition", async ({ page }) => {
     await fillPostDashboard(page);
   }
   await fillInstrument(page, "modality_preference");
+  await fillInstrument(page, "reflection");
   await fillInstrument(page, "comments");
   await expect(page.getByTestId("session-end")).toBeVisible();
 
@@ -112,19 +117,65 @@ test("a reload resumes the same task", async ({ page }) => {
   await expect(page.getByTestId("task-prompt")).toHaveText(current!);
 });
 
-test("the task times out at 180 s, is logged and moves on", async ({ page }) => {
+test("tasks have no time limit, no clock is shown and the time taken is recorded", async ({ page }) => {
   clearLog("P08");
   await page.clock.install();
   await startSession(page, "P08");
-  await expect(page.getByTestId("task-timer")).toContainText("0");
-  await page.clock.fastForward("02:58");
+  await expect(page.getByTestId("task-panel")).not.toContainText(/\d\d:\d\d/);
+  await page.getByTestId("answer").fill("12");
+  await page.clock.fastForward("10:00");
   await expect(page.getByTestId("task-panel")).toBeVisible();
-  await page.clock.fastForward("00:03");
+  await expect(page.getByTestId("answer")).toHaveValue("12");
+  await page.getByTestId("submit-task").click();
   await expect(page.getByTestId("questionnaire-SEQ")).toBeVisible();
-  await expect.poll(() => readLog("P08").filter((e) => e.event === "task_timeout").length, { timeout: 15_000 }).toBe(1);
-  const e = readLog("P08").find((x) => x.event === "task_timeout")!;
+  await page.clock.runFor(3000); // the logger flushes on a timer, which the fake clock controls
+  await expect.poll(() => readLog("P08").filter((e) => e.event === "task_submit").length, { timeout: 15_000 }).toBe(1);
+  const e = readLog("P08").find((x) => x.event === "task_submit")!;
   expect(e.taskId).toBe("practice_t1");
-  expect(e.data.elapsedMs as number).toBeGreaterThanOrEqual(180_000);
+  expect(e.data.elapsedMs as number).toBeGreaterThanOrEqual(600_000);
+});
+
+test("tasks appear in the order set for the participant and the position is logged", async ({ page }) => {
+  test.setTimeout(60_000);
+  clearLog("P07");
+  await startSession(page, "P07");
+  await finishDashboard(page, "practice");
+  const dashboard = firstDashboardOf("P07");
+  const expected = taskOrderOf("P07").map((n) => loadTasks(dashboard)[n - 1]);
+  await expect(page.getByTestId("task-prompt")).toHaveText(expected[0].prompt);
+  await expect.poll(() => readLog("P07").filter((e) => e.event === "task_start" && e.dashboardId === dashboard).length, { timeout: 10_000 }).toBe(1);
+  expect(readLog("P07").find((e) => e.event === "task_start" && e.dashboardId === dashboard)).toMatchObject({ taskId: expected[0].taskId, data: { position: 1 } });
+});
+
+test("the participant can exit at any point and the exit is logged", async ({ page }) => {
+  clearLog("P46"); // P46: guide
+  await startSession(page, "P46");
+  await page.getByTestId("exit-session").click();
+  await page.getByTestId("exit-cancel").click();
+  await expect(page.getByTestId("task-panel")).toBeVisible();
+
+  await page.getByTestId(`filter-${loadConfig("practice").filters[0].id}`).selectOption({ index: 1 });
+  await page.getByTestId("exit-session").click();
+  await page.getByTestId("exit-confirm").click();
+  await expect(page.getByTestId("session-exited")).toBeVisible();
+
+  await expect.poll(() => readLog("P46").some((e) => e.event === "session_exit"), { timeout: 10_000 }).toBe(true);
+  const e = readLog("P46").find((x) => x.event === "session_exit")!;
+  expect(e).toMatchObject({ taskId: "practice_t1", data: { step: "dashboard", state: { dashboardId: "practice" } } });
+  expect(e.data.elapsedMs).toEqual(expect.any(Number));
+
+  await page.reload();
+  await expect(page.getByTestId("participant-code")).toBeVisible(); // an exited session cannot resume
+});
+
+test("the exit button works on questionnaire screens and over the task question", async ({ page }) => {
+  clearLog("P48"); // P48: guide
+  await startSession(page, "P48");
+  await page.getByTestId("skip-task").click();
+  await expect(page.getByTestId("questionnaire-SEQ")).toBeVisible();
+  await page.getByTestId("exit-session").click();
+  await page.getByTestId("exit-confirm").click();
+  await expect(page.getByTestId("session-exited")).toBeVisible();
 });
 
 test("each task starts from the initial dashboard state", async ({ page }) => {

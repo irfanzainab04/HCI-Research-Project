@@ -113,6 +113,31 @@ for (const id of IDS) {
       }
     });
 
+    test("Ctrl+click selects more than one mark", async ({ page }) => {
+      const c = config.charts.find((ch) => ch.interactions.crossFilter && !ch.interactions.drilldown);
+      test.skip(!c, "no cross-filter chart on this dashboard");
+      await clickMark(page, c!.id, 0);
+      await page.keyboard.down("Control");
+      await clickMark(page, c!.id, 1);
+      await page.keyboard.up("Control");
+      expect((await state(page)).crossFilters[0].values).toHaveLength(2);
+      await expect(page.locator(".chip")).toHaveCount(1);
+      await clickMark(page, c!.id, 1); // a plain click narrows back to that one mark
+      expect((await state(page)).crossFilters[0].values).toHaveLength(1);
+    });
+
+    test("no visible cue gives away a hidden interaction", async ({ page }) => {
+      await expect(page.getByText("Click a bar to drill down")).toHaveCount(0);
+      for (const c of config.charts.filter((ch) => ["bar", "stackedBar", "line", "pie"].includes(ch.type))) {
+        const p = await mark(page, c.id);
+        await page.mouse.move(p.x, p.y);
+        await page.waitForTimeout(100);
+        const cursor = await page.locator(`[data-element-id="${c.id}"] .echarts-for-react > div`).first().evaluate((e) => (e as HTMLElement).style.cursor);
+        expect(cursor, c.id).toBe("default");
+        await page.mouse.move(2, 2);
+      }
+    });
+
     test("drill-down", async ({ page }) => {
       for (const c of config.charts.filter((ch) => ch.interactions.drilldown)) {
         await clickMark(page, c.id, 0);

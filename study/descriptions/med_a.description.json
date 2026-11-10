@@ -41,13 +41,13 @@
     {
       "elementId": "c_type_bar", "kind": "chart", "title": "Registrations by Event Type", "position": "bottom left",
       "shows": "Bar chart of the number of registrations for each event type, largest first.",
-      "howToUse": "Hover a bar to see its count and the average ticket price for that event type. Click a bar to filter the other charts to that event type; click it again, or remove the chip in the filter bar, to clear it.",
+      "howToUse": "Hover a bar to see its count and the average ticket price for that event type. Click a bar to filter the other charts to that event type; click it again, or remove the chip in the filter bar, to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": "Event type", "y_axis": "Number of registrations", "legend": null}
     },
     {
       "elementId": "c_channel_pie", "kind": "chart", "title": "Registrations by Channel", "position": "bottom centre",
       "shows": "Pie chart of how registrations were made: website, mobile app or front desk.",
-      "howToUse": "Hover a slice to see its count and average ticket price. Click a slice to filter the other charts to that channel; click it again to clear it.",
+      "howToUse": "Hover a slice to see its count and average ticket price. Click a slice to filter the other charts to that channel; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Registration channel"}
     },
     {

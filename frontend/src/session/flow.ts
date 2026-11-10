@@ -3,13 +3,21 @@ import type { SessionInfo } from "../types/log";
 
 export type Step =
   | { kind: "consent" }
+  | { kind: "background" }
+  | { kind: "training" }
   | { kind: "dashboard"; dashboardId: string; practice: boolean }
   | { kind: "questionnaires"; dashboardId: string }
   | { kind: "final" }
   | { kind: "end" };
 
+/** Puts a dashboard's tasks in the participant's order. Practice has fewer tasks and keeps its own order. */
+export function orderTasks<T>(tasks: T[], taskOrder: string): T[] {
+  const numbers = taskOrder.split("-").map(Number);
+  return tasks.length === numbers.length ? numbers.map((n) => tasks[n - 1]) : tasks;
+}
+
 export function buildSteps(session: Pick<SessionInfo, "sequence">): Step[] {
-  const steps: Step[] = [{ kind: "consent" }];
+  const steps: Step[] = [{ kind: "consent" }, { kind: "background" }, { kind: "training" }];
   for (const dashboardId of session.sequence) {
     const practice = dashboardId === "practice";
     steps.push({ kind: "dashboard", dashboardId, practice });

@@ -91,7 +91,7 @@ export default function FilterBar({ filters, charts, rows, values, crossFilters,
           const label = chart?.interactions.crossFilter?.label ?? c.field;
           return (
             <span key={c.chartId} className="chip" data-testid={`chip-${c.chartId}`}>
-              {label}: {formatCategory(c.value, chart?.xFormat)}
+              {label}: {c.values.map((v) => formatCategory(v, chart?.xFormat)).join(", ")}
               <button type="button" aria-label={`Remove ${label} selection`} onClick={() => onRemoveCrossFilter(c.chartId)}>
                 ×
               </button>

@@ -17,7 +17,16 @@ export function boxesIntersect(a: Box, b: Box): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 }
 
-export type AnswerPart = { text: string; elementId?: string };
+/** How much of `a` (0 to 1) lies inside `b`. An empty box scores 0. */
+export function overlapShare(a: Box, b: Box): number {
+  const area = (a.right - a.left) * (a.bottom - a.top);
+  if (area <= 0) return 0;
+  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return width > 0 && height > 0 ? (width * height) / area : 0;
+}
+
+export type AnswerPart ={ text: string; elementId?: string };
 
 /** Splits an answer so element titles can be shown as hoverable chips. Longest titles win. */
 export function splitAnswer(answer: string, titles: { title: string; elementId: string }[]): AnswerPart[] {

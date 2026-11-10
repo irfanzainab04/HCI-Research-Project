@@ -49,6 +49,6 @@ describe("study files (frontend view)", () => {
       expect(String(aggregate(matching, "count")), taskId).toBe(key[taskId]);
       checked++;
     }
-    expect(checked).toBe(7); // 6 study find_value tasks + 1 practice
+    expect(checked).toBe(9); // 6 study find_value tasks + 2 exact-value tasks + 1 practice
   });
 });

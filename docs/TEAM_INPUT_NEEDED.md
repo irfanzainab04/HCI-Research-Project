@@ -28,8 +28,8 @@ Four tasks per dashboard with the same goals at every level:
 |---|---|---|---|---|---|
 | t1 | `find_value` | read a number after filtering | 1 filter → KPI | 2 filters → KPI | cross-filter + drill bar tooltip |
 | t2 | `apply_filter` | put the dashboard in a required state | 1 dropdown | dropdown + date range | dropdown + date range |
-| t3 | `compare` | find the largest group | filter → bar chart | cross-filter → pie | stacked bar / cross-filter |
-| t4 | `explore` | use the level's distinctive feature | line chart peak | hidden tooltip info | drill-down to records |
+| t3 | `compare` | find the largest group | filter → bar chart | cross-filter → pie | hidden tooltip on the stacked bar |
+| t4 | `explore` | use the level's distinctive feature | hover for an exact value | hidden tooltip info | drill-down to records |
 
 **Decision needed:** the plan's example used `drill_down` as task 4's type, but
 low and medium dashboards have no drill-down. We named it `explore` and made it
@@ -57,8 +57,8 @@ by less than 3 %.
 - Medium-level tables show only a count column. An average column would have
   given away task 4's answer without the tooltip.
 - Cross-filters apply to every chart except the one clicked (that chart dims
-  the other marks instead). One selection per chart; clicking another mark in
-  the same chart replaces it.
+  the other marks instead). Clicking another mark in the same chart replaces the
+  selection; holding Ctrl while clicking adds or removes a mark, as in Power BI.
 - Drill-down charts do not cross-filter other charts; they do respond to
   filters and cross-filters from elsewhere.
 - Record tables are sortable by clicking a column heading (logged as
@@ -73,14 +73,14 @@ by less than 3 %.
   standard wording.
 - Practice tasks also ask the SEQ, so participants learn the form. Practice is
   left out of the analysis tables.
-- Skipped and timed-out tasks still get the SEQ.
-- A page reload restarts the current task and its 180 s timer.
+- Skipped tasks still get the SEQ.
+- A page reload restarts the current task and its time. `task_restarted` in `tasks.csv` marks these.
 
 ## 7. Scoring rules (Phase 8, please confirm)
 
 Implemented in `scripts/logs_to_tables.py`:
 
-- Skipped and timed-out tasks count as incorrect, even if the dashboard happened
+- Skipped tasks count as incorrect, even if the dashboard happened
   to be in the required state.
 - A state task is correct when the filters match exactly and no other filter is
   set. Cross-filters and drill-downs are ignored.
@@ -97,6 +97,64 @@ Implemented in `scripts/logs_to_tables.py`:
 - Answers are read aloud only for questions asked by voice, not typed ones.
 - Speech recognition is fixed to `en-US`.
 - Collapsing the assistant panel is not logged (no event for it in the schema).
+
+## 9. AI model limits and behaviour (Phase 6, please confirm)
+
+- Groq's free tier for `openai/gpt-oss-20b` allows 8,000 tokens per minute and
+  1,000 requests per day. One question uses about 1,000 to 2,400 tokens, so
+  several quick questions on a high-complexity dashboard can hit the limit. The
+  app then switches to Ollama, so the fallback model must be installed on the
+  study machine, and answers may differ in quality when it is used. The logs
+  record which provider answered.
+- If both providers fail, the participant sees "The assistant could not answer"
+  and can try again. The task timer keeps running.
+- The current prompt is `backend/app/prompts/v2.txt`. Changing its wording means
+  creating a new version and setting `PROMPT_VERSION`. It is frozen after the pilot.
+
+## 10. Research angle: hidden affordances and learnability (please review)
+
+RQ1 is discovery of hidden affordances, and RQ2 is initial learnability.
+
+- **Hidden interactions counted in RQ1:** hover for a value, hover for extra details,
+  cross-filter and drill-down. Complexity is how many a dashboard has (2, 5 or 12).
+  Ctrl+click and column sorting still work but are not counted, because no task needs them.
+- **Visible cues removed:** the drill-down hint is gone and every chart mark uses the
+  same cursor.
+- **Tasks rewritten (drafts):** `low_a_t4` and `low_b_t4` now need an exact value from
+  a hover. `high_a_t3` and `high_b_t3` now need the extra details in a tooltip.
+  `high_a_t4` and `high_b_t4` no longer say to open a list.
+- **Task order:** the `taskOrder` column in `assignment.csv` applies one order to all
+  three study dashboards for a participant.
+- **Equal training:** guide participants now practise using the guide, with the same
+  four-item checklist format as assistant participants.
+
+## 11. Matching the original paper (please review)
+
+See [PAPER_COMPARISON.md](PAPER_COMPARISON.md). These are drafts:
+
+- **Experimenter script:** the whole of [EXPERIMENTER_PROTOCOL.md](EXPERIMENTER_PROTOCOL.md).
+- **Background questions:** `BACKGROUND` in `frontend/src/questionnaires/instruments.ts`.
+  Age group and gender are personal data, so the consent form must cover them.
+- **After each task:** the guidance and autonomy items (`SEQ` in the same file).
+- **End of session:** the `reflection` questions in the same file.
+- **Training and exit wording:** `frontend/src/session/TrainingStep.tsx` and
+  `ExitControl.tsx`. The exit wording must match the consent form.
+- **Guide tips:** `GUIDE_TIPS` in `frontend/src/guide/guideContent.tsx`.
+- **Task coding:** the `category`, `views` and `difficulty` fields in
+  `study/tasks/*.tasks.json`. We coded our existing tasks and did not change them.
+  `compare` tasks are coded as `interpret`. The paper's interpretive tasks are
+  harder (for example, the smallest gap between two measures), so please decide
+  whether to add tasks of that kind.
+
+Decisions to confirm:
+
+- **No time limit:** tasks stay open until the participant submits, skips or exits,
+  and the time taken is recorded. Session length is therefore open-ended, so the
+  pilot must show how long sessions really take.
+- **Exits:** a task left through Exit session has a blank `correct`, not 0, and
+  `outcome` is `exited`. The team decides whether to keep or replace that participant.
+- **Guide use:** the guide opens from a button, so any guide event during a task
+  counts as use in `help_source`.
 
 ## Checks to run after editing study content
 

@@ -27,12 +27,23 @@ tasks <- with_factors(read_table("tasks"))
 questionnaires <- with_factors(read_table("questionnaires"))
 ai <- read_table("ai_responses") %>% mutate(level = factor(level, levels = LEVELS))
 
-# RQ1 and RQ2: correctness and speed, and whether the assistant's advantage grows with complexity.
-fit("Correctness", glmer(correct ~ condition * level + (1 | participant) + (1 | dashboardId), data = tasks, family = binomial))
-fit("Time on correct tasks", lmer(log(time_to_submit_s) ~ condition * level + (1 | participant) + (1 | dashboardId), data = filter(tasks, correct == 1)))
+discovery <- with_factors(read_table("discoverability")) %>% mutate(hidden_z = as.numeric(scale(hidden_count)))
+
+# RQ1 (main): does the assistant help people discover hidden interactions better than the
+# guide, and does that gap grow as more of the dashboard is hidden?
+fit("RQ1: hidden interaction used", glmer(used ~ condition * hidden_z + (1 | participant) + (1 | dashboardId) + (1 | interaction), data = discovery, family = binomial))
+fit("RQ1: time to first use", lmer(log(time_to_first_use_s) ~ condition * hidden_z + (1 | participant) + (1 | dashboardId) + (1 | interaction), data = filter(discovery, used == 1)))
+
+# RQ2: initial learnability. Do people get faster and more accurate from the first task to the last?
+learning <- filter(tasks, exited == 0, task_restarted == 0)
+fit("RQ2: time on correct tasks", lmer(log(time_on_task_s) ~ condition * task_position + (1 | participant) + (1 | dashboardId) + (1 | task_type), data = filter(learning, outcome == "correct")))
+fit("RQ2: correct", glmer(correct ~ condition * task_position + (1 | participant) + (1 | dashboardId) + (1 | task_type), data = learning, family = binomial))
+fit("RQ2: skipped", glmer(skipped ~ condition * task_position + (1 | participant) + (1 | dashboardId) + (1 | task_type), data = learning, family = binomial))
+
+# Secondary results, below. The data is logged either way.
 fit("SUS", lmer(sus ~ condition * level + (1 | participant) + (1 | dashboardId), data = questionnaires))
 
-# RQ3: AI answer accuracy by level, once two coders have rated ai_responses.csv.
+# Secondary: AI answer accuracy by level, once two coders have rated ai_responses.csv.
 coded <- ai %>% filter(!is.na(coder1_rating), coder1_rating != "")
 if (nrow(coded) > 0) {
   coded <- mutate(coded, correct_ai = as.integer(coder1_rating == "correct"))
@@ -52,7 +63,7 @@ if (nrow(coded) > 0) {
   cat("\nAI accuracy and kappa skipped: ai_responses.csv has no coder ratings yet.\n")
 }
 
-# RQ4: number of input modalities per dashboard, assistant condition only.
+# Secondary: number of input modalities per dashboard, assistant condition only.
 modalities <- tasks %>%
   filter(condition == "assistant") %>%
   separate_rows(modalities_used, sep = ";") %>%
@@ -64,12 +75,12 @@ modalities <- tasks %>%
   mutate(n_modalities = replace_na(n_modalities, 0L))
 fit("Modalities by level", glmer(n_modalities ~ level + (1 | participant) + (1 | dashboardId), data = modalities, family = poisson))
 
-# Plot: percent correct by level, one line per condition.
-percent <- tasks %>% group_by(condition, level) %>% summarise(percent_correct = 100 * mean(correct), .groups = "drop")
-plot <- ggplot(percent, aes(level, percent_correct, colour = condition, group = condition)) +
+# Plot: share of hidden interactions discovered, by how many the dashboard hides.
+percent <- discovery %>% group_by(condition, hidden_count) %>% summarise(percent_used = 100 * mean(used), .groups = "drop")
+plot <- ggplot(percent, aes(hidden_count, percent_used, colour = condition, group = condition)) +
   geom_line() +
   geom_point() +
   ylim(0, 100) +
-  labs(x = "Dashboard complexity", y = "% correct", colour = "Condition")
-ggsave(file.path(tables, "percent_correct.png"), plot, width = 6, height = 4, dpi = 150)
-cat("\nSaved", file.path(tables, "percent_correct.png"), "\n")
+  labs(x = "Hidden interactions on the dashboard", y = "% discovered", colour = "Condition")
+ggsave(file.path(tables, "discovery.png"), plot, width = 6, height = 4, dpi = 150)
+cat("\nSaved", file.path(tables, "discovery.png"), "\n")

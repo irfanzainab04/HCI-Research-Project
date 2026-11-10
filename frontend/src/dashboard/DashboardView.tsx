@@ -75,7 +75,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
   };
 
   const callbacks: ChartCallbacks = {
-    onMarkClick: (chartId, category, series) => {
+    onMarkClick: (chartId, category, series, additive) => {
       const chart = config.charts.find((c) => c.id === chartId)!;
       emit("chart_click", { chartId, category, series });
       const dd = chart.interactions.drilldown;
@@ -87,10 +87,13 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
       }
       const cf = chart.interactions.crossFilter;
       if (cf) {
-        const existing = stateRef.current.crossFilters.find((c) => c.chartId === chartId);
-        const action = !existing ? "add" : existing.value === category ? "remove" : "replace";
-        dispatch({ type: "toggleCrossFilter", chartId, field: cf.field, value: category });
-        emit("cross_filter", { chartId, field: cf.field, value: category, action });
+        const current = stateRef.current.crossFilters.find((c) => c.chartId === chartId)?.values ?? [];
+        const selected = current.includes(category);
+        let action = "add";
+        if (additive) action = selected ? "remove" : "add";
+        else if (current.length > 0) action = selected && current.length === 1 ? "remove" : "replace";
+        dispatch({ type: "toggleCrossFilter", chartId, field: cf.field, value: category, additive });
+        emit("cross_filter", { chartId, field: cf.field, value: category, action, multi: additive });
       }
     },
     onDrillBack: (chartId) => {
@@ -136,7 +139,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
             chart={chart}
             rows={rowsByChart[chart.id]}
             drillPath={state.drill[chart.id] ?? EMPTY}
-            selected={state.crossFilters.find((c) => c.chartId === chart.id)?.value ?? null}
+            selected={state.crossFilters.find((c) => c.chartId === chart.id)?.values ?? EMPTY}
             {...callbacks}
           />
         ))}

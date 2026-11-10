@@ -3,7 +3,7 @@ import { getDescription } from "../dashboard/studyFiles";
 import type { Logger } from "../logging/logger";
 import type { AssistMessage, AssistRequest, AssistResponse, Modality } from "../types/assist";
 import type { SessionInfo } from "../types/log";
-import { LassoOverlay, Outlines, useHighlights } from "./overlays";
+import { LassoOverlay, Outlines, refineToPart, useHighlights } from "./overlays";
 import { type Box, isTypingTarget, splitAnswer } from "./text";
 import { speak, stopSpeaking, usePushToTalk } from "./voice";
 import "./assistant.css";
@@ -24,16 +24,22 @@ async function askAssistant(body: AssistRequest): Promise<AssistResponse> {
   return res.json();
 }
 
+export type AssistantActivity = Modality | "lasso";
+
+const PART_NAMES: Record<string, string> = { x_axis: "horizontal axis", y_axis: "vertical axis", legend: "legend" };
+
 interface Props {
   session: SessionInfo;
   dashboardId: string;
   taskId: string | null;
   logger: Logger;
   dashboardArea: () => HTMLElement | null;
+  /** Reports each way of asking that was used; the training screen ticks these off. */
+  onActivity?: (activity: AssistantActivity) => void;
 }
 
 /** Chat, voice and lasso for the assistant condition. */
-export default function AssistantPanel({ session, dashboardId, taskId, logger, dashboardArea }: Props) {
+export default function AssistantPanel({ session, dashboardId, taskId, logger, dashboardArea, onActivity }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -46,10 +52,10 @@ export default function AssistantPanel({ session, dashboardId, taskId, logger, d
   const nextId = useRef(1);
   const listEnd = useRef<HTMLDivElement>(null);
 
-  const titles = useMemo(
-    () => (getDescription(dashboardId)?.elements ?? []).map((e) => ({ title: e.title, elementId: e.elementId })),
-    [dashboardId],
-  );
+  const elements = useMemo(() => getDescription(dashboardId)?.elements ?? [], [dashboardId]);
+  const titles = useMemo(() => elements.map((e) => ({ title: e.title, elementId: e.elementId })), [elements]);
+  const partsOf = (elementId: string) =>
+    Object.entries(elements.find((e) => e.elementId === elementId)?.parts ?? {}).filter(([, label]) => label).map(([part]) => part);
 
   const showHighlights = (ids: string[], source: "answer" | "chip") => {
     if (ids.length === 0) return;
@@ -60,6 +66,7 @@ export default function AssistantPanel({ session, dashboardId, taskId, logger, d
   const ask = async (question: string, inputMode: "chat" | "voice") => {
     const modality = (selected.length ? `lasso_${inputMode}` : inputMode) as Modality;
     const selectedElementIds = selected;
+    onActivity?.(modality);
     const history = messages.slice(-HISTORY_LENGTH).map(({ role, content }) => ({ role, content }));
     setSelected([]);
     setNotice(null);
@@ -145,10 +152,21 @@ export default function AssistantPanel({ session, dashboardId, taskId, logger, d
   };
 
   const onLasso = (ids: string[], box: Box) => {
+    const refined = refineToPart(ids, box, partsOf);
     setLassoArea(null);
-    setSelected(ids);
-    logger.log("lasso_select", { elementIds: ids, box });
+    setSelected(refined);
+    logger.log("lasso_select", { elementIds: refined, box });
+    if (refined.length > 0) logger.log("info_box_shown", { elementIds: refined });
+    onActivity?.("lasso");
   };
+
+  const infoBoxes = selected.flatMap((id) => {
+    const [elementId, part] = id.split(":");
+    const element = elements.find((e) => e.elementId === elementId);
+    if (!element) return [];
+    const heading = part ? `${element.title}: ${PART_NAMES[part] ?? part} (${element.parts?.[part]})` : element.title;
+    return [{ id, heading, shows: element.shows, howToUse: element.howToUse }];
+  });
 
   const toggleLasso = () => {
     if (lassoArea) setLassoArea(null);
@@ -192,6 +210,17 @@ export default function AssistantPanel({ session, dashboardId, taskId, logger, d
       </div>
       {notice && <p className="form-error" role="alert">{notice}</p>}
       {selected.length > 0 && <p className="assistant-selection" data-testid="selection-note">{selected.length} selected. Your next question is about {selected.length === 1 ? "it" : "them"}.</p>}
+      {infoBoxes.length > 0 && (
+        <div className="assistant-info" data-testid="info-box">
+          {infoBoxes.map((b) => (
+            <div key={b.id}>
+              <h3>{b.heading}</h3>
+              <p>{b.shows}</p>
+              <p>{b.howToUse}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="assistant-tools">
         <button type="button" data-testid="lasso-toggle" aria-pressed={lassoArea !== null} onClick={toggleLasso}>{lassoArea ? "Cancel selection" : "Select area"}</button>
         {voice.available && (

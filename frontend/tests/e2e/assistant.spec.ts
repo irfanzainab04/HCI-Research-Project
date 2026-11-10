@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import type { DashboardDescription } from "../../src/types/study";
-import { clearLog, loadConfig, readLog, startSession } from "./helpers";
+import { clearLog, loadConfig, reachTraining, readLog, startSession } from "./helpers";
 
 const IDS = ["practice", "low_a", "low_b", "med_a", "med_b", "high_a", "high_b"];
 const description = (id: string): DashboardDescription =>
@@ -101,6 +101,82 @@ IDS.forEach((id, i) => {
   });
 }
 );
+
+/** Drags a lasso across the given fractions of a chart's box. */
+async function lasso(page: Page, elementId: string, from: [number, number], to: [number, number]) {
+  const box = (await page.locator(`[data-element-id="${elementId}"]`).boundingBox())!;
+  await page.getByTestId("lasso-toggle").click();
+  await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1]);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], { steps: 4 });
+  await page.mouse.up();
+}
+
+test("training asks the participant to try each way of asking before starting", async ({ page }) => {
+  test.setTimeout(60_000);
+  clearLog("P45"); // P45: assistant
+  await scriptVoice(page);
+  await reachTraining(page, "P45");
+  const element = description("practice").elements.find((e) => e.kind === "chart")!;
+  const start = page.getByTestId("training-continue");
+  await expect(start).toBeDisabled();
+
+  await page.getByTestId("chat-input").fill(`Tell me about ${element.title}`);
+  await page.getByTestId("chat-send").click();
+  await expect(page.getByTestId("training-chat")).toHaveAttribute("data-done", "true");
+
+  await page.evaluate((t) => { (window as unknown as { __spoken: string }).__spoken = t; }, `Tell me about ${element.title}`);
+  await page.getByTestId("voice-button").hover();
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.getByTestId("training-voice")).toHaveAttribute("data-done", "true");
+
+  await page.locator(".chart-card").first().waitFor();
+  await page.waitForTimeout(500);
+  await lasso(page, element.elementId, [0.2, 0.3], [0.8, 0.6]);
+  await expect(page.getByTestId("training-lasso")).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("info-box")).toContainText(element.shows);
+  await expect(start).toBeDisabled();
+
+  await page.getByTestId("chat-input").fill("what is this?");
+  await page.getByTestId("chat-send").click();
+  await expect(page.getByTestId("training-combined")).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("info-box")).toHaveCount(0);
+  await start.click();
+  await expect(page.getByTestId("task-panel")).toBeVisible();
+
+  await expect.poll(() => readLog("P45").some((e) => e.event === "training_end"), { timeout: 10_000 }).toBe(true);
+  const end = readLog("P45").find((e) => e.event === "training_end")!;
+  expect(end.data).toMatchObject({ override: false });
+  expect((end.data.tried as string[]).sort()).toEqual(["chat", "combined", "lasso", "voice"]);
+  expect(readLog("P45").find((e) => e.event === "info_box_shown")!.data.elementIds).toEqual([element.elementId]);
+});
+
+test("a highlight can target one axis, and a lasso on an axis selects just that axis", async ({ page }) => {
+  test.setTimeout(60_000);
+  clearLog("P47"); // P47: assistant
+  await onlyDashboard(page, "low_a");
+  const part = "c_genre_bar:x_axis";
+  await page.route("**/api/assist", (route) => route.fulfill({ json: {
+    answer: "Look along the bottom.", status: "ok", highlight: [part], provider: "stub", latencyMs: 1, promptVersion: "stub",
+  } }));
+  await startSession(page, "P47");
+  await expect(page.locator(".chart-card")).toHaveCount(3);
+  await page.waitForTimeout(600);
+
+  await page.getByTestId("chat-input").fill("Where are the genres?");
+  await page.getByTestId("chat-send").click();
+  const card = (await page.locator('[data-element-id="c_genre_bar"]').boundingBox())!;
+  const outline = page.getByTestId(`highlight-${part}`);
+  await expect(outline).toBeVisible();
+  const box = (await outline.boundingBox())!;
+  expect(box.height).toBeLessThan(card.height / 2);
+  expect(box.y).toBeGreaterThan(card.y + card.height / 2);
+
+  await lasso(page, "c_genre_bar", [0.3, (box.y + box.height / 2 - card.y) / card.height], [0.7, (box.y + box.height - 2 - card.y) / card.height]);
+  await expect(page.getByTestId(`selection-${part}`)).toBeVisible();
+  await expect(page.getByTestId("info-box")).toContainText("horizontal axis");
+});
 
 test("guide participants never see the assistant", async ({ page }) => {
   clearLog("P16");

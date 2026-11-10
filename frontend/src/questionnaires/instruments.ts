@@ -1,6 +1,7 @@
 // Questionnaire definitions. Forms are generated from these, so wording changes happen here only.
 // SUS (Brooke, 1996), SEQ and NASA-TLX use their standard wording.
-// TEAM INPUT NEEDED: difficulty item, modality preference options and comment prompt are drafts.
+// TEAM INPUT NEEDED: background items, guidance/autonomy items, difficulty item, modality preference
+// options, reflection questions and comment prompt are drafts.
 import type { Condition } from "../types/log";
 
 export type Item =
@@ -18,10 +19,35 @@ export interface Instrument {
 
 export type Responses = Record<string, number | string>;
 
+const NOVICE_EXPERT = { min: 1, max: 5, lowLabel: "Novice", highLabel: "Expert" };
+const NEVER_OFTEN = { min: 1, max: 5, lowLabel: "Never", highLabel: "Very often" };
+
+/** Prior experience, as asked before the tasks in the original study. No names or contact details. */
+export const BACKGROUND: Instrument = {
+  id: "background",
+  title: "About you",
+  intro: "These questions help us understand your experience. You can choose not to say.",
+  items: [
+    { id: "age_group", kind: "choice", text: "Your age group", options: ["18-24", "25-34", "35-44", "45-54", "55 or over", "Prefer not to say"] },
+    { id: "gender", kind: "choice", text: "Your gender", options: ["Female", "Male", "Non-binary", "Another gender", "Prefer not to say"] },
+    { id: "vis_experience", kind: "scale", text: "Your experience reading charts and data visualizations", ...NOVICE_EXPERT },
+    { id: "dashboard_experience", kind: "scale", text: "Your experience using dashboards (such as Power BI or Tableau)", ...NOVICE_EXPERT },
+    { id: "onboarding_experience", kind: "choice", text: "How have you most often learned to use a new dashboard or data tool?", options: ["Video tutorials", "Written documentation", "Online meetings", "In-person sessions", "Step-by-step tutorials in the tool", "Figuring it out myself", "I have not had to"] },
+    { id: "ai_chat_use", kind: "scale", text: "How often do you use AI assistants by typing (such as ChatGPT or Copilot)?", ...NEVER_OFTEN },
+    { id: "ai_voice_use", kind: "scale", text: "How often do you use voice assistants or talk to an AI?", ...NEVER_OFTEN },
+  ],
+};
+
+const AGREE_7 = { min: 1, max: 7, lowLabel: "Strongly disagree", highLabel: "Strongly agree" };
+
 export const SEQ: Instrument = {
   id: "SEQ",
   title: "About that task",
-  items: [{ id: "seq", kind: "scale", text: "Overall, how difficult or easy was this task?", min: 1, max: 7, lowLabel: "Very difficult", highLabel: "Very easy" }],
+  items: [
+    { id: "seq", kind: "scale", text: "Overall, how difficult or easy was this task?", min: 1, max: 7, lowLabel: "Very difficult", highLabel: "Very easy" },
+    { id: "guidance", kind: "scale", text: "I had as much guidance as I needed for this task.", ...AGREE_7 },
+    { id: "autonomy", kind: "scale", text: "I felt in control of how I solved this task.", ...AGREE_7 },
+  ],
 };
 
 const SUS_ITEMS = [
@@ -90,8 +116,15 @@ const COMMENTS: Instrument = {
   items: [{ id: "comment", kind: "text", text: "Is there anything you would like to tell us about the session? (optional)", optional: true }],
 };
 
+const USUAL_ONBOARDING = { id: "vs_usual", kind: "text", text: "How did this help compare with the way you usually learn a new dashboard? (optional)", optional: true } as const;
+
+function reflection(condition: Condition): Instrument {
+  const switching = { id: "switch_reason", kind: "text", text: "If you switched between typing, speaking and selecting an area, what made you switch? (optional)", optional: true } as const;
+  return { id: "reflection", title: "Looking back", items: condition === "assistant" ? [USUAL_ONBOARDING, switching] : [USUAL_ONBOARDING] };
+}
+
 export function finalInstruments(condition: Condition): Instrument[] {
-  return condition === "assistant" ? [MODALITY, COMMENTS] : [COMMENTS];
+  return condition === "assistant" ? [MODALITY, reflection(condition), COMMENTS] : [reflection(condition), COMMENTS];
 }
 
 /** Standard SUS score (0-100) from the ten 1-5 item responses. */

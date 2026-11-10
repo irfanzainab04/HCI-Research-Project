@@ -66,7 +66,9 @@ def answer_key_not_bundled() -> str | None:
 
 def real_assistant_connected() -> str | None:
     if config.ASSISTANT_BACKEND == "stub":
-        return "the assistant is still the placeholder; do not run participants until the model is integrated"
+        return "ASSISTANT_BACKEND is stub; do not run participants on the placeholder"
+    if not config.LLM_PRIMARY_API_KEY:
+        return "LLM_PRIMARY_API_KEY is empty in backend/.env"
     return None
 
 

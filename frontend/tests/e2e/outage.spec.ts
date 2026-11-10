@@ -4,7 +4,7 @@ import { execSync, spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { loadConfig, readLog } from "./helpers";
+import { loadConfig, readLog, startSession } from "./helpers";
 
 const PORT = 8776;
 const backendDir = path.resolve(process.cwd(), "../backend");
@@ -13,7 +13,7 @@ const python = path.join(backendDir, process.platform === "win32" ? ".venv/Scrip
 function startBackend(logDir: string): ChildProcess {
   return spawn(python, ["-m", "uvicorn", "app.main:app", "--port", String(PORT)], {
     cwd: backendDir,
-    env: { ...process.env, LOG_DIR: logDir },
+    env: { ...process.env, LOG_DIR: logDir, ASSISTANT_BACKEND: "stub" },
     stdio: "ignore",
   });
 }
@@ -39,11 +39,7 @@ test("no events are lost while the backend is down for 10 s", async ({ page }) =
   let backend = startBackend(logDir);
   try {
     await waitForHealth();
-    await page.goto("http://127.0.0.1:5184/");
-    await page.getByTestId("participant-code").fill("P06");
-    await page.getByTestId("start-session").click();
-    await page.getByTestId("consent-continue").click();
-    await expect(page.getByTestId("task-panel")).toBeVisible();
+    await startSession(page, "P06", "http://127.0.0.1:5184/");
     await expect.poll(() => readLog("P06", logDir).some((e) => e.event === "task_start")).toBe(true);
 
     kill(backend);

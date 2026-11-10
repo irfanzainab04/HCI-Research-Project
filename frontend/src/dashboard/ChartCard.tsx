@@ -6,7 +6,7 @@ import EChart from "./EChart";
 import { formatValue } from "./format";
 
 export interface ChartCallbacks {
-  onMarkClick: (chartId: string, category: string, series: string | null) => void;
+  onMarkClick: (chartId: string, category: string, series: string | null, additive: boolean) => void;
   onDrillBack: (chartId: string) => void;
   onTooltip: (chartId: string, category: string, series: string | null) => void;
   onTooltipEnd: (chartId: string) => void;
@@ -17,7 +17,7 @@ interface Props extends ChartCallbacks {
   chart: ChartConfig;
   rows: Row[];
   drillPath: string[];
-  selected: string | null;
+  selected: string[];
 }
 
 export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: Props) {
@@ -45,20 +45,14 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
     >
       <header className="chart-header">
         <h3>{chart.title}</h3>
-        {dd && (
+        {dd && drillPath.length > 0 && (
           <nav className="drill-nav" aria-label="Drill-down path">
-            {drillPath.length > 0 ? (
-              <>
-                <button type="button" className="drill-back" onClick={() => cb.onDrillBack(chart.id)}>
-                  ← Back
-                </button>
-                <span className="drill-path" data-testid={`drill-path-${chart.id}`}>
-                  {["All", ...drillPath].join(" › ")}
-                </span>
-              </>
-            ) : (
-              <span className="drill-hint">Click a bar to drill down</span>
-            )}
+            <button type="button" className="drill-back" onClick={() => cb.onDrillBack(chart.id)}>
+              ← Back
+            </button>
+            <span className="drill-path" data-testid={`drill-path-${chart.id}`}>
+              {["All", ...drillPath].join(" › ")}
+            </span>
           </nav>
         )}
       </header>
@@ -118,7 +112,12 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
             <EChart
               option={option!}
               onClick={(p) =>
-                cb.onMarkClick(chart.id, data.categories[p.dataIndex] ?? p.name, chart.type === "stackedBar" ? p.seriesName ?? null : null)
+                cb.onMarkClick(
+                  chart.id,
+                  data.categories[p.dataIndex] ?? p.name,
+                  chart.type === "stackedBar" ? p.seriesName ?? null : null,
+                  Boolean(p.event?.event?.ctrlKey || p.event?.event?.metaKey),
+                )
               }
               onMouseOut={() => cb.onTooltipEnd(chart.id)}
             />
