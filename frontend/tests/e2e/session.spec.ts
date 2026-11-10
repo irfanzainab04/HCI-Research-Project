@@ -1,6 +1,6 @@
 // Scripted full session: the JSONL file must contain every event type triggered.
 import { expect, test } from "@playwright/test";
-import { answerSeq, clearLog, clickMark, fillInstrument, fillPostDashboard, finishDashboard, firstDashboardOf, hoverMark, loadConfig, loadTasks, readLog, startSession, taskOrderOf } from "./helpers";
+import { answerSeq, clearLog, clickMark, fillAwareness, fillInstrument, fillPostDashboard, finishDashboard, firstDashboardOf, hoverMark, loadConfig, loadTasks, readLog, startSession, taskOrderOf } from "./helpers";
 
 test("full session writes every triggered event to the log", async ({ page }) => {
   test.setTimeout(180_000);
@@ -34,6 +34,7 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   await answerSeq(page);
   await finishDashboard(page, "high_a", 1);
   await fillPostDashboard(page);
+  await fillAwareness(page, ["low_a", "med_a", "high_a"]);
   await fillInstrument(page, "reflection");
   await fillInstrument(page, "comments");
   await expect(page.getByTestId("session-end")).toBeVisible();
@@ -68,6 +69,12 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   expect(q.find((e) => e.data.instrument === "comments")!.data.responses).toEqual({ comment: "A comment" });
   expect(q.some((e) => e.data.instrument === "modality_preference")).toBe(false);
 
+  // The awareness check comes only after every dashboard, one form each.
+  const awareness = log.filter((e) => e.event === "questionnaire_submit" && e.data.instrument === "awareness");
+  expect(awareness.map((e) => e.dashboardId)).toEqual(["low_a", "med_a", "high_a"]);
+  expect(Object.keys(awareness[0].data.responses as object)).toHaveLength(6);
+  expect(awareness[0].ts > log.filter((e) => e.event === "dashboard_end").at(-1)!.ts).toBe(true);
+
   // Automatic resets are marked, so analysis does not count them as participant actions.
   const resets = log.filter((e) => e.event === "reset").map((e) => e.data.source);
   expect(resets.filter((s) => s === "user")).toHaveLength(1);
@@ -86,6 +93,7 @@ test("full session in the assistant condition", async ({ page }) => {
     await finishDashboard(page, id);
     await fillPostDashboard(page);
   }
+  await fillAwareness(page, ["low_a", "med_a", "high_a"]);
   await fillInstrument(page, "modality_preference");
   await fillInstrument(page, "reflection");
   await fillInstrument(page, "comments");

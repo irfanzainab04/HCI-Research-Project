@@ -31,6 +31,7 @@ discovery <- with_factors(read_table("discoverability")) %>% mutate(hidden_z = a
 
 # RQ1 (main): does the assistant help people discover hidden interactions better than the
 # guide, and does that gap grow as more of the dashboard is hidden?
+fit("RQ1 (primary): used and aware of it", glmer(used_and_aware ~ condition * hidden_z + (1 | participant) + (1 | dashboardId) + (1 | interaction), data = filter(discovery, !is.na(used_and_aware)), family = binomial))
 fit("RQ1: hidden interaction used", glmer(used ~ condition * hidden_z + (1 | participant) + (1 | dashboardId) + (1 | interaction), data = discovery, family = binomial))
 fit("RQ1: time to first use", lmer(log(time_to_first_use_s) ~ condition * hidden_z + (1 | participant) + (1 | dashboardId) + (1 | interaction), data = filter(discovery, used == 1)))
 
@@ -75,12 +76,12 @@ modalities <- tasks %>%
   mutate(n_modalities = replace_na(n_modalities, 0L))
 fit("Modalities by level", glmer(n_modalities ~ level + (1 | participant) + (1 | dashboardId), data = modalities, family = poisson))
 
-# Plot: share of hidden interactions discovered, by how many the dashboard hides.
-percent <- discovery %>% group_by(condition, hidden_count) %>% summarise(percent_used = 100 * mean(used), .groups = "drop")
+# Plot: share of hidden interactions used and known about, by how many the dashboard hides.
+percent <- discovery %>% filter(!is.na(used_and_aware)) %>% group_by(condition, hidden_count) %>% summarise(percent_used = 100 * mean(used_and_aware), .groups = "drop")
 plot <- ggplot(percent, aes(hidden_count, percent_used, colour = condition, group = condition)) +
   geom_line() +
   geom_point() +
   ylim(0, 100) +
-  labs(x = "Hidden interactions on the dashboard", y = "% discovered", colour = "Condition")
+  labs(x = "Hidden interactions on the dashboard", y = "% used and aware", colour = "Condition")
 ggsave(file.path(tables, "discovery.png"), plot, width = 6, height = 4, dpi = 150)
 cat("\nSaved", file.path(tables, "discovery.png"), "\n")

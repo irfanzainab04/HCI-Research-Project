@@ -198,6 +198,7 @@ Event types:
 - Before the tasks: background (age group, gender, visualization, dashboard, onboarding and AI experience).
 - After each task: SEQ (Single Ease Question, 1–7), plus guidance and autonomy items (1–7).
 - After each dashboard: SUS (10 items, standard wording), perceived difficulty (1–7), raw NASA-TLX (6 subscales, 0–100 sliders), help questions (3 items, 1–7: "The help was easy to access", "The help told me what I needed", "I trusted the help").
+- After all three dashboards: awareness check, one form per dashboard (six statements, Yes / No / Not sure). It must come after every dashboard so it cannot teach a feature still to be discovered.
 - End of session: modality preference question (assistant condition only), reflection questions and a free-text comment box. The interview itself is done by the experimenter, not the app.
 
 **Accept when**
@@ -307,8 +308,9 @@ Reads all `logs/*.jsonl` and writes to `analysis/tables/`:
 1. `tasks.csv` — one row per participant × task: participant, condition, dashboardId, level, version, order position, taskId, task type, answer, correct (compared with answer key + required state), skipped, time to submit (s), interaction counts by type, error counts (see below), help/guide events count, assistant requests count, modalities used.
 2. `ai_responses.csv` — one row per assistant response: participant, dashboardId, level, taskId, modality, question, answer, status, highlights, provider, latency, prompt version, plus EMPTY columns `coder1_rating`, `coder2_rating` (correct / partially correct / incorrect / hallucinated) for manual coding.
 3. `questionnaires.csv` — one row per participant × dashboard: SUS score, difficulty, NASA-TLX subscales + raw total, help items; plus per-task SEQ in `seq.csv`.
-4. `discoverability.csv` (RQ1) — one row per participant × hidden interaction (tooltip, extra_tooltip, cross_filter, drilldown, one per chart): used yes/no, time to first use, `hidden_count` for the dashboard, and `help_about_it` (none, assistant, guide, both) for help about that specific chart before first use.
-5. `participants.csv` — one row per participant: background answers, final reflections, finished or exited, and the step where they exited.
+4. `discoverability.csv` (RQ1) — one row per participant × hidden interaction (tooltip, extra_tooltip, cross_filter, drilldown, one per chart): used yes/no, time to first use, `hidden_count` for the dashboard, `help_about_it` (none, assistant, guide, both) for help about that specific chart before first use, `aware` from the awareness check and `used_and_aware`, the primary RQ1 measure.
+5. `awareness.csv` — one row per participant × dashboard × statement: whether it is true of that dashboard, the answer and whether the answer was accurate.
+6. `participants.csv` — one row per participant: background answers, final reflections, finished or exited, and the step where they exited.
 
 `tasks.csv` also has: task category, views and difficulty; `outcome` (correct, incorrect, not_solved, exited); time on task; whether a reload restarted the task; `help_source` (none, guide, assistant, both); `modality_sequence` and number of switches.
 
@@ -316,7 +318,7 @@ Error rules (TEAM INPUT NEEDED to confirm): wrong filter applied for a filter ta
 
 ### `analysis/models.R`
 Skeleton with:
-- RQ1: `glmer(used ~ condition * hidden_count + (1|participant) + (1|dashboardId) + (1|interaction), family = binomial)`, and time to first use.
+- RQ1: `glmer(used_and_aware ~ condition * hidden_count + (1|participant) + (1|dashboardId) + (1|interaction), family = binomial)`, and time to first use.
 - RQ2: `lmer(log(time) ~ condition * task_position + (1|participant) + (1|dashboardId) + (1|task_type))` on correct tasks, plus `correct` and `skipped`.
 - Secondary: `lmer(sus ~ condition * level + (1|participant) + (1|dashboardId))`
 - AI accuracy by level (from coded `ai_responses.csv`): `glmer(correct_ai ~ level + (1|participant) + (1|dashboardId), family = binomial)`

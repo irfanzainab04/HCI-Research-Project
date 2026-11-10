@@ -125,6 +125,11 @@ RQ1 is discovery of hidden affordances, and RQ2 is initial learnability.
   `high_a_t4` and `high_b_t4` no longer say to open a list.
 - **Task order:** the `taskOrder` column in `assignment.csv` applies one order to all
   three study dashboards for a participant.
+- **Awareness check (draft wording):** `AWARENESS_STATEMENTS` in
+  `frontend/src/questionnaires/instruments.ts`. It comes after all three dashboards,
+  because asking earlier would teach features still to be discovered. Two statements
+  are false on every dashboard, to catch people who answer Yes to everything. It is
+  asked per kind of interaction, not per chart.
 - **Equal training:** guide participants now practise using the guide, with the same
   four-item checklist format as assistant participants.
 

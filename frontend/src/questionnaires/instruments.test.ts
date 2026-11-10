@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { POST_DASHBOARD, SUS, TLX, finalInstruments, susScore } from "./instruments";
+import { POST_DASHBOARD, SUS, TLX, awarenessInstrument, finalInstruments, susScore } from "./instruments";
 
 const answers = (values: number[]) => Object.fromEntries(values.map((v, i) => [`sus${i + 1}`, v]));
 
@@ -24,4 +24,10 @@ it("defines the planned instruments", () => {
 it("asks about modality only in the assistant condition", () => {
   expect(finalInstruments("assistant").map((i) => i.id)).toEqual(["modality_preference", "reflection", "comments"]);
   expect(finalInstruments("guide").map((i) => i.id)).toEqual(["reflection", "comments"]);
+});
+
+it("asks about every hidden interaction and two false statements, naming the dashboard", () => {
+  const form = awarenessInstrument("Room Bookings");
+  expect(form.title).toContain("Room Bookings");
+  expect(form.items.map((i) => i.id).sort()).toEqual(["cross_filter", "double_click", "drilldown", "extra_tooltip", "right_click", "tooltip"]);
 });

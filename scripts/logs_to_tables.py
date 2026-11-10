@@ -3,7 +3,7 @@
     python scripts/logs_to_tables.py logs/ --out analysis/tables/
 
 Reads logs/*.jsonl (not subfolders) and writes tasks.csv, ai_responses.csv,
-questionnaires.csv, seq.csv, discoverability.csv and participants.csv. Practice
+questionnaires.csv, seq.csv, discoverability.csv, awareness.csv and participants.csv. Practice
 is left out of every task-level table. Error rules are drafts (see
 docs/TEAM_INPUT_NEEDED.md).
 """
@@ -285,7 +285,7 @@ def questionnaire_tables(study: Study, logs: dict[str, list[dict]]) -> tuple[pd.
     for participant, events in logs.items():
         condition = session_info(events)["condition"]
         for e in events:
-            if e["event"] != "questionnaire_submit" or e["dashboardId"] in (None, "practice"):
+            if e["event"] != "questionnaire_submit" or e["dashboardId"] in (None, "practice") or e["data"]["instrument"] == "awareness":
                 continue
             instrument, responses, dashboard_id = e["data"]["instrument"], e["data"]["responses"], e["dashboardId"]
             base = {"participant": participant, "condition": condition, "dashboardId": dashboard_id, "level": study.level(dashboard_id)}
@@ -304,6 +304,34 @@ def questionnaire_tables(study: Study, logs: dict[str, list[dict]]) -> tuple[pd.
             elif instrument == "help":
                 row.update({item: responses[item] for item in HELP_ITEMS})
     return pd.DataFrame(list(per_dashboard.values())), pd.DataFrame(seq)
+
+
+def awareness_answers(events: list[dict]) -> dict[str, dict]:
+    """The awareness form for each dashboard, keyed by dashboard id."""
+    return {e["dashboardId"]: e["data"]["responses"] for e in events if e["event"] == "questionnaire_submit" and e["data"]["instrument"] == "awareness"}
+
+
+def awareness_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
+    """One row per participant, dashboard and statement, including the statements that are false everywhere."""
+    rows = []
+    for participant, events in logs.items():
+        condition = session_info(events)["condition"]
+        for dashboard_id, responses in awareness_answers(events).items():
+            kinds = {kind for _, kind in hidden_interactions(study.configs[dashboard_id])}
+            for statement, answer in responses.items():
+                present = statement in kinds
+                rows.append({
+                    "participant": participant,
+                    "condition": condition,
+                    "dashboardId": dashboard_id,
+                    "level": study.level(dashboard_id),
+                    "hidden_count": study.hidden_count(dashboard_id),
+                    "statement": statement,
+                    "present": int(present),
+                    "answer": answer,
+                    "accurate": int(answer == ("Yes" if present else "No")),
+                })
+    return pd.DataFrame(rows)
 
 
 def help_about(event: dict, chart_id: str, title: str) -> str | None:
@@ -330,6 +358,7 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
     rows = []
     for participant, events in logs.items():
         info = session_info(events)
+        answers = awareness_answers(events)
         for dashboard_id in info["sequence"]:
             dash = [e for e in events if e["dashboardId"] == dashboard_id]
             starts = [e for e in dash if e["event"] == "dashboard_start"]
@@ -342,6 +371,7 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
                 uses = [e for e in dash if e["event"] == HIDDEN_EVENT[interaction] and e["data"].get("chartId") == chart_id and e["data"].get("action") != "remove"]
                 first = seconds(uses[0]["ts"]) if uses else None
                 seen = [e for e in dash if first is None or seconds(e["ts"]) <= first]
+                aware = int(answers[dashboard_id].get(interaction) == "Yes") if dashboard_id in answers else None
                 rows.append({
                     "participant": participant,
                     "condition": info["condition"],
@@ -351,6 +381,8 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
                     "chart_id": chart_id,
                     "interaction": interaction,
                     "used": int(bool(uses)),
+                    "aware": aware,
+                    "used_and_aware": None if aware is None else int(bool(uses) and aware == 1),  # guards against a chance hover
                     "time_to_first_use_s": round(first - t0, 3) if uses else None,
                     "help_about_it": combine_help({k for k in (help_about(e, chart_id, titles[chart_id]) for e in seen) if k}),  # before first use, if it was used
                 })
@@ -386,6 +418,7 @@ def build_tables(log_dir: Path, out_dir: Path) -> dict[str, pd.DataFrame]:
         "questionnaires": questionnaires,
         "seq": seq,
         "discoverability": discoverability_table(study, logs),
+        "awareness": awareness_table(study, logs),
         "participants": participants_table(logs),
     }
     out_dir.mkdir(parents=True, exist_ok=True)

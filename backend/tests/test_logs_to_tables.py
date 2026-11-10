@@ -104,6 +104,9 @@ def tables(tmp_path_factory):
     g.submit(str(int(KEY["low_a_t1"]) + 1))
     g.start("low_a_t2")
     g.ev("task_skip", {"elapsedMs": 240000, "state": {"filters": {"f_branch": "Hillcrest"}}})
+    g.task = None
+    g.ev("questionnaire_submit", {"instrument": "awareness", "responses": {
+        "tooltip": "Yes", "extra_tooltip": "No", "cross_filter": "Not sure", "drilldown": "No", "double_click": "Yes", "right_click": "No"}})
     g.write(folder)
 
     # P03 (assistant): correct choice.
@@ -137,7 +140,7 @@ def tables(tmp_path_factory):
 
     out = tmp_path_factory.mktemp("tables")
     built = ltt.build_tables(folder, out)
-    assert {p.name for p in out.iterdir()} == {"tasks.csv", "ai_responses.csv", "questionnaires.csv", "seq.csv", "discoverability.csv", "participants.csv"}
+    assert {p.name for p in out.iterdir()} == {"tasks.csv", "ai_responses.csv", "questionnaires.csv", "seq.csv", "discoverability.csv", "awareness.csv", "participants.csv"}
     return built
 
 
@@ -269,6 +272,24 @@ def test_discovery_links_help_to_the_specific_chart(tables):
     assert row(d, participant="P03", chart_id="c_genre_bar").help_about_it == "assistant"
     assert row(d, participant="P03", chart_id="c_month_line").help_about_it == "none"
     assert row(d, participant="P09", chart_id="c_genre_bar").help_about_it == "guide"
+
+
+def test_awareness_separates_knowing_from_a_chance_hover(tables):
+    d = tables["discoverability"]
+    known = row(d, participant="P02", chart_id="c_month_line")
+    assert (known.used, known.aware, known.used_and_aware) == (1, 1, 1)
+    unused = row(d, participant="P02", chart_id="c_genre_bar")
+    assert (unused.used, unused.aware, unused.used_and_aware) == (0, 1, 0)
+    no_form = row(d, participant="P03", chart_id="c_genre_bar")
+    assert no_form.used == 1 and pd.isna(no_form.aware) and pd.isna(no_form.used_and_aware)
+
+
+def test_awareness_table_scores_true_and_false_statements(tables):
+    a = tables["awareness"]
+    expected = {"tooltip": (1, 1), "extra_tooltip": (0, 1), "cross_filter": (0, 0), "double_click": (0, 0), "right_click": (0, 1)}
+    for statement, (present, accurate) in expected.items():
+        r = row(a, participant="P02", statement=statement)
+        assert (r.present, r.accurate) == (present, accurate), statement
 
 
 def test_simulator_output_goes_through_the_pipeline(tmp_path):

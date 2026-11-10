@@ -15,6 +15,8 @@ import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from logs_to_tables import hidden_interactions
+
 ROOT = Path(__file__).resolve().parent.parent
 STUDY = ROOT / "study"
 LEVEL_OF = {"low": 0, "med": 1, "high": 2}
@@ -118,6 +120,14 @@ def simulate(row: dict, key: dict, rng: random.Random, day: int) -> list[dict]:
         w.emit("questionnaire_submit", {"instrument": "NASA-TLX", "responses": {t: 5 * rng.randint(0, 20) for t in tlx}}, 30)
         help_items = ["help_access", "help_needed", "help_trust"]
         w.emit("questionnaire_submit", {"instrument": "help", "responses": {h: rng.randint(1, 7) for h in help_items}}, 10)
+    for level in row["order"].split("-"):
+        w.dashboard = versions[level]
+        kinds = {kind for _, kind in hidden_interactions(read_json(STUDY / "dashboards" / f"{w.dashboard}.config.json"))}
+        statements = ["tooltip", "extra_tooltip", "cross_filter", "drilldown", "double_click", "right_click"]
+        chance = 0.8 if assistant else 0.55
+        w.emit("questionnaire_submit", {"instrument": "awareness", "responses": {
+            s: "Yes" if s in kinds and rng.random() < chance else rng.choice(["No", "Not sure"]) for s in statements
+        }}, 20)
     w.dashboard = None
     w.emit("session_end", {})
     return w.lines

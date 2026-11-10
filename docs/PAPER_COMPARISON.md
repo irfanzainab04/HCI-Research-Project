@@ -52,6 +52,7 @@ dashboards use only bar, stacked bar, line, pie, KPI and table.
 |---|---|---|
 | Exploratory look at modalities and onboarding | RQ1 hidden affordance discovery, RQ2 initial learnability | Our research questions |
 | One dashboard | Six dashboards with 2, 5 or 12 hidden interactions | Tests whether the gap grows as more is hidden |
+| Discovery seen through observation | Awareness check after all dashboards, on top of logged use | Separates knowing a feature from triggering it by chance |
 | Guide readers could skip training | Both conditions do an equal hands-on checklist | Unequal practice would bias learnability |
 | 12 participants, qualitative | 48 planned, mixed-effects models | Our research question |
 | Time not measured | Time on task logged | Research question 1 |

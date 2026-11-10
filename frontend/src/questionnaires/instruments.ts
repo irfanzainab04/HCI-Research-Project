@@ -1,7 +1,7 @@
 // Questionnaire definitions. Forms are generated from these, so wording changes happen here only.
 // SUS (Brooke, 1996), SEQ and NASA-TLX use their standard wording.
 // TEAM INPUT NEEDED: background items, guidance/autonomy items, difficulty item, modality preference
-// options, reflection questions and comment prompt are drafts.
+// options, reflection questions, awareness statements and comment prompt are drafts.
 import type { Condition } from "../types/log";
 
 export type Item =
@@ -103,6 +103,27 @@ export const HELP: Instrument = {
 };
 
 export const POST_DASHBOARD = [SUS, DIFFICULTY, TLX, HELP];
+
+// One statement per kind of hidden interaction (ids match the analysis), plus two that are
+// false on every dashboard. Asked only after all dashboards, so the question cannot teach
+// a feature the participant has yet to discover.
+const AWARENESS_STATEMENTS = [
+  { id: "tooltip", text: "Point at a bar, point or slice to see its exact value" },
+  { id: "double_click", text: "Double-click a chart to open it full screen" },
+  { id: "cross_filter", text: "Click a bar, point or slice to filter the other charts" },
+  { id: "extra_tooltip", text: "Point at a bar, point or slice to see details that are not drawn on the chart" },
+  { id: "right_click", text: "Right-click a bar, point or slice to copy its value" },
+  { id: "drilldown", text: "Click a bar to open a more detailed level of that chart" },
+];
+
+export function awarenessInstrument(dashboardTitle: string): Instrument {
+  return {
+    id: "awareness",
+    title: `Thinking back: ${dashboardTitle}`,
+    intro: "Could you do each of these on this dashboard? Answer from memory.",
+    items: AWARENESS_STATEMENTS.map((s) => ({ ...s, kind: "choice", options: ["Yes", "No", "Not sure"] })),
+  };
+}
 
 const MODALITY: Instrument = {
   id: "modality_preference",

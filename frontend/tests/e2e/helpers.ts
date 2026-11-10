@@ -112,6 +112,14 @@ export async function fillInstrument(page: Page, id: string) {
   await page.getByTestId("questionnaire-submit").click();
 }
 
+/** The awareness check comes after all dashboards, one form per dashboard in session order. */
+export async function fillAwareness(page: Page, ids: string[]) {
+  for (const id of ids) {
+    await expect(page.getByTestId("questionnaire-awareness")).toContainText(loadConfig(id).title);
+    await fillInstrument(page, "awareness");
+  }
+}
+
 export async function fillPostDashboard(page: Page) {
   for (const id of ["SUS", "difficulty", "NASA-TLX", "help"]) await fillInstrument(page, id);
 }
