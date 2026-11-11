@@ -27,7 +27,8 @@ tasks <- with_factors(read_table("tasks"))
 questionnaires <- with_factors(read_table("questionnaires"))
 ai <- read_table("ai_responses") %>% mutate(level = factor(level, levels = LEVELS))
 
-discovery <- with_factors(read_table("discoverability")) %>% mutate(hidden_z = as.numeric(scale(hidden_count)))
+discovery <- with_factors(read_table("discoverability")) %>% mutate(hidden_z = as.numeric(scale(hidden_kinds)))
+participants <- read_table("participants") %>% mutate(condition = factor(condition, levels = c("guide", "assistant")))
 
 # RQ1 (main): does the assistant help people discover hidden interactions better than the
 # guide, and does that gap grow as more of the dashboard is hidden?
@@ -42,7 +43,8 @@ fit("RQ2: correct", glmer(correct ~ condition * task_position + (1 | participant
 fit("RQ2: skipped", glmer(skipped ~ condition * task_position + (1 | participant) + (1 | dashboardId) + (1 | task_type), data = learning, family = binomial))
 
 # Secondary results, below. The data is logged either way.
-fit("SUS", lmer(sus ~ condition * level + (1 | participant) + (1 | dashboardId), data = questionnaires))
+fit("SUS (once per participant, whole system)", lm(sus ~ condition, data = participants))
+fit("Workload (NASA-TLX raw)", lmer(tlx_raw ~ condition * level + (1 | participant) + (1 | dashboardId), data = questionnaires))
 
 # Secondary: AI answer accuracy by level, once two coders have rated ai_responses.csv.
 coded <- ai %>% filter(!is.na(coder1_rating), coder1_rating != "")
@@ -77,11 +79,11 @@ modalities <- tasks %>%
 fit("Modalities by level", glmer(n_modalities ~ level + (1 | participant) + (1 | dashboardId), data = modalities, family = poisson))
 
 # Plot: share of hidden interactions used and known about, by how many the dashboard hides.
-percent <- discovery %>% filter(!is.na(used_and_aware)) %>% group_by(condition, hidden_count) %>% summarise(percent_used = 100 * mean(used_and_aware), .groups = "drop")
-plot <- ggplot(percent, aes(hidden_count, percent_used, colour = condition, group = condition)) +
+percent <- discovery %>% filter(!is.na(used_and_aware)) %>% group_by(condition, hidden_kinds) %>% summarise(percent_used = 100 * mean(used_and_aware), .groups = "drop")
+plot <- ggplot(percent, aes(hidden_kinds, percent_used, colour = condition, group = condition)) +
   geom_line() +
   geom_point() +
   ylim(0, 100) +
-  labs(x = "Hidden interactions on the dashboard", y = "% used and aware", colour = "Condition")
+  labs(x = "Kinds of hidden interaction on the dashboard", y = "% used and aware", colour = "Condition")
 ggsave(file.path(tables, "discovery.png"), plot, width = 6, height = 4, dpi = 150)
 cat("\nSaved", file.path(tables, "discovery.png"), "\n")

@@ -3,9 +3,9 @@
     "taskId": "med_a_t1",
     "type": "find_value",
     "category": "explore",
-    "views": 3,
+    "views": 2,
     "difficulty": "medium",
-    "prompt": "How many registrations did Science faculty events receive from external attendees?",
+    "prompt": "How many registrations were there in total for Workshops and Lectures together?",
     "answerType": "number",
     "options": null,
     "requiredState": null
@@ -34,8 +34,8 @@
     "type": "compare",
     "category": "interpret",
     "views": 2,
-    "difficulty": "medium",
-    "prompt": "Which registration channel was used most for Workshop events?",
+    "difficulty": "hard",
+    "prompt": "Which registration channel was used most for the 'Academic Writing' event?",
     "answerType": "choice",
     "options": [
       "Front desk",

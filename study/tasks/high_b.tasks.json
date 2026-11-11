@@ -5,7 +5,7 @@
     "category": "explore",
     "views": 2,
     "difficulty": "hard",
-    "prompt": "How many network tickets are still open?",
+    "prompt": "How many network tickets are either open or in progress?",
     "answerType": "number",
     "options": null,
     "requiredState": null

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRe
 import type { DashboardConfig, DashboardStateSnapshot, FilterValue, Row } from "../types/study";
 import { applyCrossFilters, applyFilters } from "./aggregate";
 import ChartCard, { type ChartCallbacks } from "./ChartCard";
-import { markPoint } from "./chartRegistry";
+import { markPoint, toggleLegend } from "./chartRegistry";
 import FilterBar from "./FilterBar";
 import { initialState, reducer, snapshot } from "./state";
 import "./dashboard.css";
@@ -35,6 +35,7 @@ declare global {
     __study?: {
       getDashboardState: () => DashboardStateSnapshot;
       markPoint: typeof markPoint;
+      toggleLegend: typeof toggleLegend;
     };
   }
 }
@@ -57,7 +58,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
 
   // Exposed for the Playwright tests and for inspecting state in the browser console.
   useEffect(() => {
-    window.__study = { getDashboardState, markPoint };
+    window.__study = { getDashboardState, markPoint, toggleLegend };
     return () => {
       delete window.__study;
     };
@@ -87,6 +88,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
       }
       const cf = chart.interactions.crossFilter;
       if (cf) {
+        additive = additive && Boolean(cf.multiSelect); // Ctrl+click only adds where multi-select exists
         const current = stateRef.current.crossFilters.find((c) => c.chartId === chartId)?.values ?? [];
         const selected = current.includes(category);
         let action = "add";
@@ -111,6 +113,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
       lastTooltip.current.delete(chartId);
     },
     onSort: (chartId, field, dir) => emit("chart_click", { chartId, action: "sort", field, dir }),
+    onLegend: (chartId, name, visible) => emit("chart_click", { chartId, action: "legend", name, visible }),
   };
 
   return (

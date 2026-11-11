@@ -47,7 +47,7 @@
     {
       "elementId": "c_priority_pie", "kind": "chart", "title": "Tickets by Priority", "position": "top, centre",
       "shows": "Pie chart of tickets by priority: low, medium and high.",
-      "howToUse": "Hover a slice to see its count and average time spent. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one.",
+      "howToUse": "Hover a slice to see its count and average time spent. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
     },
     {
@@ -59,7 +59,7 @@
     {
       "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Tickets by Department and Status", "position": "bottom left",
       "shows": "Stacked bar chart: one bar per department, split into open, in-progress and resolved tickets.",
-      "howToUse": "Hover a coloured segment to see the number of tickets and average time spent for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one.",
+      "howToUse": "Hover a coloured segment to see the number of tickets and average time spent for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
       "parts": {"x_axis": "Department", "y_axis": "Number of tickets", "legend": "Status (colour)"}
     },
     {

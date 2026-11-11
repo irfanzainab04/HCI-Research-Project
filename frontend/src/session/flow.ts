@@ -7,7 +7,7 @@ export type Step =
   | { kind: "training" }
   | { kind: "dashboard"; dashboardId: string; practice: boolean }
   | { kind: "questionnaires"; dashboardId: string }
-  | { kind: "awareness"; dashboardId: string }
+  | { kind: "awareness" }
   | { kind: "final" }
   | { kind: "end" };
 
@@ -25,9 +25,7 @@ export function buildSteps(session: Pick<SessionInfo, "sequence">): Step[] {
     if (!practice) steps.push({ kind: "questionnaires", dashboardId });
   }
   // After every dashboard is finished, so these questions cannot teach what is still to be discovered.
-  for (const dashboardId of session.sequence) {
-    if (dashboardId !== "practice") steps.push({ kind: "awareness", dashboardId });
-  }
+  steps.push({ kind: "awareness" });
   steps.push({ kind: "final" }, { kind: "end" });
   return steps;
 }

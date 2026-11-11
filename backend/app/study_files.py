@@ -108,8 +108,9 @@ def _check_dashboard(dashboard_id: str) -> list[str]:
             p.append(f"{c.id}: sort 'fixed' needs categoryOrder")
         if ia.crossFilter and ia.drilldown:
             p.append(f"{c.id}: a chart cannot have both crossFilter and drilldown")
-        if ia.crossFilter and ia.crossFilter.field != c.x:
-            p.append(f"{c.id}: crossFilter.field must equal x")
+        grouped_by = c.groupBy if c.type == "table" else c.x  # a table filters by the column it groups on
+        if ia.crossFilter and ia.crossFilter.field != grouped_by:
+            p.append(f"{c.id}: crossFilter.field must equal {'groupBy' if c.type == 'table' else 'x'}")
         if ia.drilldown:
             dd = ia.drilldown
             if len(dd.levels) != 2 or dd.levels[0].field != c.x:

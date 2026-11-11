@@ -256,15 +256,17 @@
   background: transparent;
   font: inherit;
   color: inherit;
-  cursor: pointer;
+  cursor: default;
   padding: 0;
-}
-.sort-btn:hover {
-  color: var(--accent);
 }
 .table-foot {
   font-size: 12px;
   color: var(--ink-3);
   padding: 6px 8px 0;
   margin-top: auto;
+}
+
+/* Selected table rows: other rows dim, as other marks do in a chart. No cursor change, so nothing signals the click. */
+.data-table tr.dimmed td {
+  opacity: 0.4;
 }

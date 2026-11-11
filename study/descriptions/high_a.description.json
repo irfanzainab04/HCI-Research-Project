@@ -47,7 +47,7 @@
     {
       "elementId": "c_priority_pie", "kind": "chart", "title": "Requests by Priority", "position": "top, centre",
       "shows": "Pie chart of requests by priority: low, medium and high.",
-      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one.",
+      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
     },
     {
@@ -59,7 +59,7 @@
     {
       "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Requests by Department and Status", "position": "bottom left",
       "shows": "Stacked bar chart: one bar per department, split into pending, approved and rejected requests.",
-      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one.",
+      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
       "parts": {"x_axis": "Department", "y_axis": "Number of requests", "legend": "Status (colour)"}
     },
     {

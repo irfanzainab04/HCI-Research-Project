@@ -29,7 +29,7 @@
       "grid": {"col": 1, "row": 4, "w": 5, "h": 5},
       "interactions": {
         "tooltip": {"extra": [{"label": "Average ticket price", "agg": "avg", "field": "ticket_price", "format": "currency2"}]},
-        "crossFilter": {"field": "event_type", "label": "Event type"},
+        "crossFilter": {"field": "event_type", "label": "Event type", "multiSelect": true},
         "drilldown": null
       }
     },
@@ -40,7 +40,7 @@
       "grid": {"col": 6, "row": 4, "w": 3, "h": 5},
       "interactions": {
         "tooltip": {"extra": [{"label": "Average ticket price", "agg": "avg", "field": "ticket_price", "format": "currency2"}]},
-        "crossFilter": {"field": "channel", "label": "Channel"},
+        "crossFilter": {"field": "channel", "label": "Channel", "multiSelect": true},
         "drilldown": null
       }
     },
@@ -51,7 +51,7 @@
         {"label": "Registrations", "agg": "count"}
       ],
       "grid": {"col": 9, "row": 4, "w": 4, "h": 5},
-      "interactions": {"tooltip": false, "crossFilter": null, "drilldown": null}
+      "interactions": {"tooltip": false, "crossFilter": {"field": "event_name", "label": "Event", "multiSelect": true}, "drilldown": null}
     }
   ]
 }

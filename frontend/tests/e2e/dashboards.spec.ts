@@ -95,7 +95,7 @@ for (const id of IDS) {
     });
 
     test("cross-filter", async ({ page }) => {
-      const charts = config.charts.filter((c) => c.interactions.crossFilter);
+      const charts = config.charts.filter((c) => c.interactions.crossFilter && c.type !== "table"); // tables have their own test
       for (const c of charts) {
         await clickMark(page, c.id, 0);
         let s = await state(page);
@@ -114,8 +114,8 @@ for (const id of IDS) {
     });
 
     test("Ctrl+click selects more than one mark", async ({ page }) => {
-      const c = config.charts.find((ch) => ch.interactions.crossFilter && !ch.interactions.drilldown);
-      test.skip(!c, "no cross-filter chart on this dashboard");
+      const c = config.charts.find((ch) => ch.interactions.crossFilter?.multiSelect && ch.type !== "table");
+      test.skip(!c, "no multi-select chart on this dashboard");
       await clickMark(page, c!.id, 0);
       await page.keyboard.down("Control");
       await clickMark(page, c!.id, 1);
@@ -124,6 +124,33 @@ for (const id of IDS) {
       await expect(page.locator(".chip")).toHaveCount(1);
       await clickMark(page, c!.id, 1); // a plain click narrows back to that one mark
       expect((await state(page)).crossFilters[0].values).toHaveLength(1);
+    });
+
+    test("Ctrl+click does not add marks where multi-select is off", async ({ page }) => {
+      const c = config.charts.find((ch) => ch.interactions.crossFilter && !ch.interactions.crossFilter.multiSelect);
+      test.skip(!c, "every filtering chart here allows multi-select");
+      await clickMark(page, c!.id, 0);
+      await page.keyboard.down("Control");
+      await clickMark(page, c!.id, 1);
+      await page.keyboard.up("Control");
+      expect((await state(page)).crossFilters[0].values).toHaveLength(1);
+    });
+
+    test("clicking a table row filters the other charts", async ({ page }) => {
+      const t = config.charts.find((ch) => ch.type === "table" && ch.interactions.crossFilter);
+      test.skip(!t, "no filtering table on this dashboard");
+      await page.locator(`[data-testid^="row-${t!.id}-"]`).first().click();
+      expect((await state(page)).crossFilters.map((x) => x.chartId)).toEqual([t!.id]);
+      await expect(page.getByTestId(`chip-${t!.id}`)).toBeVisible();
+      await expect(page.locator(`[data-testid^="row-${t!.id}-"].dimmed`).first()).toBeVisible();
+    });
+
+    test("toggling a legend is logged where the legend can be toggled", async ({ page }) => {
+      const c = config.charts.find((ch) => ch.interactions.legendToggle);
+      test.skip(!c, "no toggleable legend on this dashboard");
+      await page.waitForTimeout(450);
+      expect(await page.evaluate((id) => window.__study!.toggleLegend(id), c!.id)).not.toBeNull();
+      await expect(page.getByTestId("event-list")).toContainText('"action":"legend"');
     });
 
     test("no visible cue gives away a hidden interaction", async ({ page }) => {

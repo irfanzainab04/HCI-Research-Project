@@ -11,6 +11,7 @@ export interface ChartCallbacks {
   onTooltip: (chartId: string, category: string, series: string | null) => void;
   onTooltipEnd: (chartId: string) => void;
   onSort: (chartId: string, field: string, dir: "asc" | "desc") => void;
+  onLegend: (chartId: string, name: string, visible: boolean) => void;
 }
 
 interface Props extends ChartCallbacks {
@@ -81,7 +82,9 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
               </thead>
               <tbody>
                 {data.rows.map((r) => (
-                  <tr key={r.key}>
+                  <tr key={r.key} data-testid={`row-${chart.id}-${r.key}`}
+                    className={chart.interactions.crossFilter && selected.length > 0 && !selected.includes(r.key) ? "dimmed" : undefined}
+                    onClick={chart.interactions.crossFilter ? (e) => cb.onMarkClick(chart.id, r.key, null, e.ctrlKey || e.metaKey) : undefined}>
                     <td>{r.key}</td>
                     {r.values.map((v, i) => (
                       <td key={i} className="num">
@@ -120,6 +123,7 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
                 )
               }
               onMouseOut={() => cb.onTooltipEnd(chart.id)}
+              onLegend={(p) => cb.onLegend(chart.id, p.name, p.selected[p.name])}
             />
           ))}
       </div>

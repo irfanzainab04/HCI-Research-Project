@@ -1,5 +1,5 @@
 {
-  "_comment": "How compute_answer_key.py derives each answer from study/data. Ops: count (rows matching where), argmax (group with the largest metric), argmax_row (row with the largest sortBy, returns one field), state (answer = the task's requiredState).",
+  "_comment": "How compute_answer_key.py derives each answer from study/data. Ops: count (rows matching where; a list value matches any of its items), argmax (group with the largest metric), argmax_row (row with the largest sortBy, returns one field), state (answer = the task's requiredState).",
   "practice_t1": {
     "op": "count",
     "where": {
@@ -21,16 +21,18 @@
   "low_a_t3": {
     "op": "argmax",
     "where": {
-      "branch": "Central"
+      "genre": "Children"
     },
-    "groupBy": "genre",
+    "groupBy": "month",
     "metric": {
       "agg": "count"
-    }
+    },
+    "label": "monthName"
   },
   "low_a_t4": {
     "op": "count",
     "where": {
+      "genre": "Fiction",
       "month": "2026-03"
     }
   },
@@ -46,24 +48,28 @@
   "low_b_t3": {
     "op": "argmax",
     "where": {
-      "cafeteria": "Main Cafeteria"
+      "item_category": "Drinks"
     },
-    "groupBy": "item_category",
+    "groupBy": "month",
     "metric": {
       "agg": "count"
-    }
+    },
+    "label": "monthName"
   },
   "low_b_t4": {
     "op": "count",
     "where": {
-      "month": "2026-10"
+      "item_category": "Hot meals",
+      "month": "2026-03"
     }
   },
   "med_a_t1": {
     "op": "count",
     "where": {
-      "faculty": "Science",
-      "attendee_type": "External"
+      "event_type": [
+        "Workshop",
+        "Lecture"
+      ]
     }
   },
   "med_a_t2": {
@@ -72,7 +78,7 @@
   "med_a_t3": {
     "op": "argmax",
     "where": {
-      "event_type": "Workshop"
+      "event_name": "Academic Writing"
     },
     "groupBy": "channel",
     "metric": {
@@ -90,8 +96,10 @@
   "med_b_t1": {
     "op": "count",
     "where": {
-      "building": "Library",
-      "booker_type": "Staff"
+      "room_type": [
+        "Study room",
+        "Lab"
+      ]
     }
   },
   "med_b_t2": {
@@ -100,7 +108,7 @@
   "med_b_t3": {
     "op": "argmax",
     "where": {
-      "room_type": "Seminar room"
+      "room": "S1.04"
     },
     "groupBy": "purpose",
     "metric": {
@@ -119,7 +127,10 @@
     "op": "count",
     "where": {
       "category": "Laptop",
-      "status": "Rejected"
+      "status": [
+        "Pending",
+        "Rejected"
+      ]
     }
   },
   "high_a_t2": {
@@ -148,7 +159,10 @@
     "op": "count",
     "where": {
       "category": "Network",
-      "status": "Open"
+      "status": [
+        "Open",
+        "In progress"
+      ]
     }
   },
   "high_b_t2": {

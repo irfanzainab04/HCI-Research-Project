@@ -38,7 +38,7 @@ def apply_where(df: pd.DataFrame, where: dict | None) -> pd.DataFrame:
     for field, value in (where or {}).items():
         if field not in df.columns:
             raise KeyError(f"unknown field '{field}'")
-        df = df[df[field] == value]
+        df = df[df[field].isin(value)] if isinstance(value, list) else df[df[field] == value]
     if df.empty:
         raise AmbiguousAnswer(f"no rows match {where}")
     return df

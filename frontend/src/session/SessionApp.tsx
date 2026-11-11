@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getConfig } from "../dashboard/studyFiles";
 import { Logger } from "../logging/logger";
-import { BACKGROUND, POST_DASHBOARD, awarenessInstrument, finalInstruments } from "../questionnaires/instruments";
+import AwarenessForm from "../questionnaires/AwarenessForm";
+import { BACKGROUND, POST_DASHBOARD, finalInstruments } from "../questionnaires/instruments";
 import QuestionnaireStep from "../questionnaires/QuestionnaireStep";
 import type { SessionInfo } from "../types/log";
 import DashboardStep from "./DashboardStep";
@@ -115,8 +116,12 @@ export default function SessionApp() {
         logger.setContext({ dashboardId: step.dashboardId, taskId: null });
         return <QuestionnaireStep instruments={POST_DASHBOARD} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;
       case "awareness":
-        logger.setContext({ dashboardId: step.dashboardId, taskId: null });
-        return <QuestionnaireStep key={step.dashboardId} instruments={[awarenessInstrument(getConfig(step.dashboardId)!.title)]} index={0} logger={logger} onIndex={setIndex} onDone={next} />;
+        return (
+          <main className="screen screen-wide">
+            <AwarenessForm logger={logger} onDone={next}
+              dashboards={progress.session.sequence.filter((id) => id !== "practice").map((id) => ({ id, title: getConfig(id)!.title }))} />
+          </main>
+        );
       case "final":
         logger.setContext({ dashboardId: null, taskId: null });
         return <QuestionnaireStep instruments={finalInstruments(session!.condition)} index={progress.taskIndex} logger={logger} onIndex={setIndex} onDone={next} />;

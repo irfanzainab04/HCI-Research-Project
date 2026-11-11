@@ -29,7 +29,7 @@
     {
       "elementId": "c_total_kpi", "kind": "chart", "title": "Total Bookings", "position": "top left",
       "shows": "A single number: the total number of bookings for the current filters and chart selections.",
-      "howToUse": "Read the number. It updates when you change a filter or click a bar or pie slice.",
+      "howToUse": "Read the number. It updates when you change a filter or click a bar, pie slice or table row.",
       "parts": null
     },
     {
@@ -53,7 +53,7 @@
     {
       "elementId": "c_room_table", "kind": "chart", "title": "Bookings by Room", "position": "bottom right",
       "shows": "Table listing each room with its number of bookings.",
-      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked.",
+      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked. Click a row to filter the other charts to that room; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": null
     }
   ]

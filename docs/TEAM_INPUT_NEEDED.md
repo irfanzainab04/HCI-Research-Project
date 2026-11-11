@@ -26,10 +26,10 @@ Four tasks per dashboard with the same goals at every level:
 
 | # | Type | Goal | Low | Medium | High |
 |---|---|---|---|---|---|
-| t1 | `find_value` | read a number after filtering | 1 filter → KPI | 2 filters → KPI | cross-filter + drill bar tooltip |
-| t2 | `apply_filter` | put the dashboard in a required state | 1 dropdown | dropdown + date range | dropdown + date range |
-| t3 | `compare` | find the largest group | filter → bar chart | cross-filter → pie | hidden tooltip on the stacked bar |
-| t4 | `explore` | use the level's distinctive feature | hover for an exact value | hidden tooltip info | drill-down to records |
+| t1 | `find_value` | a number | 1 filter → KPI | **Ctrl+click** two bars → KPI | **Ctrl+click** two statuses, then hover the drill-down bar |
+| t2 | `apply_filter` | put the dashboard in a required state (visible baseline) | 1 dropdown | dropdown + date range | dropdown + date range |
+| t3 | `compare` | find the largest group | **click a bar** → line peak | **click a table row** → pie | hover for **extra tooltip details** |
+| t4 | `explore` | a harder look-up | **click a bar**, then hover a month | hover for **extra tooltip details** | **drill down**, then **sort** the list |
 
 **Decision needed:** the plan's example used `drill_down` as task 4's type, but
 low and medium dashboards have no drill-down. We named it `explore` and made it
@@ -115,14 +115,18 @@ Implemented in `scripts/logs_to_tables.py`:
 
 RQ1 is discovery of hidden affordances, and RQ2 is initial learnability.
 
-- **Hidden interactions counted in RQ1:** hover for a value, hover for extra details,
-  cross-filter and drill-down. Complexity is how many a dashboard has (2, 5 or 12).
-  Ctrl+click and column sorting still work but are not counted, because no task needs them.
+- **Hidden interactions counted in RQ1:** click to filter, click a table row to filter,
+  Ctrl+click multi-select, hover for extra details, legend toggle, drill-down and column
+  sort. Plain hover for a value is not counted, because everyone tries it. Low dashboards
+  have 1 kind, medium 4 and high 6 (1, 8 and 18 instances).
+- **Legend toggle has no task** on high dashboards, so it measures spontaneous discovery.
 - **Visible cues removed:** the drill-down hint is gone and every chart mark uses the
   same cursor.
-- **Tasks rewritten (drafts):** `low_a_t4` and `low_b_t4` now need an exact value from
-  a hover. `high_a_t3` and `high_b_t3` now need the extra details in a tooltip.
-  `high_a_t4` and `high_b_t4` no longer say to open a list.
+- **Tasks rewritten (drafts):** see the table in section 2. Each new task has a different
+  answer from the unfiltered view, so it cannot be answered without the interaction. Where
+  possible a slower manual route also exists, such as adding two values by hand.
+- **Fewer questionnaires:** guidance and autonomy after each task, and perceived difficulty,
+  are removed. SUS is asked once at the end. NASA-TLX and the help items share one page.
 - **Task order:** the `taskOrder` column in `assignment.csv` applies one order to all
   three study dashboards for a participant.
 - **Awareness check (draft wording):** `AWARENESS_STATEMENTS` in

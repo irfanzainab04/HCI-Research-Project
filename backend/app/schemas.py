@@ -39,6 +39,7 @@ class TooltipSpec(Strict):
 class CrossFilterSpec(Strict):
     field: str
     label: str
+    multiSelect: bool = False  # Ctrl+click adds marks
 
 
 class DrillLevel(Strict):
@@ -65,6 +66,7 @@ class DrilldownSpec(Strict):
 
 class Interactions(Strict):
     tooltip: Union[bool, TooltipSpec]
+    legendToggle: bool = False  # clicking a legend name hides or shows it
     crossFilter: Optional[CrossFilterSpec] = None
     drilldown: Optional[DrilldownSpec] = None
 

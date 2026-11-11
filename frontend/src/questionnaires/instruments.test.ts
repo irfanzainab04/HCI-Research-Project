@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { POST_DASHBOARD, SUS, TLX, awarenessInstrument, finalInstruments, susScore } from "./instruments";
+import { AWARENESS_STATEMENTS, POST_DASHBOARD, SUS, TLX, finalInstruments, susScore } from "./instruments";
 
 const answers = (values: number[]) => Object.fromEntries(values.map((v, i) => [`sus${i + 1}`, v]));
 
@@ -18,16 +18,16 @@ describe("susScore", () => {
 it("defines the planned instruments", () => {
   expect(SUS.items).toHaveLength(10);
   expect(TLX.items).toHaveLength(6);
-  expect(POST_DASHBOARD.map((i) => i.id)).toEqual(["SUS", "difficulty", "NASA-TLX", "help"]);
+  expect(POST_DASHBOARD.map((i) => i.id)).toEqual(["after_dashboard"]);
+  expect(POST_DASHBOARD[0].items).toHaveLength(9); // NASA-TLX and the help items on one page
 });
 
-it("asks about modality only in the assistant condition", () => {
-  expect(finalInstruments("assistant").map((i) => i.id)).toEqual(["modality_preference", "reflection", "comments"]);
-  expect(finalInstruments("guide").map((i) => i.id)).toEqual(["reflection", "comments"]);
+it("asks SUS once at the end, and modality only in the assistant condition", () => {
+  expect(finalInstruments("assistant").map((i) => i.id)).toEqual(["SUS", "modality_preference", "reflection"]);
+  expect(finalInstruments("guide").map((i) => i.id)).toEqual(["SUS", "reflection"]);
 });
 
-it("asks about every hidden interaction and two false statements, naming the dashboard", () => {
-  const form = awarenessInstrument("Room Bookings");
-  expect(form.title).toContain("Room Bookings");
-  expect(form.items.map((i) => i.id).sort()).toEqual(["cross_filter", "double_click", "drilldown", "extra_tooltip", "right_click", "tooltip"]);
+it("asks about every kind of hidden interaction plus two false statements", () => {
+  expect(AWARENESS_STATEMENTS.map((s) => s.id).sort()).toEqual(
+    ["column_sort", "cross_filter", "double_click", "drilldown", "extra_tooltip", "legend_toggle", "multi_select", "right_click", "table_filter"]);
 });

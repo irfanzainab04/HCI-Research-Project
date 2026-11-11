@@ -39,13 +39,13 @@ describe("study files (frontend view)", () => {
     const key = Object.fromEntries(
       answerKeyCsv.trim().split("\n").slice(1).map((line) => [line.split(",")[0], line.split(",")[1]]),
     );
-    const specs = answerSpecs as unknown as Record<string, { op: string; where?: Record<string, string> }>;
+    const specs = answerSpecs as unknown as Record<string, { op: string; where?: Record<string, string | string[]> }>;
     let checked = 0;
     for (const [taskId, spec] of Object.entries(specs)) {
       if (spec.op !== "count") continue;
       const dashboardId = taskId.replace(/_t\d+$/, "");
       const { rows } = await loadData(dashboardId);
-      const matching = rows.filter((r: Row) => Object.entries(spec.where ?? {}).every(([f, v]) => String(r[f]) === v));
+      const matching = rows.filter((r: Row) => Object.entries(spec.where ?? {}).every(([f, v]) => (Array.isArray(v) ? v.includes(String(r[f])) : String(r[f]) === v)));
       expect(String(aggregate(matching, "count")), taskId).toBe(key[taskId]);
       checked++;
     }

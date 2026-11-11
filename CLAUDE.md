@@ -10,7 +10,7 @@ Research questions the software must support:
 1. (Main) Does on-demand AI guidance help people discover hidden affordances better than a static guide, and does the gap grow as more of the dashboard's functions are hidden?
 2. Does it improve initial learnability: time, errors and improvement across tasks?
 
-Complexity is measured as the number of hidden interactions on a dashboard (2 low, 5 medium, 12 high). Hidden interactions must have no visible cue. AI accuracy and modality use are logged as secondary results.
+Complexity is measured as the kinds of hidden interaction on a dashboard (1 low, 4 medium, 6 high; 1, 8 and 18 instances). Plain hover for a value is not counted. Hidden interactions must have no visible cue. AI accuracy and modality use are logged as secondary results.
 
 Two conditions (between-subjects):
 - `guide` — static user guide only (opens in a separate browser tab from a User guide button).

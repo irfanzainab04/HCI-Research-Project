@@ -57,17 +57,24 @@ def answer_for(task: dict, correct_answer: str, is_correct: bool) -> tuple[objec
     return "Wrong Name", {}
 
 
+EVENT_FOR = {
+    "extra_tooltip": lambda c: ("tooltip_show", {"chartId": c, "category": "x"}),
+    "cross_filter": lambda c: ("cross_filter", {"chartId": c, "field": "x", "value": "x", "action": "add"}),
+    "table_filter": lambda c: ("cross_filter", {"chartId": c, "field": "x", "value": "x", "action": "add"}),
+    "multi_select": lambda c: ("cross_filter", {"chartId": c, "field": "x", "value": "y", "action": "add", "multi": True}),
+    "drilldown": lambda c: ("drilldown", {"chartId": c, "level": 1, "value": "x", "path": ["x"]}),
+    "column_sort": lambda c: ("chart_click", {"chartId": c, "action": "sort", "field": "x", "dir": "desc"}),
+    "legend_toggle": lambda c: ("chart_click", {"chartId": c, "action": "legend", "name": "x", "visible": False}),
+}
+
+
 def use_hidden_interactions(w: Writer, config: dict, assistant: bool, rng: random.Random) -> None:
     """Fake discovery: the assistant group finds each hidden interaction more often."""
     chance = 0.7 if assistant else 0.45
-    for chart in config["charts"]:
-        interactions, chart_id = chart["interactions"], chart["id"]
-        if interactions.get("tooltip") and rng.random() < chance:
-            w.emit("tooltip_show", {"chartId": chart_id, "category": str(rng.randint(0, 9))}, 2)
-        if interactions.get("crossFilter") and rng.random() < chance:
-            w.emit("cross_filter", {"chartId": chart_id, "field": "x", "value": "x", "action": "add"}, 2)
-        if interactions.get("drilldown") and rng.random() < chance:
-            w.emit("drilldown", {"chartId": chart_id, "level": 1, "value": "x", "path": ["x"]}, 2)
+    for chart_id, kind in hidden_interactions(config):
+        if rng.random() < chance:
+            event, data = EVENT_FOR[kind](chart_id)
+            w.emit(event, data, 2)
 
 
 def simulate(row: dict, key: dict, rng: random.Random, day: int) -> list[dict]:
@@ -111,24 +118,23 @@ def simulate(row: dict, key: dict, rng: random.Random, day: int) -> list[dict]:
             answer, filters = answer_for(task, key[task["taskId"]], is_correct)
             state = {"dashboardId": dashboard_id, "filters": filters, "crossFilters": [], "drill": {}}
             w.emit("task_submit", {"answer": answer, "state": state, "elapsedMs": int(elapsed * 1000)}, elapsed)
-            w.emit("questionnaire_submit", {"instrument": "SEQ", "responses": {"seq": rng.randint(1, 7), "guidance": rng.randint(1, 7), "autonomy": rng.randint(1, 7)}}, 3)
+            w.emit("questionnaire_submit", {"instrument": "SEQ", "responses": {"seq": rng.randint(1, 7)}}, 3)
         w.task = None
         w.emit("dashboard_end", {})
-        w.emit("questionnaire_submit", {"instrument": "SUS", "responses": {f"sus{i}": rng.randint(1, 5) for i in range(1, 11)}}, 40)
-        w.emit("questionnaire_submit", {"instrument": "difficulty", "responses": {"difficulty": min(7, 2 + difficulty + rng.randint(0, 2))}}, 5)
         tlx = ["tlx_mental", "tlx_physical", "tlx_temporal", "tlx_performance", "tlx_effort", "tlx_frustration"]
-        w.emit("questionnaire_submit", {"instrument": "NASA-TLX", "responses": {t: 5 * rng.randint(0, 20) for t in tlx}}, 30)
         help_items = ["help_access", "help_needed", "help_trust"]
-        w.emit("questionnaire_submit", {"instrument": "help", "responses": {h: rng.randint(1, 7) for h in help_items}}, 10)
+        w.emit("questionnaire_submit", {"instrument": "after_dashboard", "responses": {
+            **{t: 5 * rng.randint(0, 20) for t in tlx}, **{h: rng.randint(1, 7) for h in help_items}}}, 40)
     for level in row["order"].split("-"):
         w.dashboard = versions[level]
         kinds = {kind for _, kind in hidden_interactions(read_json(STUDY / "dashboards" / f"{w.dashboard}.config.json"))}
-        statements = ["tooltip", "extra_tooltip", "cross_filter", "drilldown", "double_click", "right_click"]
+        statements = ["cross_filter", "multi_select", "table_filter", "extra_tooltip", "legend_toggle", "drilldown", "column_sort", "double_click", "right_click"]
         chance = 0.8 if assistant else 0.55
         w.emit("questionnaire_submit", {"instrument": "awareness", "responses": {
             s: "Yes" if s in kinds and rng.random() < chance else rng.choice(["No", "Not sure"]) for s in statements
         }}, 20)
     w.dashboard = None
+    w.emit("questionnaire_submit", {"instrument": "SUS", "responses": {f"sus{i}": rng.randint(1, 5) for i in range(1, 11)}}, 40)
     w.emit("session_end", {})
     return w.lines
 

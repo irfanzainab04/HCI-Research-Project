@@ -26,7 +26,7 @@
           {"label": "Total cost", "agg": "sum", "field": "cost", "format": "currency"},
           {"label": "Average cost", "agg": "avg", "field": "cost", "format": "currency"}
         ]},
-        "crossFilter": {"field": "status", "label": "Status"},
+        "crossFilter": {"field": "status", "label": "Status", "multiSelect": true},
         "drilldown": null
       }
     },
@@ -35,9 +35,9 @@
       "x": "priority", "xLabel": "Priority", "categoryOrder": ["Low", "Medium", "High"],
       "y": {"agg": "count", "label": "Requests"},
       "grid": {"col": 6, "row": 1, "w": 3, "h": 3},
-      "interactions": {
+      "interactions": {"legendToggle": true, 
         "tooltip": {"extra": [{"label": "Average cost", "agg": "avg", "field": "cost", "format": "currency"}]},
-        "crossFilter": {"field": "priority", "label": "Priority"},
+        "crossFilter": {"field": "priority", "label": "Priority", "multiSelect": true},
         "drilldown": null
       }
     },
@@ -48,7 +48,7 @@
       "grid": {"col": 9, "row": 1, "w": 4, "h": 3},
       "interactions": {
         "tooltip": {"extra": [{"label": "Total cost", "agg": "sum", "field": "cost", "format": "currency"}]},
-        "crossFilter": {"field": "month", "label": "Month"},
+        "crossFilter": {"field": "month", "label": "Month", "multiSelect": true},
         "drilldown": null
       }
     },
@@ -58,9 +58,9 @@
       "series": "status", "seriesOrder": ["Pending", "Approved", "Rejected"],
       "y": {"agg": "count", "label": "Requests"},
       "grid": {"col": 1, "row": 4, "w": 4, "h": 5},
-      "interactions": {
+      "interactions": {"legendToggle": true, 
         "tooltip": {"extra": [{"label": "Average cost", "agg": "avg", "field": "cost", "format": "currency"}]},
-        "crossFilter": {"field": "department", "label": "Department"},
+        "crossFilter": {"field": "department", "label": "Department", "multiSelect": true},
         "drilldown": null
       }
     },

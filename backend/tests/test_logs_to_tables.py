@@ -79,10 +79,7 @@ def tables(tmp_path_factory):
     p.ev("filter_change", {"filterId": "f_branch", "value": "Hillcrest"})
     p.submit(None, filters={"f_branch": "Hillcrest"})
     p.task = None
-    p.ev("questionnaire_submit", {"instrument": "SUS", "responses": SUS_EXAMPLE, "score": 75})
-    p.ev("questionnaire_submit", {"instrument": "difficulty", "responses": {"difficulty": 3}})
-    p.ev("questionnaire_submit", {"instrument": "NASA-TLX", "responses": TLX})
-    p.ev("questionnaire_submit", {"instrument": "help", "responses": {"help_access": 7, "help_needed": 6, "help_trust": 5}})
+    p.ev("questionnaire_submit", {"instrument": "after_dashboard", "responses": {**TLX, "help_access": 7, "help_needed": 6, "help_trust": 5}})
     # High: correct text answer in a different case; one wrong drill at item level, category level is free.
     chart = high_a_drill_chart()
     p.dash("high_a", at=400)
@@ -92,6 +89,8 @@ def tables(tmp_path_factory):
     p.ev("drill_back", {"chartId": chart, "level": 1, "path": ["Laptop"]})
     p.ev("drilldown", {"chartId": chart, "level": 2, "value": "ProBook 14", "path": ["Laptop", "ProBook 14"]})
     p.submit(f"  {KEY['high_a_t4'].upper()} ")
+    p.dashboard, p.task = None, None
+    p.ev("questionnaire_submit", {"instrument": "SUS", "responses": SUS_EXAMPLE, "score": 75})
     p.write(folder)
 
     # P02 (guide): wrong number with the tooltip workaround and a guide open; a skip while in the right state.
@@ -103,10 +102,12 @@ def tables(tmp_path_factory):
         g.ev("tooltip_show", {"chartId": "c_month_line", "category": category})
     g.submit(str(int(KEY["low_a_t1"]) + 1))
     g.start("low_a_t2")
+    g.ev("cross_filter", {"chartId": "c_genre_bar", "field": "genre", "value": "Fiction", "action": "add"})
     g.ev("task_skip", {"elapsedMs": 240000, "state": {"filters": {"f_branch": "Hillcrest"}}})
     g.task = None
     g.ev("questionnaire_submit", {"instrument": "awareness", "responses": {
-        "tooltip": "Yes", "extra_tooltip": "No", "cross_filter": "Not sure", "drilldown": "No", "double_click": "Yes", "right_click": "No"}})
+        "cross_filter": "Yes", "multi_select": "No", "table_filter": "Not sure", "extra_tooltip": "No", "legend_toggle": "No",
+        "drilldown": "No", "column_sort": "No", "double_click": "Yes", "right_click": "No"}})
     g.write(folder)
 
     # P03 (assistant): correct choice.
@@ -114,7 +115,7 @@ def tables(tmp_path_factory):
     a.dash("low_a")
     a.start("low_a_t3")
     a.ev("assist_response", {"answer": "Look at the bars.", "status": "ok", "highlights": ["c_genre_bar:x_axis"], "provider": "stub", "latencyMs": 1, "promptVersion": "stub"})
-    a.ev("tooltip_show", {"chartId": "c_genre_bar", "category": "Fiction"})
+    a.ev("cross_filter", {"chartId": "c_genre_bar", "field": "genre", "value": "Fiction", "action": "add"})
     a.submit(KEY["low_a_t3"])
     a.write(folder)
 
@@ -134,7 +135,7 @@ def tables(tmp_path_factory):
     e.start("low_a_t2")
     e.ev("guide_section_view", {"elementId": "f_branch"})
     e.ev("guide_section_view", {"elementId": "interactions"})
-    e.ev("tooltip_show", {"chartId": "c_genre_bar", "category": "Fiction"})
+    e.ev("cross_filter", {"chartId": "c_genre_bar", "field": "genre", "value": "Fiction", "action": "add"})
     e.ev("session_exit", {"step": "dashboard", "elapsedMs": 9000})
     e.write(folder)
 
@@ -203,7 +204,7 @@ def test_correct_number_row(tables):
     assert (r.condition, r.level, r.version, r.order_position) == ("assistant", "low", "a", 1)
     assert (r.correct, r.skipped, r.time_to_submit_s, r.time_on_task_s) == (1, 0, 12.5, 12.5)
     assert (r.n_filter_change, r.n_reset, r.n_assistant_requests, r.modalities_used) == (1, 1, 1, "lasso_voice")
-    assert (r.task_position, r.hidden_count, r.task_restarted) == (1, 2, 0)
+    assert (r.task_position, r.hidden_count, r.hidden_kinds, r.task_restarted) == (1, 1, 1, 0)
 
 
 def test_state_task_correct_after_wrong_filter(tables):
@@ -240,53 +241,53 @@ def test_ai_response_row_with_blank_coding_columns(tables):
 
 def test_questionnaire_row(tables):
     r = row(tables["questionnaires"], participant="P01", dashboardId="low_a")
-    assert (r.sus, r.difficulty, r.tlx_raw, r.tlx_frustration, r.help_trust) == (75, 3, 35, 60, 5)
+    assert (r.tlx_raw, r.tlx_frustration, r.help_trust) == (35, 60, 5)
+    assert row(tables["participants"], participant="P01").sus == 75
     assert row(tables["seq"], participant="P01", taskId="low_a_t1").seq == 6
 
 
-def test_complexity_is_the_number_of_hidden_interactions():
+def test_complexity_counts_hidden_interactions_and_their_kinds():
     study = ltt.Study()
-    expected = {"low": 2, "med": 5, "high": 12}
-    for level, count in expected.items():
+    for level, expected in {"low": (1, 1), "med": (8, 4), "high": (18, 6)}.items():
         for version in "ab":
-            assert study.hidden_count(f"{level}_{version}") == count
+            assert (study.hidden_count(f"{level}_{version}"), study.hidden_kinds(f"{level}_{version}")) == expected, level
 
 
 def test_discovery_has_one_row_per_hidden_interaction(tables):
     d = tables["discoverability"]
-    assert len(d[(d.participant == "P01") & (d.dashboardId == "high_a")]) == 12
-    assert set(d[d.dashboardId == "low_a"].interaction) == {"tooltip"}
+    assert len(d[(d.participant == "P01") & (d.dashboardId == "high_a")]) == 18
+    assert set(d[d.dashboardId == "low_a"].interaction) == {"cross_filter"}
+    assert set(d[d.dashboardId == "high_a"].interaction) == {"cross_filter", "multi_select", "extra_tooltip", "drilldown", "column_sort", "legend_toggle"}
 
 
-def test_discovery_records_use_and_time(tables):
+def test_discovery_records_use_time_and_awareness(tables):
     d = tables["discoverability"]
-    used = row(d, participant="P02", chart_id="c_month_line")
-    assert (used.used, used.help_about_it, used.hidden_count) == (1, "none", 2)
-    assert used.time_to_first_use_s > 0
-    unused = row(d, participant="P02", chart_id="c_genre_bar")
-    assert unused.used == 0 and pd.isna(unused.time_to_first_use_s)
+    found = row(d, participant="P02", chart_id="c_genre_bar")
+    assert (found.used, found.aware, found.used_and_aware, found.help_about_it) == (1, 1, 1, "none")
+    assert found.time_to_first_use_s > 0
+    missed = row(d, participant="P01", chart_id="c_genre_bar")
+    assert missed.used == 0 and pd.isna(missed.time_to_first_use_s) and pd.isna(missed.aware)
 
 
 def test_discovery_links_help_to_the_specific_chart(tables):
     d = tables["discoverability"]
     assert row(d, participant="P03", chart_id="c_genre_bar").help_about_it == "assistant"
-    assert row(d, participant="P03", chart_id="c_month_line").help_about_it == "none"
     assert row(d, participant="P09", chart_id="c_genre_bar").help_about_it == "guide"
 
 
-def test_awareness_separates_knowing_from_a_chance_hover(tables):
-    d = tables["discoverability"]
-    known = row(d, participant="P02", chart_id="c_month_line")
-    assert (known.used, known.aware, known.used_and_aware) == (1, 1, 1)
-    unused = row(d, participant="P02", chart_id="c_genre_bar")
-    assert (unused.used, unused.aware, unused.used_and_aware) == (0, 1, 0)
-    no_form = row(d, participant="P03", chart_id="c_genre_bar")
-    assert no_form.used == 1 and pd.isna(no_form.aware) and pd.isna(no_form.used_and_aware)
+def test_each_kind_counts_only_its_own_events():
+    ev = lambda name, **data: {"event": name, "data": {"chartId": "c1", **data}}
+    assert ltt.is_use("multi_select", "c1", ev("cross_filter", action="add", multi=True))
+    assert not ltt.is_use("multi_select", "c1", ev("cross_filter", action="add"))
+    assert not ltt.is_use("cross_filter", "c1", ev("cross_filter", action="remove"))
+    assert ltt.is_use("legend_toggle", "c1", ev("chart_click", action="legend"))
+    assert ltt.is_use("column_sort", "c1", ev("chart_click", action="sort"))
+    assert not ltt.is_use("column_sort", "c2", ev("chart_click", action="sort"))
 
 
 def test_awareness_table_scores_true_and_false_statements(tables):
     a = tables["awareness"]
-    expected = {"tooltip": (1, 1), "extra_tooltip": (0, 1), "cross_filter": (0, 0), "double_click": (0, 0), "right_click": (0, 1)}
+    expected = {"cross_filter": (1, 1), "extra_tooltip": (0, 1), "table_filter": (0, 0), "double_click": (0, 0), "right_click": (0, 1)}
     for statement, (present, accurate) in expected.items():
         r = row(a, participant="P02", statement=statement)
         assert (r.present, r.accurate) == (present, accurate), statement

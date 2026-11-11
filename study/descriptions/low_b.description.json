@@ -11,13 +11,13 @@
     {
       "elementId": "btn_reset", "kind": "control", "title": "Reset", "position": "filter bar, top right",
       "shows": "Returns the dashboard to its starting view.",
-      "howToUse": "Click Reset to clear the cafeteria filter.",
+      "howToUse": "Click Reset to clear the cafeteria filter and any category you clicked.",
       "parts": null
     },
     {
       "elementId": "c_total_kpi", "kind": "chart", "title": "Total Orders", "position": "top left",
       "shows": "A single number: the total number of orders for the current filter selection.",
-      "howToUse": "Read the number. It updates when you change the cafeteria filter.",
+      "howToUse": "Read the number. It updates when you change the cafeteria filter or click a category bar.",
       "parts": null
     },
     {
@@ -29,7 +29,7 @@
     {
       "elementId": "c_category_bar", "kind": "chart", "title": "Orders by Item Category", "position": "bottom, full width",
       "shows": "Bar chart of the number of orders in each item category, largest first.",
-      "howToUse": "Hover a bar to see the exact number of orders for that category.",
+      "howToUse": "Hover a bar to see the exact number of orders for that category. Click a bar to filter the other charts to that category; click it again to clear it.",
       "parts": {"x_axis": "Item category", "y_axis": "Number of orders", "legend": null}
     }
   ]

@@ -26,8 +26,8 @@ def test_paired_dashboards_have_identical_complexity():
 
 def test_plan_complexity_table():
     p = {d: complexity_profile(load_config(d)) for d in STUDY_DASHBOARDS}
-    assert p["low_a"]["crossFilterCharts"] == 0 and p["low_a"]["hiddenTooltipCharts"] == 0
-    assert p["med_a"]["crossFilterCharts"] == 2 and p["med_a"]["hiddenTooltipCharts"] > 0
+    assert p["low_a"]["crossFilterCharts"] == 1 and p["low_a"]["hiddenTooltipCharts"] == 0
+    assert p["med_a"]["crossFilterCharts"] == 3 and p["med_a"]["hiddenTooltipCharts"] > 0
     assert p["med_a"]["drilldownCharts"] == 0
     assert p["high_a"]["crossFilterCharts"] > p["high_a"]["charts"] / 2
     assert p["high_a"]["drilldownCharts"] == 2

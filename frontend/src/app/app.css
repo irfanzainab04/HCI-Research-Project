@@ -387,6 +387,32 @@ button:disabled {
   font: inherit;
   padding: 8px;
 }
+.screen-wide {
+  max-width: 1040px;
+}
+.awareness-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.awareness-table th,
+.awareness-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eef1f4;
+  text-align: left;
+  vertical-align: middle;
+}
+.awareness-table thead th {
+  font-size: 13px;
+  color: #57606a;
+}
+.awareness-table tbody th {
+  font-weight: normal;
+}
+.awareness-table select {
+  font: inherit;
+  padding: 3px 4px;
+}
 .questionnaire button[type="submit"] {
   margin-top: 16px;
 }

@@ -3,9 +3,9 @@
     "taskId": "med_b_t1",
     "type": "find_value",
     "category": "explore",
-    "views": 3,
+    "views": 2,
     "difficulty": "medium",
-    "prompt": "How many bookings in the Library building were made by staff?",
+    "prompt": "How many bookings were there in total for Study rooms and Labs together?",
     "answerType": "number",
     "options": null,
     "requiredState": null
@@ -34,8 +34,8 @@
     "type": "compare",
     "category": "interpret",
     "views": 2,
-    "difficulty": "medium",
-    "prompt": "Which booking purpose is most common for Seminar rooms?",
+    "difficulty": "hard",
+    "prompt": "What is the most common booking purpose for room S1.04?",
     "answerType": "choice",
     "options": [
       "Event",

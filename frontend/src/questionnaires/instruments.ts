@@ -38,15 +38,11 @@ export const BACKGROUND: Instrument = {
   ],
 };
 
-const AGREE_7 = { min: 1, max: 7, lowLabel: "Strongly disagree", highLabel: "Strongly agree" };
-
 export const SEQ: Instrument = {
   id: "SEQ",
   title: "About that task",
   items: [
     { id: "seq", kind: "scale", text: "Overall, how difficult or easy was this task?", min: 1, max: 7, lowLabel: "Very difficult", highLabel: "Very easy" },
-    { id: "guidance", kind: "scale", text: "I had as much guidance as I needed for this task.", ...AGREE_7 },
-    { id: "autonomy", kind: "scale", text: "I felt in control of how I solved this task.", ...AGREE_7 },
   ],
 };
 
@@ -66,14 +62,8 @@ const SUS_ITEMS = [
 export const SUS: Instrument = {
   id: "SUS",
   title: "Using this dashboard",
-  intro: "Think about the dashboard you just used.",
+  intro: "Think about the whole system you used today: the dashboards and the help.",
   items: SUS_ITEMS.map((text, i) => ({ id: `sus${i + 1}`, kind: "scale", text, min: 1, max: 5, lowLabel: "Strongly disagree", highLabel: "Strongly agree" })),
-};
-
-export const DIFFICULTY: Instrument = {
-  id: "difficulty",
-  title: "Difficulty",
-  items: [{ id: "difficulty", kind: "scale", text: "How difficult was this dashboard to understand and use?", min: 1, max: 7, lowLabel: "Very easy", highLabel: "Very difficult" }],
 };
 
 const TLX_LOW_HIGH = { lowLabel: "Very low", highLabel: "Very high" };
@@ -102,28 +92,30 @@ export const HELP: Instrument = {
   ],
 };
 
-export const POST_DASHBOARD = [SUS, DIFFICULTY, TLX, HELP];
+/** Workload and help on one page after each dashboard. SUS is asked once, at the end of the session. */
+export const AFTER_DASHBOARD: Instrument = {
+  id: "after_dashboard",
+  title: "About this dashboard",
+  intro: "Move every slider and answer every question for the tasks on this dashboard.",
+  items: [...TLX.items, ...HELP.items],
+};
+
+export const POST_DASHBOARD = [AFTER_DASHBOARD];
 
 // One statement per kind of hidden interaction (ids match the analysis), plus two that are
-// false on every dashboard. Asked only after all dashboards, so the question cannot teach
-// a feature the participant has yet to discover.
-const AWARENESS_STATEMENTS = [
-  { id: "tooltip", text: "Point at a bar, point or slice to see its exact value" },
-  { id: "double_click", text: "Double-click a chart to open it full screen" },
+// false on every dashboard. Asked once, after all dashboards, so it cannot teach a feature
+// that is still to be discovered.
+export const AWARENESS_STATEMENTS = [
   { id: "cross_filter", text: "Click a bar, point or slice to filter the other charts" },
+  { id: "double_click", text: "Double-click a chart to open it full screen" },
+  { id: "multi_select", text: "Hold Ctrl and click to select more than one bar, slice or row" },
+  { id: "table_filter", text: "Click a row in a table to filter the other charts" },
   { id: "extra_tooltip", text: "Point at a bar, point or slice to see details that are not drawn on the chart" },
   { id: "right_click", text: "Right-click a bar, point or slice to copy its value" },
+  { id: "legend_toggle", text: "Click a name in a chart's legend to hide or show it" },
   { id: "drilldown", text: "Click a bar to open a more detailed level of that chart" },
+  { id: "column_sort", text: "Click a column heading in a list to sort it" },
 ];
-
-export function awarenessInstrument(dashboardTitle: string): Instrument {
-  return {
-    id: "awareness",
-    title: `Thinking back: ${dashboardTitle}`,
-    intro: "Could you do each of these on this dashboard? Answer from memory.",
-    items: AWARENESS_STATEMENTS.map((s) => ({ ...s, kind: "choice", options: ["Yes", "No", "Not sure"] })),
-  };
-}
 
 const MODALITY: Instrument = {
   id: "modality_preference",
@@ -131,21 +123,18 @@ const MODALITY: Instrument = {
   items: [{ id: "modality", kind: "choice", text: "Which way of asking the assistant did you prefer?", options: ["Typing in chat", "Speaking (voice)", "Selecting an area (lasso) and typing", "Selecting an area (lasso) and speaking", "No preference"] }],
 };
 
-const COMMENTS: Instrument = {
-  id: "comments",
-  title: "Any comments?",
-  items: [{ id: "comment", kind: "text", text: "Is there anything you would like to tell us about the session? (optional)", optional: true }],
-};
-
 const USUAL_ONBOARDING = { id: "vs_usual", kind: "text", text: "How did this help compare with the way you usually learn a new dashboard? (optional)", optional: true } as const;
+const SWITCHING = { id: "switch_reason", kind: "text", text: "If you switched between typing, speaking and selecting an area, what made you switch? (optional)", optional: true } as const;
+const COMMENT = { id: "comment", kind: "text", text: "Is there anything else you would like to tell us about the session? (optional)", optional: true } as const;
 
 function reflection(condition: Condition): Instrument {
-  const switching = { id: "switch_reason", kind: "text", text: "If you switched between typing, speaking and selecting an area, what made you switch? (optional)", optional: true } as const;
-  return { id: "reflection", title: "Looking back", items: condition === "assistant" ? [USUAL_ONBOARDING, switching] : [USUAL_ONBOARDING] };
+  const items = condition === "assistant" ? [USUAL_ONBOARDING, SWITCHING, COMMENT] : [USUAL_ONBOARDING, COMMENT];
+  return { id: "reflection", title: "Looking back", items };
 }
 
+/** End of session: SUS once for the whole system, then modality (assistant only), then one page of optional reflections. */
 export function finalInstruments(condition: Condition): Instrument[] {
-  return condition === "assistant" ? [MODALITY, reflection(condition), COMMENTS] : [reflection(condition), COMMENTS];
+  return condition === "assistant" ? [SUS, MODALITY, reflection(condition)] : [SUS, reflection(condition)];
 }
 
 /** Standard SUS score (0-100) from the ten 1-5 item responses. */

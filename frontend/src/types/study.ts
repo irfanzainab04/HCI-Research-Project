@@ -26,6 +26,8 @@ export interface TooltipSpec {
 export interface CrossFilterSpec {
   field: string;
   label: string;
+  /** Ctrl+click adds marks to the selection. */
+  multiSelect?: boolean;
 }
 
 export interface DrillLevel {
@@ -47,6 +49,8 @@ export interface DrilldownSpec {
 
 export interface Interactions {
   tooltip: boolean | TooltipSpec;
+  /** Clicking a legend name hides or shows it. */
+  legendToggle?: boolean;
   crossFilter?: CrossFilterSpec | null;
   drilldown?: DrilldownSpec | null;
 }

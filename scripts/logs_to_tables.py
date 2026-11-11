@@ -24,7 +24,6 @@ STUDY = ROOT / "study"
 INTERACTIONS = ["filter_change", "cross_filter", "tooltip_show", "drilldown", "drill_back", "reset", "chart_click"]
 TLX_ITEMS = ["tlx_mental", "tlx_physical", "tlx_temporal", "tlx_performance", "tlx_effort", "tlx_frustration"]
 HELP_ITEMS = ["help_access", "help_needed", "help_trust"]
-HIDDEN_EVENT = {"tooltip": "tooltip_show", "extra_tooltip": "tooltip_show", "cross_filter": "cross_filter", "drilldown": "drilldown"}
 ASKED_WITH = {"chat": "keyboard", "lasso_chat": "keyboard", "voice": "voice", "lasso_voice": "voice"}
 PROFILE_INSTRUMENTS = {"background", "reflection", "modality_preference"}
 
@@ -47,17 +46,43 @@ def sus_score(responses: dict) -> float:
 
 
 def hidden_interactions(config: dict) -> list[tuple[str, str]]:
-    """Interactions with no visible cue, as (chart, kind). Their number is the dashboard's complexity."""
+    """Interactions with no visible cue, as (chart, kind). Plain hover for a value is not counted:
+    everyone tries it. Their number is the dashboard's complexity."""
     found = []
     for chart in config["charts"]:
-        interactions = chart["interactions"]
-        if interactions.get("tooltip"):
-            found.append((chart["id"], "extra_tooltip" if isinstance(interactions["tooltip"], dict) else "tooltip"))
-        if interactions.get("crossFilter"):
-            found.append((chart["id"], "cross_filter"))
+        interactions, chart_id = chart["interactions"], chart["id"]
+        if isinstance(interactions.get("tooltip"), dict):
+            found.append((chart_id, "extra_tooltip"))
+        cross = interactions.get("crossFilter")
+        if cross:
+            found.append((chart_id, "table_filter" if chart["type"] == "table" else "cross_filter"))
+            if cross.get("multiSelect"):
+                found.append((chart_id, "multi_select"))
         if interactions.get("drilldown"):
-            found.append((chart["id"], "drilldown"))
+            found += [(chart_id, "drilldown"), (chart_id, "column_sort")]
+        if interactions.get("legendToggle"):
+            found.append((chart_id, "legend_toggle"))
     return found
+
+
+def is_use(kind: str, chart_id: str, event: dict) -> bool:
+    """Whether a logged event is a use of one kind of hidden interaction on one chart."""
+    data, name = event["data"], event["event"]
+    if data.get("chartId") != chart_id:
+        return False
+    if kind == "extra_tooltip":
+        return name == "tooltip_show"
+    if kind in ("cross_filter", "table_filter"):
+        return name == "cross_filter" and data.get("action") != "remove"
+    if kind == "multi_select":
+        return name == "cross_filter" and bool(data.get("multi")) and data.get("action") == "add"
+    if kind == "drilldown":
+        return name == "drilldown"
+    if kind == "column_sort":
+        return name == "chart_click" and data.get("action") == "sort"
+    if kind == "legend_toggle":
+        return name == "chart_click" and data.get("action") == "legend"
+    raise ValueError(kind)
 
 
 class Study:
@@ -78,6 +103,9 @@ class Study:
 
     def hidden_count(self, dashboard_id: str) -> int:
         return len(hidden_interactions(self.configs[dashboard_id]))
+
+    def hidden_kinds(self, dashboard_id: str) -> int:
+        return len({kind for _, kind in hidden_interactions(self.configs[dashboard_id])})
 
 
 def read_logs(log_dir: Path) -> dict[str, list[dict]]:
@@ -214,6 +242,7 @@ def tasks_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataFrame:
                 "dashboardId": dashboard_id,
                 "level": study.level(dashboard_id),
                 "hidden_count": study.hidden_count(dashboard_id),
+                "hidden_kinds": study.hidden_kinds(dashboard_id),
                 "version": dashboard_id.rsplit("_", 1)[1],
                 "order_position": info["sequence"].index(dashboard_id) + 1,
                 "task_position": next(e for e in task_events if e["event"] == "task_start")["data"]["position"],
@@ -290,19 +319,13 @@ def questionnaire_tables(study: Study, logs: dict[str, list[dict]]) -> tuple[pd.
             instrument, responses, dashboard_id = e["data"]["instrument"], e["data"]["responses"], e["dashboardId"]
             base = {"participant": participant, "condition": condition, "dashboardId": dashboard_id, "level": study.level(dashboard_id)}
             if instrument == "SEQ":
-                seq.append({**base, "taskId": e["taskId"], "seq": responses["seq"],
-                            "guidance": responses.get("guidance"), "autonomy": responses.get("autonomy")})
+                seq.append({**base, "taskId": e["taskId"], "seq": responses["seq"]})
+                continue
+            if instrument != "after_dashboard":
                 continue
             row = per_dashboard.setdefault((participant, dashboard_id), base)
-            if instrument == "SUS":
-                row["sus"] = sus_score(responses)
-            elif instrument == "difficulty":
-                row["difficulty"] = responses["difficulty"]
-            elif instrument == "NASA-TLX":
-                row.update({item: responses[item] for item in TLX_ITEMS})
-                row["tlx_raw"] = sum(responses[item] for item in TLX_ITEMS) / len(TLX_ITEMS)
-            elif instrument == "help":
-                row.update({item: responses[item] for item in HELP_ITEMS})
+            row.update({item: responses[item] for item in TLX_ITEMS + HELP_ITEMS})
+            row["tlx_raw"] = sum(responses[item] for item in TLX_ITEMS) / len(TLX_ITEMS)
     return pd.DataFrame(list(per_dashboard.values())), pd.DataFrame(seq)
 
 
@@ -368,7 +391,7 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
             config = study.configs[dashboard_id]
             titles = {c["id"]: c["title"] for c in config["charts"]}
             for chart_id, interaction in hidden_interactions(config):
-                uses = [e for e in dash if e["event"] == HIDDEN_EVENT[interaction] and e["data"].get("chartId") == chart_id and e["data"].get("action") != "remove"]
+                uses = [e for e in dash if is_use(interaction, chart_id, e)]
                 first = seconds(uses[0]["ts"]) if uses else None
                 seen = [e for e in dash if first is None or seconds(e["ts"]) <= first]
                 aware = int(answers[dashboard_id].get(interaction) == "Yes") if dashboard_id in answers else None
@@ -378,6 +401,7 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
                     "dashboardId": dashboard_id,
                     "level": study.level(dashboard_id),
                     "hidden_count": study.hidden_count(dashboard_id),
+                    "hidden_kinds": study.hidden_kinds(dashboard_id),
                     "chart_id": chart_id,
                     "interaction": interaction,
                     "used": int(bool(uses)),
@@ -390,7 +414,7 @@ def discoverability_table(study: Study, logs: dict[str, list[dict]]) -> pd.DataF
 
 
 def participants_table(logs: dict[str, list[dict]]) -> pd.DataFrame:
-    """One row per participant: background, final reflections and how the session ended."""
+    """One row per participant: background, SUS, final reflections and how the session ended."""
     rows = []
     for participant, events in logs.items():
         exits = [e for e in events if e["event"] == "session_exit"]
@@ -404,6 +428,8 @@ def participants_table(logs: dict[str, list[dict]]) -> pd.DataFrame:
         for e in events:
             if e["event"] == "questionnaire_submit" and e["data"]["instrument"] in PROFILE_INSTRUMENTS:
                 row.update(e["data"]["responses"])
+            if e["event"] == "questionnaire_submit" and e["data"]["instrument"] == "SUS":
+                row["sus"] = sus_score(e["data"]["responses"])  # once per session, about the whole system
         rows.append(row)
     return pd.DataFrame(rows)
 

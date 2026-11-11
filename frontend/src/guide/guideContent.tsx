@@ -12,17 +12,22 @@ const list = (titles: string[]) => titles.join(", ");
 
 /** One plain sentence per kind of interaction this dashboard offers, generated from its config. */
 export function interactionSummary(config: DashboardConfig): string[] {
+  const titles = (keep: (c: DashboardConfig["charts"][number]) => boolean) => config.charts.filter(keep).map((c) => c.title);
   const hasExtraTooltip = config.charts.some((c) => typeof c.interactions.tooltip === "object");
-  const crossFilter = config.charts.filter((c) => c.interactions.crossFilter && !c.interactions.drilldown).map((c) => c.title);
-  const drilldown = config.charts.filter((c) => c.interactions.drilldown).map((c) => c.title);
+  const marks = titles((c) => Boolean(c.interactions.crossFilter) && c.type !== "table");
+  const rows = titles((c) => Boolean(c.interactions.crossFilter) && c.type === "table");
+  const multi = config.charts.some((c) => c.interactions.crossFilter?.multiSelect);
+  const legends = titles((c) => Boolean(c.interactions.legendToggle));
+  const drilldown = titles((c) => Boolean(c.interactions.drilldown));
   const lines: string[] = [];
   if (config.filters.length) lines.push(`Filters at the top (${list(config.filters.map((f) => f.label))}) limit every chart.`);
   if (config.charts.some((c) => c.interactions.tooltip)) {
     lines.push(`Hover over a bar, point or slice to see its exact value.${hasExtraTooltip ? " Some tooltips also show details that are not drawn on the chart." : ""}`);
   }
-  if (crossFilter.length) {
-    lines.push(`Click a mark in ${list(crossFilter)} to filter the other charts. Click it again to clear it, or hold Ctrl while clicking to select more than one.`);
-  }
+  if (marks.length) lines.push(`Click a mark in ${list(marks)} to filter the other charts. Click it again to clear it.`);
+  if (rows.length) lines.push(`Click a row in ${list(rows)} to filter the other charts. Click it again to clear it.`);
+  if (multi) lines.push("Hold Ctrl while clicking to select more than one.");
+  if (legends.length) lines.push(`Click a name in the legend of ${list(legends)} to hide or show it.`);
   if (drilldown.length) {
     lines.push(`Click a bar in ${list(drilldown)} to open the next level. Use Back above the chart to return. Click a column heading in a list to sort it.`);
   }

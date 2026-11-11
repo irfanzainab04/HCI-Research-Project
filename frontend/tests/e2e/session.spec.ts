@@ -35,8 +35,8 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   await finishDashboard(page, "high_a", 1);
   await fillPostDashboard(page);
   await fillAwareness(page, ["low_a", "med_a", "high_a"]);
+  await fillInstrument(page, "SUS");
   await fillInstrument(page, "reflection");
-  await fillInstrument(page, "comments");
   await expect(page.getByTestId("session-end")).toBeVisible();
 
   await expect.poll(() => readLog("P02").some((e) => e.event === "session_end"), { timeout: 10_000 }).toBe(true);
@@ -57,22 +57,23 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   // Every questionnaire is in the log with item-level values.
   const q = log.filter((e) => e.event === "questionnaire_submit");
   expect(q.filter((e) => e.data.instrument === "SEQ")).toHaveLength(14);
-  expect(Object.keys(q.find((e) => e.data.instrument === "SEQ")!.data.responses as object).sort()).toEqual(["autonomy", "guidance", "seq"]);
+  expect(Object.keys(q.find((e) => e.data.instrument === "SEQ")!.data.responses as object).sort()).toEqual(["seq"]);
   expect(Object.keys(q.find((e) => e.data.instrument === "background")!.data.responses as object)).toHaveLength(7);
-  expect(q.find((e) => e.data.instrument === "reflection")!.data.responses).toEqual({ vs_usual: "A comment" });
+  expect(q.find((e) => e.data.instrument === "reflection")!.data.responses).toEqual({ vs_usual: "A comment", comment: "A comment" });
   const sus = q.filter((e) => e.data.instrument === "SUS");
-  expect(sus.map((e) => e.dashboardId)).toEqual(["low_a", "med_a", "high_a"]);
+  expect(sus.map((e) => e.dashboardId)).toEqual([null]); // once, about the whole system
   expect(Object.keys(sus[0].data.responses as object)).toHaveLength(10);
   expect(sus[0].data.score).toBe(50); // all items answered 2
-  expect(q.find((e) => e.data.instrument === "NASA-TLX")!.data.responses).toMatchObject({ tlx_mental: 40, tlx_frustration: 40 });
-  expect(Object.keys(q.find((e) => e.data.instrument === "help")!.data.responses as object)).toHaveLength(3);
-  expect(q.find((e) => e.data.instrument === "comments")!.data.responses).toEqual({ comment: "A comment" });
+  const after = q.filter((e) => e.data.instrument === "after_dashboard");
+  expect(after.map((e) => e.dashboardId)).toEqual(["low_a", "med_a", "high_a"]);
+  expect(after[0].data.responses).toMatchObject({ tlx_mental: 40, tlx_frustration: 40, help_trust: 2 });
+  expect(q.some((e) => ["difficulty", "NASA-TLX", "help", "comments"].includes(e.data.instrument as string))).toBe(false);
   expect(q.some((e) => e.data.instrument === "modality_preference")).toBe(false);
 
-  // The awareness check comes only after every dashboard, one form each.
+  // The awareness check comes only after every dashboard, on one page, logged per dashboard.
   const awareness = log.filter((e) => e.event === "questionnaire_submit" && e.data.instrument === "awareness");
   expect(awareness.map((e) => e.dashboardId)).toEqual(["low_a", "med_a", "high_a"]);
-  expect(Object.keys(awareness[0].data.responses as object)).toHaveLength(6);
+  expect(Object.keys(awareness[0].data.responses as object)).toHaveLength(9);
   expect(awareness[0].ts > log.filter((e) => e.event === "dashboard_end").at(-1)!.ts).toBe(true);
 
   // Automatic resets are marked, so analysis does not count them as participant actions.
@@ -94,9 +95,9 @@ test("full session in the assistant condition", async ({ page }) => {
     await fillPostDashboard(page);
   }
   await fillAwareness(page, ["low_a", "med_a", "high_a"]);
+  await fillInstrument(page, "SUS");
   await fillInstrument(page, "modality_preference");
   await fillInstrument(page, "reflection");
-  await fillInstrument(page, "comments");
   await expect(page.getByTestId("session-end")).toBeVisible();
 
   await expect.poll(() => readLog("P01").some((e) => e.event === "session_end"), { timeout: 10_000 }).toBe(true);

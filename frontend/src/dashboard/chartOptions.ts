@@ -74,7 +74,7 @@ export function buildOption(
       textStyle,
       animationDuration: 300,
       tooltip,
-      legend: { bottom: 0, icon: "circle", itemWidth: 10, itemHeight: 10, textStyle: { color: INK.secondary, fontSize: 12 } },
+      legend: { selectedMode: Boolean(chart.interactions.legendToggle), bottom: 0, icon: "circle", itemWidth: 10, itemHeight: 10, textStyle: { color: INK.secondary, fontSize: 12 } },
       series: [
         {
           type: "pie",
@@ -157,7 +157,7 @@ export function buildOption(
     animationDuration: 300,
     tooltip,
     legend: isStacked
-      ? { top: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 12, textStyle: { color: INK.secondary, fontSize: 12 } }
+      ? { selectedMode: Boolean(chart.interactions.legendToggle), top: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 12, textStyle: { color: INK.secondary, fontSize: 12 } }
       : undefined,
     grid: { left: 8, right: 16, top: isStacked ? 32 : 16, bottom: 8, containLabel: true },
     xAxis: categoryAxis,

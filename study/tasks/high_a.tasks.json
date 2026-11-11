@@ -5,7 +5,7 @@
     "category": "explore",
     "views": 2,
     "difficulty": "hard",
-    "prompt": "How many laptop requests were rejected?",
+    "prompt": "How many laptop requests are either pending or rejected?",
     "answerType": "number",
     "options": null,
     "requiredState": null

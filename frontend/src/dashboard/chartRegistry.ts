@@ -43,6 +43,16 @@ export function partBox(chartId: string, part: string): { left: number; top: num
   return null;
 }
 
+/** Toggles the first legend entry of a chart, as a click on it would. Used by the Playwright tests. */
+export function toggleLegend(chartId: string): string | null {
+  const inst = getChartInstance(chartId);
+  if (!inst || inst.isDisposed()) return null;
+  const series = (inst.getOption() as { series: { type: string; name?: string; data?: { name: string }[] }[] }).series[0];
+  const name = series.type === "pie" ? series.data![0].name : series.name!;
+  inst.dispatchAction({ type: "legendToggleSelect", name });
+  return name;
+}
+
 type ItemLayout =
   | { x: number; y: number; width: number; height: number }
   | { cx: number; cy: number; r: number; r0: number; startAngle: number; endAngle: number }

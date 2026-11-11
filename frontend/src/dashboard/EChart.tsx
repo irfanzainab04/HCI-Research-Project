@@ -13,20 +13,22 @@ interface Props {
   option: Record<string, unknown>;
   onClick: (params: ChartClick) => void;
   onMouseOut: () => void;
+  onLegend?: (params: { name: string; selected: Record<string, boolean> }) => void;
 }
 
 /**
  * Thin wrapper around echarts-for-react. Event handlers are passed through a
  * ref so the chart is not re-created every time the parent re-renders.
  */
-export default function EChart({ option, onClick, onMouseOut }: Props) {
-  const handlers = useRef({ onClick, onMouseOut });
-  handlers.current = { onClick, onMouseOut };
+export default function EChart({ option, onClick, onMouseOut, onLegend }: Props) {
+  const handlers = useRef({ onClick, onMouseOut, onLegend });
+  handlers.current = { onClick, onMouseOut, onLegend };
 
   const events = useMemo(
     () => ({
       click: (p: ChartClick) => handlers.current.onClick(p),
       globalout: () => handlers.current.onMouseOut(),
+      legendselectchanged: (p: { name: string; selected: Record<string, boolean> }) => handlers.current.onLegend?.(p),
     }),
     [],
   );

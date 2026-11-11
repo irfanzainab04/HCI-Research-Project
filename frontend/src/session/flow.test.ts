@@ -8,7 +8,7 @@ it("runs consent, background, training, practice, each dashboard with questionna
     "dashboard:low_a", "questionnaires:low_a",
     "dashboard:high_b", "questionnaires:high_b",
     "dashboard:med_a", "questionnaires:med_a",
-    "awareness:low_a", "awareness:high_b", "awareness:med_a",
+    "awareness",
     "final", "end",
   ]);
 });

@@ -29,7 +29,7 @@
     {
       "elementId": "c_total_kpi", "kind": "chart", "title": "Total Registrations", "position": "top left",
       "shows": "A single number: the total number of registrations for the current filters and chart selections.",
-      "howToUse": "Read the number. It updates when you change a filter or click a bar or pie slice.",
+      "howToUse": "Read the number. It updates when you change a filter or click a bar, pie slice or table row.",
       "parts": null
     },
     {
@@ -53,7 +53,7 @@
     {
       "elementId": "c_event_table", "kind": "chart", "title": "Registrations by Event", "position": "bottom right",
       "shows": "Table listing each event with its number of registrations.",
-      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked.",
+      "howToUse": "Read the rows. The table follows the filters and any bar or slice you have clicked. Click a row to filter the other charts to that event; click it again to clear it. Hold Ctrl while clicking to select more than one.",
       "parts": null
     }
   ]

@@ -30,13 +30,12 @@ original study that a person does and the app cannot.
      override rule.
 6. **Practice, then the three dashboards.** There is no time limit. If a
    participant is stuck, remind them they can skip the task or exit the session.
-   After each task, ask briefly: "Did you get enough guidance? Did you feel in control
-   of how you solved it?"
 7. **Interview, after the app says the session is complete.**
    - How did you find learning this dashboard this way?
    - How does it compare with how you usually learn a new dashboard?
    - Assistant condition: Which way of asking did you prefer, and why? What made you
      switch between them?
+   - Did you get enough guidance, and did you feel in control of how you solved the tasks?
    - Was there anything you could not work out?
 
 ## After the session
