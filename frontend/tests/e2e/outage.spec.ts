@@ -13,7 +13,7 @@ const python = path.join(backendDir, process.platform === "win32" ? ".venv/Scrip
 function startBackend(logDir: string): ChildProcess {
   return spawn(python, ["-m", "uvicorn", "app.main:app", "--port", String(PORT)], {
     cwd: backendDir,
-    env: { ...process.env, LOG_DIR: logDir, ASSISTANT_BACKEND: "stub" },
+    env: { ...process.env, LOG_DIR: logDir, ASSISTANT_BACKEND: "stub", DRIVE_UPLOADS: "off" },
     stdio: "ignore",
   });
 }

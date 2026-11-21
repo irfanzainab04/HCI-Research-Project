@@ -16,7 +16,10 @@ original study that a person does and the app cannot.
    recording, questions sent to an external AI provider, and browser speech
    recognition. Explain that they can stop at any time with the **Exit session**
    button at the bottom left, without giving a reason.
-2. **Start.** Enter the participant code. Confirm the recordings are running, then
+2. **Start.** Have the participant click **Start the study**. The app gives them the
+   next unused code and shows it; ask them to note it (it is needed to withdraw data).
+   To resume a session after a crash, open "Experimenter: enter a participant code" on
+   the first screen and type the code instead. Confirm the recordings are running, then
    continue.
 3. **Think-aloud.** Say: "Please think aloud as you work. Tell me what you are
    looking at, what you are trying to do and anything that surprises you."

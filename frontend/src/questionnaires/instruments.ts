@@ -111,7 +111,7 @@ export const AWARENESS_STATEMENTS = [
   { id: "multi_select", text: "Hold Ctrl and click to select more than one bar, slice or row" },
   { id: "table_filter", text: "Click a row in a table to filter the other charts" },
   { id: "extra_tooltip", text: "Point at a bar, point or slice to see details that are not drawn on the chart" },
-  { id: "right_click", text: "Right-click a bar, point or slice to copy its value" },
+  { id: "show_records", text: "Right-click a bar or slice to see the list of records behind it" },
   { id: "legend_toggle", text: "Click a name in a chart's legend to hide or show it" },
   { id: "drilldown", text: "Click a bar to open a more detailed level of that chart" },
   { id: "column_sort", text: "Click a column heading in a list to sort it" },

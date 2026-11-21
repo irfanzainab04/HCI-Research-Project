@@ -81,7 +81,7 @@ def compute(task: dict, spec: dict, df: pd.DataFrame) -> tuple[str, str]:
         ordered = rows.sort_values(spec["sortBy"], ascending=False)
         if len(ordered) >= 2 and ordered.iloc[0][spec["sortBy"]] == ordered.iloc[1][spec["sortBy"]]:
             raise AmbiguousAnswer(f"{task_id}: two rows share the largest {spec['sortBy']}")
-        return str(ordered.iloc[0][spec["return"]]), ""
+        return str(ordered.iloc[0][spec["return"]]), spec.get("tolerance", "")
     raise ValueError(f"{task_id}: unknown op '{op}'")
 
 

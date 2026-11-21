@@ -13,8 +13,8 @@ const DASHBOARD = "practice";
 // four-item checklist, so neither group has more hands-on practice than the other.
 const ASSISTANT_TRIALS = [
   { id: "chat", label: "Type a question in the chat box" },
-  { id: "voice", label: "Hold “Hold to speak” and ask a question aloud" },
-  { id: "lasso", label: "Click “Select area” and draw around part of a chart" },
+  { id: "voice", label: "Hold the Microphone button and ask a question aloud" },
+  { id: "lasso", label: "Click the Lasso button and draw around part of a chart" },
   { id: "combined", label: "Combine them: select an area, then ask about it" },
 ];
 const GUIDE_TRIALS = [

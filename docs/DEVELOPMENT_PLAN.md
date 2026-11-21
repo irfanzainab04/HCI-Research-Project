@@ -178,7 +178,7 @@ Event types:
 
 ### Frontend
 - Logger buffers events and flushes every 2 s and on page hide; retries on failure; keeps an unsent-events copy in `localStorage` (wrapped in try/catch).
-- Session flow screens: experimenter enters participant code → consent reminder → background questionnaire → training → practice → for each of 3 dashboards: task runner → questionnaires → final questions → end screen.
+- Session flow screens: participant clicks Start the study and is given the next unused code from `assignment.csv` (`POST /api/session/next`; an experimenter can still type a code to resume) → consent reminder → screen recording → background questionnaire → training → practice → for each of 3 dashboards: task runner → questionnaires → final questions → end screen.
 - An Exit session button is on every screen; it asks for confirmation, logs `session_exit` and ends the session.
 
 **Accept when**
@@ -308,7 +308,7 @@ Reads all `logs/*.jsonl` and writes to `analysis/tables/`:
 1. `tasks.csv` — one row per participant × task: participant, condition, dashboardId, level, version, order position, taskId, task type, answer, correct (compared with answer key + required state), skipped, time to submit (s), interaction counts by type, error counts (see below), help/guide events count, assistant requests count, modalities used.
 2. `ai_responses.csv` — one row per assistant response: participant, dashboardId, level, taskId, modality, question, answer, status, highlights, provider, latency, prompt version, plus EMPTY columns `coder1_rating`, `coder2_rating` (correct / partially correct / incorrect / hallucinated) for manual coding.
 3. `questionnaires.csv` — one row per participant × dashboard: NASA-TLX subscales + raw total and help items; per-task SEQ in `seq.csv`; SUS once per participant in `participants.csv`.
-4. `discoverability.csv` (RQ1) — one row per participant × hidden interaction (cross_filter, table_filter, multi_select, extra_tooltip, legend_toggle, drilldown, column_sort; one per chart): used yes/no, time to first use, `hidden_count` for the dashboard, `help_about_it` (none, assistant, guide, both) for help about that specific chart before first use, `aware` from the awareness check and `used_and_aware`, the primary RQ1 measure.
+4. `discoverability.csv` (RQ1) — one row per participant × hidden interaction (cross_filter, table_filter, multi_select, extra_tooltip, show_records, drilldown, column_sort; one per chart; legend_toggle is still supported but no dashboard uses it): used yes/no, time to first use, `hidden_count` for the dashboard, `help_about_it` (none, assistant, guide, both) for help about that specific chart before first use, `aware` from the awareness check and `used_and_aware`, the primary RQ1 measure.
 5. `awareness.csv` — one row per participant × dashboard × statement: whether it is true of that dashboard, the answer and whether the answer was accurate.
 6. `participants.csv` — one row per participant: background answers, final reflections, finished or exited, and the step where they exited.
 

@@ -5,6 +5,7 @@ import type { AssistMessage, AssistRequest, AssistResponse, Modality } from "../
 import type { SessionInfo } from "../types/log";
 import { LassoOverlay, Outlines, refineToPart, useHighlights } from "./overlays";
 import { type Box, isTypingTarget, splitAnswer } from "./text";
+import { LassoIcon, MicIcon } from "./icons";
 import { speak, stopSpeaking, usePushToTalk } from "./voice";
 import "./assistant.css";
 
@@ -222,15 +223,25 @@ export default function AssistantPanel({ session, dashboardId, taskId, logger, d
         </div>
       )}
       <div className="assistant-tools">
-        <button type="button" data-testid="lasso-toggle" aria-pressed={lassoArea !== null} onClick={toggleLasso}>{lassoArea ? "Cancel selection" : "Select area"}</button>
+        <button type="button" data-testid="lasso-toggle" className="tool-button" aria-pressed={lassoArea !== null} onClick={toggleLasso}>
+          <LassoIcon />
+          <span className="tool-text">
+            <strong>Lasso</strong>
+            <span>{lassoArea ? "Cancel selection" : "Select area"}</span>
+          </span>
+        </button>
         {voice.available && (
-          <button type="button" data-testid="voice-button" className={voice.listening ? "listening" : ""}
+          <button type="button" data-testid="voice-button" className={"tool-button" + (voice.listening ? " listening" : "")}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId); // the release counts even off the button
               voice.begin();
             }}
             onPointerUp={voice.end} onPointerCancel={voice.end}>
-            {voice.listening ? "Listening…" : "Hold to speak"}
+            <MicIcon />
+            <span className="tool-text">
+              <strong>Microphone</strong>
+              <span>{voice.listening ? "Listening…" : "Hold to speak"}</span>
+            </span>
           </button>
         )}
         {speaking && <button type="button" data-testid="stop-speaking" onClick={() => { stopSpeaking(); setSpeaking(false); }}>Stop speaking</button>}

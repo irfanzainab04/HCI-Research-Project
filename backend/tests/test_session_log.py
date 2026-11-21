@@ -102,3 +102,26 @@ def test_task_orders_are_valid_and_balanced_within_each_condition():
     for condition in ("assistant", "guide"):
         counts = Counter(r.taskOrder for r in rows if r.condition == condition)
         assert len(counts) == 4 and len(set(counts.values())) == 1, counts
+
+
+def test_next_session_hands_out_unused_codes_in_table_order(log_dir):
+    codes = list(load_assignment())
+    client.post("/api/session", json={"participantCode": codes[0]})  # already used, e.g. by the experimenter
+    first = client.post("/api/session/next").json()
+    second = client.post("/api/session/next").json()
+    assert (first["participantCode"], second["participantCode"]) == (codes[1], codes[2])
+    assert first["alreadyStarted"] is False and lines(log_dir, codes[1])[0]["event"] == "session_start"
+
+
+def test_next_session_never_gives_two_people_the_same_code(log_dir):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(lambda _: client.post("/api/session/next").json()["participantCode"], range(8)))
+    assert len(set(got)) == 8
+
+
+def test_next_session_when_every_code_is_used(log_dir):
+    for code in load_assignment():
+        (log_dir / f"{code}.jsonl").write_text("{}\n", encoding="utf-8")
+    assert client.post("/api/session/next").status_code == 409

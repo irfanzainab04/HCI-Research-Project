@@ -28,3 +28,14 @@ LLM_HISTORY_MESSAGES = 6
 # "llm" calls the configured models. "stub" is the offline placeholder, used by
 # the automated tests so they never call a provider.
 ASSISTANT_BACKEND = get("ASSISTANT_BACKEND", "llm")
+
+# Screen recordings: saved under LOG_DIR/recordings, then uploaded to Google Drive.
+# "off" keeps them on the server only (the automated tests use this).
+DRIVE_UPLOADS = get("DRIVE_UPLOADS", "on")
+DRIVE_FOLDER_NAME = get("DRIVE_FOLDER_NAME", "Study recordings")
+GOOGLE_CLIENT_FILE = (BACKEND_DIR / get("GOOGLE_CLIENT_FILE", "google-client.json")).resolve()
+GOOGLE_TOKEN_FILE = (BACKEND_DIR / get("GOOGLE_TOKEN_FILE", "google-token.json")).resolve()
+RECORDING_SYNC_SECONDS = int(get("RECORDING_SYNC_SECONDS", "300"))
+RECORDING_STALE_MINUTES = int(get("RECORDING_STALE_MINUTES", "30"))
+RECORDING_MAX_CHUNK_MB = int(get("RECORDING_MAX_CHUNK_MB", "25"))
+RECORDINGS_DELETE_AFTER_UPLOAD = get("RECORDINGS_DELETE_AFTER_UPLOAD", "false").lower() == "true"

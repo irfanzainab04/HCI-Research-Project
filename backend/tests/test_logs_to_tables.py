@@ -106,8 +106,8 @@ def tables(tmp_path_factory):
     g.ev("task_skip", {"elapsedMs": 240000, "state": {"filters": {"f_branch": "Hillcrest"}}})
     g.task = None
     g.ev("questionnaire_submit", {"instrument": "awareness", "responses": {
-        "cross_filter": "Yes", "multi_select": "No", "table_filter": "Not sure", "extra_tooltip": "No", "legend_toggle": "No",
-        "drilldown": "No", "column_sort": "No", "double_click": "Yes", "right_click": "No"}})
+        "cross_filter": "Yes", "multi_select": "No", "table_filter": "Not sure", "extra_tooltip": "No", "show_records": "No",
+        "drilldown": "No", "column_sort": "No", "double_click": "Yes", "legend_toggle": "No"}})
     g.write(folder)
 
     # P03 (assistant): correct choice.
@@ -141,6 +141,7 @@ def tables(tmp_path_factory):
 
     out = tmp_path_factory.mktemp("tables")
     built = ltt.build_tables(folder, out)
+    built["log_dir"] = folder
     assert {p.name for p in out.iterdir()} == {"tasks.csv", "ai_responses.csv", "questionnaires.csv", "seq.csv", "discoverability.csv", "awareness.csv", "participants.csv"}
     return built
 
@@ -257,7 +258,7 @@ def test_discovery_has_one_row_per_hidden_interaction(tables):
     d = tables["discoverability"]
     assert len(d[(d.participant == "P01") & (d.dashboardId == "high_a")]) == 18
     assert set(d[d.dashboardId == "low_a"].interaction) == {"cross_filter"}
-    assert set(d[d.dashboardId == "high_a"].interaction) == {"cross_filter", "multi_select", "extra_tooltip", "drilldown", "column_sort", "legend_toggle"}
+    assert set(d[d.dashboardId == "high_a"].interaction) == {"cross_filter", "multi_select", "extra_tooltip", "drilldown", "column_sort", "show_records"}
 
 
 def test_discovery_records_use_time_and_awareness(tables):
@@ -281,13 +282,15 @@ def test_each_kind_counts_only_its_own_events():
     assert not ltt.is_use("multi_select", "c1", ev("cross_filter", action="add"))
     assert not ltt.is_use("cross_filter", "c1", ev("cross_filter", action="remove"))
     assert ltt.is_use("legend_toggle", "c1", ev("chart_click", action="legend"))
+    assert ltt.is_use("show_records", "c1", ev("chart_click", action="show_records"))
+    assert not ltt.is_use("show_records", "c1", ev("chart_click", action="close_records"))
     assert ltt.is_use("column_sort", "c1", ev("chart_click", action="sort"))
     assert not ltt.is_use("column_sort", "c2", ev("chart_click", action="sort"))
 
 
 def test_awareness_table_scores_true_and_false_statements(tables):
     a = tables["awareness"]
-    expected = {"cross_filter": (1, 1), "extra_tooltip": (0, 1), "table_filter": (0, 0), "double_click": (0, 0), "right_click": (0, 1)}
+    expected = {"cross_filter": (1, 1), "extra_tooltip": (0, 1), "table_filter": (0, 0), "double_click": (0, 0), "legend_toggle": (0, 1)}
     for statement, (present, accurate) in expected.items():
         r = row(a, participant="P02", statement=statement)
         assert (r.present, r.accurate) == (present, accurate), statement
@@ -302,3 +305,15 @@ def test_simulator_output_goes_through_the_pipeline(tmp_path):
     assert built["tasks"].participant.nunique() == 4
     assert len(built["questionnaires"]) == 4 * 3
     assert set(built["tasks"].level) == {"low", "medium", "high"}
+
+
+def test_readable_reports_cover_every_simulated_session(tables, tmp_path):
+    import log_report
+
+    study = ltt.Study()
+    for code, events in ltt.read_logs(tables["log_dir"]).items():
+        text = log_report.report(code, events, study)
+        assert text.startswith(f"# {code}")
+        assert "## Summary" in text
+    p01 = log_report.report("P01", ltt.read_logs(tables["log_dir"])["P01"], study)
+    assert "Correct" in p01 and "Asked the AI" in p01

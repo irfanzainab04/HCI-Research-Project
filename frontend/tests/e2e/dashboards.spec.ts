@@ -145,12 +145,37 @@ for (const id of IDS) {
       await expect(page.locator(`[data-testid^="row-${t!.id}-"].dimmed`).first()).toBeVisible();
     });
 
-    test("toggling a legend is logged where the legend can be toggled", async ({ page }) => {
-      const c = config.charts.find((ch) => ch.interactions.legendToggle);
-      test.skip(!c, "no toggleable legend on this dashboard");
-      await page.waitForTimeout(450);
-      expect(await page.evaluate((id) => window.__study!.toggleLegend(id), c!.id)).not.toBeNull();
-      await expect(page.getByTestId("event-list")).toContainText('"action":"legend"');
+    test("right-clicking a mark lists its records, Back and Reset close the list", async ({ page }) => {
+      const charts = config.charts.filter((ch) => ch.interactions.showRecords);
+      test.skip(!charts.length, "no right-click record lists on this dashboard");
+      for (const c of charts) {
+        const p = await mark(page, c.id);
+        await page.mouse.click(p.x, p.y, { button: "right" });
+        const list = page.getByTestId(`records-${c.id}`);
+        await expect(list).toBeVisible();
+        for (const col of c.interactions.showRecords!.recordColumns) await expect(list.locator("thead")).toContainText(col.label);
+        await expect(page.getByTestId("event-list")).toContainText('"action":"show_records"');
+        expect((await state(page)).crossFilters, "a right-click does not filter").toEqual([]);
+        await list.getByRole("button", { name: c.interactions.showRecords!.recordColumns.at(-1)!.label }).click();
+        await expect(page.getByTestId("event-list")).toContainText('"action":"sort"');
+        await page.getByTestId(`records-back-${c.id}`).click();
+        await expect(list).toHaveCount(0);
+      }
+      const p = await mark(page, charts[0].id);
+      await page.mouse.click(p.x, p.y, { button: "right" });
+      await expect(page.getByTestId(`records-${charts[0].id}`)).toBeVisible();
+      await page.getByTestId("reset").click();
+      await expect(page.getByTestId(`records-${charts[0].id}`)).toHaveCount(0);
+    });
+
+    test("a right-click does nothing on charts without a record list", async ({ page }) => {
+      const c = config.charts.find((ch) => !ch.interactions.showRecords && !ch.interactions.drilldown && ["bar", "stackedBar", "line", "pie"].includes(ch.type));
+      test.skip(!c, "no such chart");
+      const p = await mark(page, c!.id);
+      await page.mouse.click(p.x, p.y, { button: "right" });
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId(`records-${c!.id}`)).toHaveCount(0);
+      await expect(page.getByTestId("event-list")).not.toContainText("show_records");
     });
 
     test("no visible cue gives away a hidden interaction", async ({ page }) => {

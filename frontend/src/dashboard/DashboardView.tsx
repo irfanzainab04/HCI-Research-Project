@@ -114,6 +114,14 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
     },
     onSort: (chartId, field, dir) => emit("chart_click", { chartId, action: "sort", field, dir }),
     onLegend: (chartId, name, visible) => emit("chart_click", { chartId, action: "legend", name, visible }),
+    onShowRecords: (chartId, category, series, count) => {
+      dispatch({ type: "showRecords", chartId, target: { category, series } });
+      emit("chart_click", { chartId, action: "show_records", category, series, records: count });
+    },
+    onCloseRecords: (chartId) => {
+      dispatch({ type: "closeRecords", chartId });
+      emit("chart_click", { chartId, action: "close_records" });
+    },
   };
 
   return (
@@ -143,6 +151,7 @@ export default function DashboardView({ config, rows, onEvent, handleRef }: Prop
             rows={rowsByChart[chart.id]}
             drillPath={state.drill[chart.id] ?? EMPTY}
             selected={state.crossFilters.find((c) => c.chartId === chart.id)?.values ?? EMPTY}
+            records={state.records[chart.id] ?? null}
             {...callbacks}
           />
         ))}

@@ -7,6 +7,7 @@ backend/.env
 
 # Generated analysis output
 analysis/tables/
+analysis/reports/
 analysis/simulated_logs/
 
 # Node
@@ -28,3 +29,7 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Google sign-in files for Drive uploads: never commit
+backend/google-client.json
+backend/google-token.json

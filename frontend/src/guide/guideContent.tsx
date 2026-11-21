@@ -19,6 +19,7 @@ export function interactionSummary(config: DashboardConfig): string[] {
   const multi = config.charts.some((c) => c.interactions.crossFilter?.multiSelect);
   const legends = titles((c) => Boolean(c.interactions.legendToggle));
   const drilldown = titles((c) => Boolean(c.interactions.drilldown));
+  const records = titles((c) => Boolean(c.interactions.showRecords));
   const lines: string[] = [];
   if (config.filters.length) lines.push(`Filters at the top (${list(config.filters.map((f) => f.label))}) limit every chart.`);
   if (config.charts.some((c) => c.interactions.tooltip)) {
@@ -30,6 +31,9 @@ export function interactionSummary(config: DashboardConfig): string[] {
   if (legends.length) lines.push(`Click a name in the legend of ${list(legends)} to hide or show it.`);
   if (drilldown.length) {
     lines.push(`Click a bar in ${list(drilldown)} to open the next level. Use Back above the chart to return. Click a column heading in a list to sort it.`);
+  }
+  if (records.length) {
+    lines.push(`Right-click a bar or slice in ${list(records)} to see the list of records behind it. Use Back above the chart to return.`);
   }
   lines.push("Reset returns the whole dashboard to its starting view.");
   return lines;

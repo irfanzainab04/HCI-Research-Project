@@ -64,11 +64,18 @@ class DrilldownSpec(Strict):
     recordSort: RecordSort
 
 
+class ShowRecordsSpec(Strict):
+    """Right-clicking a mark lists the records behind it (Power BI's drill-through)."""
+    recordColumns: list[RecordColumn]
+    recordSort: RecordSort
+
+
 class Interactions(Strict):
     tooltip: Union[bool, TooltipSpec]
     legendToggle: bool = False  # clicking a legend name hides or shows it
     crossFilter: Optional[CrossFilterSpec] = None
     drilldown: Optional[DrilldownSpec] = None
+    showRecords: Optional[ShowRecordsSpec] = None
 
 
 class GridPos(Strict):
@@ -170,6 +177,7 @@ LogEventName = Literal[
     "assist_request", "assist_response", "assist_error", "highlight_shown",
     "voice_start", "voice_end", "lasso_select", "info_box_shown",
     "questionnaire_submit",
+    "recording_start", "recording_stop", "recording_skip", "recording_error",
 ]
 
 
@@ -185,6 +193,15 @@ class LogEvent(Strict):
 
 class LogBatch(Strict):
     events: list[LogEvent]
+
+
+class RecordingStart(Strict):
+    participant: str
+
+
+class RecordingFinish(Strict):
+    chunks: int = Field(ge=0)
+    reason: str = Field(max_length=64)
 
 
 class SessionRequest(Strict):

@@ -3,6 +3,7 @@ import type { SessionInfo } from "../types/log";
 
 export type Step =
   | { kind: "consent" }
+  | { kind: "recording" }
   | { kind: "background" }
   | { kind: "training" }
   | { kind: "dashboard"; dashboardId: string; practice: boolean }
@@ -18,7 +19,7 @@ export function orderTasks<T>(tasks: T[], taskOrder: string): T[] {
 }
 
 export function buildSteps(session: Pick<SessionInfo, "sequence">): Step[] {
-  const steps: Step[] = [{ kind: "consent" }, { kind: "background" }, { kind: "training" }];
+  const steps: Step[] = [{ kind: "consent" }, { kind: "recording" }, { kind: "background" }, { kind: "training" }];
   for (const dashboardId of session.sequence) {
     const practice = dashboardId === "practice";
     steps.push({ kind: "dashboard", dashboardId, practice });

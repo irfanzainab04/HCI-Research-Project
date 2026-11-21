@@ -69,6 +69,15 @@ function orderCategories(chart: ChartConfig, groups: Map<string, Row[]>, totals:
   return keys.sort((a, b) => totals.get(b)! - totals.get(a)! || a.localeCompare(b));
 }
 
+/** The records behind one mark, for a chart's right-click list. */
+export function recordsBehind(chart: ChartConfig, rows: Row[], category: string, series: string | null): Row[] {
+  const spec = chart.interactions.showRecords!;
+  let picked = rows.filter((r) => String(r[chart.x!]) === category);
+  if (series !== null && chart.series) picked = picked.filter((r) => String(r[chart.series!]) === series);
+  const { field, dir } = spec.recordSort;
+  return picked.sort((a, b) => compareCells(a[field], b[field]) * (dir === "asc" ? 1 : -1));
+}
+
 /**
  * Compute what one chart shows.
  * @param rows rows after filters and cross-filters for this chart

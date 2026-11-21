@@ -47,7 +47,7 @@
     {
       "elementId": "c_priority_pie", "kind": "chart", "title": "Requests by Priority", "position": "top, centre",
       "shows": "Pie chart of requests by priority: low, medium and high.",
-      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
+      "howToUse": "Hover a slice to see its count and average cost. Click a slice to filter all other charts to that priority; click it again to clear it. Hold Ctrl while clicking to select more than one. Right-click a slice to see the list of individual requests for that priority; the list has these columns: Request, Date, Requester, Item, Status and Cost. Click a column heading in the list to sort it, and use Back above the chart to return to the chart.",
       "parts": {"x_axis": null, "y_axis": null, "legend": "Priority"}
     },
     {
@@ -59,18 +59,18 @@
     {
       "elementId": "c_dept_status_stacked", "kind": "chart", "title": "Requests by Department and Status", "position": "bottom left",
       "shows": "Stacked bar chart: one bar per department, split into pending, approved and rejected requests.",
-      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one. Click a name in the legend to hide or show it.",
+      "howToUse": "Hover a coloured segment to see the number of requests and average cost for that department and status. Click a bar to filter all other charts to that department; click it again to clear it. Hold Ctrl while clicking to select more than one. Right-click a coloured segment to see the list of individual requests for that department and status; the list has these columns: Request, Date, Requester, Item, Status and Cost. Click a column heading in the list to sort it, and use Back above the chart to return to the chart.",
       "parts": {"x_axis": "Department", "y_axis": "Number of requests", "legend": "Status (colour)"}
     },
     {
       "elementId": "c_category_drill", "kind": "chart", "title": "Requests by Category", "position": "bottom centre",
-      "shows": "Bar chart of the number of requests in each equipment category. It can be drilled down to individual items and then to single requests.",
+      "shows": "Bar chart of the number of requests in each equipment category. It can be drilled down to individual items and then to single requests. The list of individual requests has these columns: Request, Date, Requester, Department, Status and Cost.",
       "howToUse": "Hover a bar to see its count. Click a category bar to see its items; click an item bar to see the list of individual requests. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
       "parts": {"x_axis": "Category (then item)", "y_axis": "Number of requests", "legend": null}
     },
     {
       "elementId": "c_cost_drill", "kind": "chart", "title": "Total Cost by Department", "position": "bottom right",
-      "shows": "Bar chart of the total cost of requests for each department. It can be drilled down to categories and then to single requests.",
+      "shows": "Bar chart of the total cost of requests for each department. It can be drilled down to categories and then to single requests. The list of individual requests has these columns: Request, Date, Requester, Item, Status and Cost.",
       "howToUse": "Hover a bar to see its total cost. Click a department bar to see its categories; click a category bar to see the list of individual requests. Click a column heading in the list to sort it. Use Back above the chart to go up one level.",
       "parts": {"x_axis": "Department (then category)", "y_axis": "Total cost", "legend": null}
     }

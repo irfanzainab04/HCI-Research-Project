@@ -35,12 +35,20 @@ export function clearLog(code: string, dir = LOG_DIR) {
   fs.rmSync(path.join(dir, `${code}.jsonl`), { force: true });
 }
 
+/** Types a code into the experimenter entry on the first screen and starts. */
+export async function enterCode(page: Page, code: string) {
+  const entry = page.getByTestId("experimenter-entry");
+  if (!(await entry.evaluate((el) => (el as HTMLDetailsElement).open))) await entry.locator("summary").click();
+  await page.getByTestId("participant-code").fill(code);
+  await page.getByTestId("start-session").click();
+}
+
 /** Consent and the background questionnaire, stopping on the training screen. */
 export async function reachTraining(page: Page, code: string, url = "/") {
   await page.goto(url);
-  await page.getByTestId("participant-code").fill(code);
-  await page.getByTestId("start-session").click();
+  await enterCode(page, code);
   await page.getByTestId("consent-continue").click();
+  await page.getByTestId("recording-skip").click(); // recording has its own test
   await fillInstrument(page, "background");
   await expect(page.getByTestId("training-panel")).toBeVisible();
 }

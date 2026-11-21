@@ -29,5 +29,5 @@ it("asks SUS once at the end, and modality only in the assistant condition", () 
 
 it("asks about every kind of hidden interaction plus two false statements", () => {
   expect(AWARENESS_STATEMENTS.map((s) => s.id).sort()).toEqual(
-    ["column_sort", "cross_filter", "double_click", "drilldown", "extra_tooltip", "legend_toggle", "multi_select", "right_click", "table_filter"]);
+    ["column_sort", "cross_filter", "double_click", "drilldown", "extra_tooltip", "legend_toggle", "multi_select", "show_records", "table_filter"]);
 });

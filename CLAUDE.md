@@ -92,6 +92,7 @@ dashboard-assistant-study/
 - `python scripts/generate_data.py --seed 42`
 - `python scripts/compute_answer_key.py`
 - `python scripts/logs_to_tables.py logs/ --out analysis/tables/`
+- `python scripts/log_report.py logs/ --out analysis/reports/` — readable timeline per participant (Markdown, gitignored)
 
 ## Working style
 

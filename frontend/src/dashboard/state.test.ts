@@ -16,7 +16,7 @@ const config = {
 
 describe("dashboard state", () => {
   it("starts with every filter cleared", () => {
-    expect(initialState(config)).toEqual({ filters: { f_a: null, f_d: null }, crossFilters: [], drill: {} });
+    expect(initialState(config)).toEqual({ filters: { f_a: null, f_d: null }, crossFilters: [], drill: {}, records: {} });
   });
 
   it("treats an empty date range as no filter", () => {

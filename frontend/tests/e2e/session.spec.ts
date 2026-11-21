@@ -1,6 +1,6 @@
 // Scripted full session: the JSONL file must contain every event type triggered.
 import { expect, test } from "@playwright/test";
-import { answerSeq, clearLog, clickMark, fillAwareness, fillInstrument, fillPostDashboard, finishDashboard, firstDashboardOf, hoverMark, loadConfig, loadTasks, readLog, startSession, taskOrderOf } from "./helpers";
+import { answerSeq, clearLog, clickMark, enterCode, fillAwareness, fillInstrument, fillPostDashboard, finishDashboard, firstDashboardOf, hoverMark, loadConfig, loadTasks, readLog, startSession, taskOrderOf } from "./helpers";
 
 test("full session writes every triggered event to the log", async ({ page }) => {
   test.setTimeout(180_000);
@@ -109,9 +109,24 @@ test("full session in the assistant condition", async ({ page }) => {
 
 test("unknown participant code is refused", async ({ page }) => {
   await page.goto("/");
-  await page.getByTestId("participant-code").fill("P999");
-  await page.getByTestId("start-session").click();
+  await enterCode(page, "P999");
   await expect(page.getByRole("alert")).toContainText("not in the assignment table");
+});
+
+test("Start the study assigns a code, shows it, then continues to consent", async ({ page }) => {
+  // The real endpoint would claim a code other tests use, so its answer is stubbed here;
+  // the backend tests cover how codes are chosen.
+  await page.route("/api/session/next", async (route) => {
+    const res = await page.request.post("/api/session", { data: { participantCode: "P31" } });
+    await route.fulfill({ json: { ...(await res.json()), alreadyStarted: false } });
+  });
+  clearLog("P31");
+  await page.goto("/");
+  await page.getByTestId("start-study").click();
+  await expect(page.getByTestId("assigned-code")).toHaveText("P31");
+  await page.getByTestId("assigned-continue").click();
+  await expect(page.getByTestId("consent-continue")).toBeVisible();
+  clearLog("P31");
 });
 
 test("a reload resumes the same task", async ({ page }) => {
@@ -174,7 +189,7 @@ test("the participant can exit at any point and the exit is logged", async ({ pa
   expect(e.data.elapsedMs).toEqual(expect.any(Number));
 
   await page.reload();
-  await expect(page.getByTestId("participant-code")).toBeVisible(); // an exited session cannot resume
+  await expect(page.getByTestId("start-study")).toBeVisible(); // an exited session cannot resume
 });
 
 test("the exit button works on questionnaire screens and over the task question", async ({ page }) => {

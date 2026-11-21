@@ -9,6 +9,7 @@ export const LOG_EVENT_NAMES = [
   "assist_request", "assist_response", "assist_error", "highlight_shown",
   "voice_start", "voice_end", "lasso_select", "info_box_shown",
   "questionnaire_submit",
+  "recording_start", "recording_stop", "recording_skip", "recording_error",
 ] as const;
 
 export type LogEventName = (typeof LOG_EVENT_NAMES)[number];

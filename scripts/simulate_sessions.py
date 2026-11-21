@@ -65,6 +65,7 @@ EVENT_FOR = {
     "drilldown": lambda c: ("drilldown", {"chartId": c, "level": 1, "value": "x", "path": ["x"]}),
     "column_sort": lambda c: ("chart_click", {"chartId": c, "action": "sort", "field": "x", "dir": "desc"}),
     "legend_toggle": lambda c: ("chart_click", {"chartId": c, "action": "legend", "name": "x", "visible": False}),
+    "show_records": lambda c: ("chart_click", {"chartId": c, "action": "show_records", "category": "x", "series": None, "records": 3}),
 }
 
 
@@ -128,7 +129,7 @@ def simulate(row: dict, key: dict, rng: random.Random, day: int) -> list[dict]:
     for level in row["order"].split("-"):
         w.dashboard = versions[level]
         kinds = {kind for _, kind in hidden_interactions(read_json(STUDY / "dashboards" / f"{w.dashboard}.config.json"))}
-        statements = ["cross_filter", "multi_select", "table_filter", "extra_tooltip", "legend_toggle", "drilldown", "column_sort", "double_click", "right_click"]
+        statements = ["cross_filter", "multi_select", "table_filter", "extra_tooltip", "show_records", "drilldown", "column_sort", "double_click", "legend_toggle"]
         chance = 0.8 if assistant else 0.55
         w.emit("questionnaire_submit", {"instrument": "awareness", "responses": {
             s: "Yes" if s in kinds and rng.random() < chance else rng.choice(["No", "Not sure"]) for s in statements

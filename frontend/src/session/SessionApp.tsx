@@ -8,6 +8,9 @@ import type { SessionInfo } from "../types/log";
 import DashboardStep from "./DashboardStep";
 import ExitControl from "./ExitControl";
 import { buildSteps } from "./flow";
+import RecordingBanner from "../recording/RecordingBanner";
+import { recorder } from "../recording/recorder";
+import RecordingStep from "../recording/RecordingStep";
 import SessionSetup from "./SessionSetup";
 import TrainingStep from "./TrainingStep";
 
@@ -19,6 +22,8 @@ interface Progress {
   /** Task number on a dashboard step, instrument number on a questionnaire step. */
   taskIndex: number;
   awaitingSeq: boolean;
+  /** True when the participant continued without a screen recording. */
+  recordingSkipped?: boolean;
 }
 
 function readProgress(): Progress | null {
@@ -66,6 +71,7 @@ export default function SessionApp() {
     if (!atEnd || !logger) return;
     logger.setContext({ dashboardId: null, taskId: null });
     logger.log("session_end", {});
+    recorder.stop("session_end");
     void logger.drain();
     writeProgress(null);
   }, [atEnd, logger]);
@@ -86,6 +92,7 @@ export default function SessionApp() {
 
   const exit = () => {
     logger.log("session_exit", { step: step.kind, stepIndex: progress.step, ...(exitDetails.current?.() ?? {}) });
+    recorder.stop("exit");
     void logger.drain();
     update(null);
     setExited(true);
@@ -102,6 +109,9 @@ export default function SessionApp() {
             <button type="button" className="primary" data-testid="consent-continue" onClick={next}>Continue</button>
           </main>
         );
+      case "recording":
+        return <RecordingStep participant={progress.session.participantCode} logger={logger}
+          onDone={(skipped) => update({ ...progress, step: progress.step + 1, taskIndex: 0, awaitingSeq: false, recordingSkipped: skipped })} />;
       case "background":
         logger.setContext({ dashboardId: null, taskId: null });
         return <QuestionnaireStep instruments={[BACKGROUND]} index={0} logger={logger} onIndex={setIndex} onDone={next} />;
@@ -139,6 +149,9 @@ export default function SessionApp() {
     <>
       {screen()}
       {step.kind !== "end" && <ExitControl onExit={exit} />}
+      {progress.step > steps.findIndex((s) => s.kind === "recording") && !progress.recordingSkipped && step.kind !== "end" && (
+        <RecordingBanner participant={progress.session.participantCode} logger={logger} />
+      )}
     </>
   );
 }

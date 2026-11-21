@@ -42,7 +42,7 @@ npm run dev
 
 | Address | Who uses it | What it is |
 |---|---|---|
-| http://127.0.0.1:5173/ | Experimenter and participant | A full session, starting from the participant code (for example `P01`) |
+| http://127.0.0.1:5173/ | Experimenter and participant | A full session. **Start the study** assigns the next unused code; the experimenter entry below it takes a code by hand |
 | http://127.0.0.1:5173/dev | Research team | Backend status and links to every dashboard preview |
 
 Each session writes `logs/<code>.jsonl`. Re-entering a code that already has a log

@@ -5,6 +5,13 @@ export interface DashState {
   filters: Record<string, FilterValue>;
   crossFilters: CrossFilter[];
   drill: Record<string, string[]>;
+  /** Charts showing a right-click record list, and for which mark. */
+  records: Record<string, RecordsTarget>;
+}
+
+export interface RecordsTarget {
+  category: string;
+  series: string | null;
 }
 
 export type DashAction =
@@ -13,12 +20,14 @@ export type DashAction =
   | { type: "removeCrossFilter"; chartId: string }
   | { type: "drillDown"; chartId: string; value: string }
   | { type: "drillBack"; chartId: string }
+  | { type: "showRecords"; chartId: string; target: RecordsTarget }
+  | { type: "closeRecords"; chartId: string }
   | { type: "reset"; config: DashboardConfig };
 
 export function initialState(config: DashboardConfig): DashState {
   const filters: Record<string, FilterValue> = {};
   for (const f of config.filters) filters[f.id] = null;
-  return { filters, crossFilters: [], drill: {} };
+  return { filters, crossFilters: [], drill: {}, records: {} };
 }
 
 /** Normalises an empty date range ([null, null]) to null. */
@@ -52,6 +61,13 @@ export function reducer(state: DashState, action: DashAction): DashState {
       if (path.length) drill[action.chartId] = path;
       else delete drill[action.chartId];
       return { ...state, drill };
+    }
+    case "showRecords":
+      return { ...state, records: { ...state.records, [action.chartId]: action.target } };
+    case "closeRecords": {
+      const records = { ...state.records };
+      delete records[action.chartId];
+      return { ...state, records };
     }
     case "reset":
       return initialState(action.config);

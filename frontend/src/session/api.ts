@@ -10,3 +10,11 @@ export async function startSession(participantCode: string): Promise<SessionInfo
   if (!res.ok) throw new Error("The server could not start the session. Is the backend running?");
   return res.json();
 }
+
+/** Gives a new participant the next unused code from the assignment table. */
+export async function nextSession(): Promise<SessionInfo> {
+  const res = await fetch("/api/session/next", { method: "POST" });
+  if (res.status === 409) throw new Error("The study is full: every participant code has been used. Please contact the research team.");
+  if (!res.ok) throw new Error("The study could not be started. Please try again in a moment, or contact the research team.");
+  return res.json();
+}

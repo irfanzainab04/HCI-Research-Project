@@ -107,6 +107,31 @@
   border-top: 1px solid #eef1f4;
   flex-wrap: wrap;
 }
+.assistant-tools .tool-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  user-select: none;
+}
+.assistant-tools .tool-button svg {
+  flex: none;
+  color: #1c5cab;
+}
+.tool-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.tool-text span {
+  font-size: 12px;
+  color: #57606a;
+}
+.assistant-tools .tool-button[aria-pressed="true"] {
+  background: #eaf2fc;
+  border-color: #1c5cab;
+}
 .assistant-tools .listening {
   background: #ffebe9;
   border-color: #a40e26;

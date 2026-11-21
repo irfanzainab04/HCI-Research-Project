@@ -120,6 +120,12 @@ def _check_dashboard(dashboard_id: str) -> list[str]:
             for col in dd.recordColumns:
                 need(col.field, c.id)
             need(dd.recordSort.field, c.id)
+        if ia.showRecords:
+            if c.type not in ("bar", "stackedBar", "pie", "line") or ia.drilldown:
+                p.append(f"{c.id}: showRecords needs a bar, stacked bar, pie or line chart without drilldown")
+            for col in ia.showRecords.recordColumns:
+                need(col.field, c.id)
+            need(ia.showRecords.recordSort.field, c.id)
         g = c.grid
         if g.col < 1 or g.w < 1 or g.col + g.w - 1 > 12:
             p.append(f"{c.id}: grid must fit in 12 columns")

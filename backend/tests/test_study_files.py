@@ -61,3 +61,20 @@ def test_answer_key_has_24_study_answers():
     with open(STUDY_DIR / "answer_key" / "answer_key.csv", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if not r["taskId"].startswith("practice")]
     assert len(rows) == 24
+
+
+def test_descriptions_name_every_record_list_column():
+    """The AI only knows what the description says, so a list's columns must be named there."""
+    import json
+
+    for d in ALL_DASHBOARDS:
+        config = json.loads((STUDY_DIR / "dashboards" / f"{d}.config.json").read_text(encoding="utf-8"))
+        description = json.loads((STUDY_DIR / "descriptions" / f"{d}.description.json").read_text(encoding="utf-8"))
+        elements = {e["elementId"]: e for e in description["elements"]}
+        for chart in config["charts"]:
+            interactions = chart.get("interactions") or {}
+            columns = [*((interactions.get("drilldown") or {}).get("recordColumns") or []),
+                       *((interactions.get("showRecords") or {}).get("recordColumns") or [])]
+            text = (elements[chart["id"]]["shows"] + " " + elements[chart["id"]]["howToUse"]).lower()
+            for column in columns:
+                assert column["label"].lower() in text, f"{d}/{chart['id']}: column {column['label']} not described"

@@ -62,6 +62,8 @@ def hidden_interactions(config: dict) -> list[tuple[str, str]]:
             found += [(chart_id, "drilldown"), (chart_id, "column_sort")]
         if interactions.get("legendToggle"):
             found.append((chart_id, "legend_toggle"))
+        if interactions.get("showRecords"):
+            found.append((chart_id, "show_records"))
     return found
 
 
@@ -82,6 +84,8 @@ def is_use(kind: str, chart_id: str, event: dict) -> bool:
         return name == "chart_click" and data.get("action") == "sort"
     if kind == "legend_toggle":
         return name == "chart_click" and data.get("action") == "legend"
+    if kind == "show_records":
+        return name == "chart_click" and data.get("action") == "show_records"
     raise ValueError(kind)
 
 

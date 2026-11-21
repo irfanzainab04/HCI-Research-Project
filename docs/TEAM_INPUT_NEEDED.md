@@ -26,7 +26,7 @@ Four tasks per dashboard with the same goals at every level:
 
 | # | Type | Goal | Low | Medium | High |
 |---|---|---|---|---|---|
-| t1 | `find_value` | a number | 1 filter → KPI | **Ctrl+click** two bars → KPI | **Ctrl+click** two statuses, then hover the drill-down bar |
+| t1 | `find_value` | a number | 1 filter → KPI | **Ctrl+click** two bars → KPI | **right-click** one department-and-status segment → list, then **sort** it |
 | t2 | `apply_filter` | put the dashboard in a required state (visible baseline) | 1 dropdown | dropdown + date range | dropdown + date range |
 | t3 | `compare` | find the largest group | **click a bar** → line peak | **click a table row** → pie | hover for **extra tooltip details** |
 | t4 | `explore` | a harder look-up | **click a bar**, then hover a month | hover for **extra tooltip details** | **drill down**, then **sort** the list |
@@ -34,6 +34,11 @@ Four tasks per dashboard with the same goals at every level:
 **Decision needed:** the plan's example used `drill_down` as task 4's type, but
 low and medium dashboards have no drill-down. We named it `explore` and made it
 use whichever feature is characteristic of the level. Please confirm.
+
+**High t1 (draft, please review):** "What did the most expensive rejected request from
+Engineering cost? (in dollars)" ($2,582) and "How many hours were spent on the longest
+in-progress ticket from Finance?" (23.2 h). The slower route is to drill down through each
+category with filters on.
 
 Text answers (high t4) should be compared case-insensitively with surrounding
 spaces ignored (Phase 4 will implement this).
@@ -116,10 +121,17 @@ Implemented in `scripts/logs_to_tables.py`:
 RQ1 is discovery of hidden affordances, and RQ2 is initial learnability.
 
 - **Hidden interactions counted in RQ1:** click to filter, click a table row to filter,
-  Ctrl+click multi-select, hover for extra details, legend toggle, drill-down and column
-  sort. Plain hover for a value is not counted, because everyone tries it. Low dashboards
-  have 1 kind, medium 4 and high 6 (1, 8 and 18 instances).
-- **Legend toggle has no task** on high dashboards, so it measures spontaneous discovery.
+  Ctrl+click multi-select, hover for extra details, right-click for the records behind a
+  mark, drill-down and column sort. Plain hover for a value is not counted, because
+  everyone tries it. Low dashboards have 1 kind, medium 4 and high 6 (1, 8 and 18 instances).
+- **Right-click replaced legend toggle** (team decision): no task needed the legend toggle,
+  so it measured nothing useful. Right-click → records works like Power BI's drill-through,
+  on the priority pie and the department-and-status chart. High t1 now needs it (draft
+  wording below). Multi-select is still required at medium (t1) and available at high.
+  "Click a legend name to hide it" is now a false statement in the awareness check, in
+  place of the old right-click one.
+- **Not finding an interaction is data, not a bug.** Tasks need the interactions but never
+  name them; hinting in the task wording would remove the "hidden" part RQ1 measures.
 - **Visible cues removed:** the drill-down hint is gone and every chart mark uses the
   same cursor.
 - **Tasks rewritten (drafts):** see the table in section 2. Each new task has a different

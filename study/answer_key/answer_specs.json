@@ -124,14 +124,13 @@
     }
   },
   "high_a_t1": {
-    "op": "count",
+    "op": "argmax_row",
     "where": {
-      "category": "Laptop",
-      "status": [
-        "Pending",
-        "Rejected"
-      ]
-    }
+      "department": "Engineering",
+      "status": "Rejected"
+    },
+    "sortBy": "cost",
+    "return": "cost"
   },
   "high_a_t2": {
     "op": "state"
@@ -156,14 +155,14 @@
     "return": "requester"
   },
   "high_b_t1": {
-    "op": "count",
+    "op": "argmax_row",
     "where": {
-      "category": "Network",
-      "status": [
-        "Open",
-        "In progress"
-      ]
-    }
+      "department": "Finance",
+      "status": "In progress"
+    },
+    "sortBy": "time_spent_hours",
+    "return": "time_spent_hours",
+    "tolerance": "0.05"
   },
   "high_b_t2": {
     "op": "state"

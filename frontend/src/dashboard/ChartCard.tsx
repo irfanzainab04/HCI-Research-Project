@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import type { ChartConfig, RecordColumn, Row } from "../types/study";
-import { chartData, compareCells } from "./aggregate";
+import { chartData, compareCells, recordsBehind } from "./aggregate";
 import { buildOption } from "./chartOptions";
 import EChart from "./EChart";
-import { formatValue } from "./format";
+import { formatCategory, formatValue } from "./format";
+import type { RecordsTarget } from "./state";
 
 export interface ChartCallbacks {
   onMarkClick: (chartId: string, category: string, series: string | null, additive: boolean) => void;
@@ -12,6 +13,8 @@ export interface ChartCallbacks {
   onTooltipEnd: (chartId: string) => void;
   onSort: (chartId: string, field: string, dir: "asc" | "desc") => void;
   onLegend: (chartId: string, name: string, visible: boolean) => void;
+  onShowRecords: (chartId: string, category: string, series: string | null, count: number) => void;
+  onCloseRecords: (chartId: string) => void;
 }
 
 interface Props extends ChartCallbacks {
@@ -19,9 +22,11 @@ interface Props extends ChartCallbacks {
   rows: Row[];
   drillPath: string[];
   selected: string[];
+  /** The mark whose records are listed after a right-click, if any. */
+  records: RecordsTarget | null;
 }
 
-export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: Props) {
+export default function ChartCard({ chart, rows, drillPath, selected, records, ...cb }: Props) {
   const data = useMemo(() => chartData(chart, rows, drillPath), [chart, rows, drillPath]);
   // Latest callbacks in a ref so the chart option (and the drawn chart) only
   // changes when the data or selection changes.
@@ -35,6 +40,11 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
     [chart, data, selected, drillPath.length],
   );
   const dd = chart.interactions.drilldown;
+  const sr = chart.interactions.showRecords;
+  const listed = useMemo(
+    () => (sr && records ? recordsBehind(chart, rows, records.category, records.series) : null),
+    [chart, sr, rows, records],
+  );
   const g = chart.grid;
 
   return (
@@ -54,6 +64,14 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
             <span className="drill-path" data-testid={`drill-path-${chart.id}`}>
               {["All", ...drillPath].join(" › ")}
             </span>
+          </nav>
+        )}
+        {sr && records && (
+          <nav className="drill-nav" aria-label="Record list">
+            <button type="button" className="drill-back" data-testid={`records-back-${chart.id}`} onClick={() => cb.onCloseRecords(chart.id)}>
+              ← Back
+            </button>
+            <span className="drill-path">{[formatCategory(records.category, chart.xFormat), records.series].filter(Boolean).join(" › ")}</span>
           </nav>
         )}
       </header>
@@ -108,7 +126,11 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
           />
         )}
 
-        {data.kind === "category" &&
+        {listed && sr && (
+          <RecordTable key={`${records!.category}|${records!.series}`} chartId={chart.id} columns={sr.recordColumns} rows={listed} onSort={cb.onSort} />
+        )}
+
+        {!listed && data.kind === "category" &&
           (data.categories.length === 0 ? (
             <div className="empty">No data for the current filters</div>
           ) : (
@@ -124,6 +146,15 @@ export default function ChartCard({ chart, rows, drillPath, selected, ...cb }: P
               }
               onMouseOut={() => cb.onTooltipEnd(chart.id)}
               onLegend={(p) => cb.onLegend(chart.id, p.name, p.selected[p.name])}
+              onContextMenu={
+                sr
+                  ? (p) => {
+                      const category = data.categories[p.dataIndex] ?? p.name;
+                      const series = chart.type === "stackedBar" ? p.seriesName ?? null : null;
+                      cb.onShowRecords(chart.id, category, series, recordsBehind(chart, rows, category, series).length);
+                    }
+                  : undefined
+              }
             />
           ))}
       </div>

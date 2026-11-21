@@ -47,12 +47,19 @@ export interface DrilldownSpec {
   recordSort: { field: string; dir: "asc" | "desc" };
 }
 
+/** Right-clicking a mark lists the records behind it (Power BI's drill-through). */
+export interface ShowRecordsSpec {
+  recordColumns: RecordColumn[];
+  recordSort: { field: string; dir: "asc" | "desc" };
+}
+
 export interface Interactions {
   tooltip: boolean | TooltipSpec;
   /** Clicking a legend name hides or shows it. */
   legendToggle?: boolean;
   crossFilter?: CrossFilterSpec | null;
   drilldown?: DrilldownSpec | null;
+  showRecords?: ShowRecordsSpec | null;
 }
 
 export interface GridPos {

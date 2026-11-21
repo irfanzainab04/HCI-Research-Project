@@ -7,9 +7,11 @@ const LEVEL_LABEL: Record<string, string> = { practice: "Practice", low: "Low", 
 /** Research-team start page: backend status and links to every dashboard preview. */
 export default function DevHome() {
   const [status, setStatus] = useState<"checking" | "ok" | "error">("checking");
+  const [rec, setRec] = useState<{ uploads: string; signedIn: boolean; pendingUploads: number; lastError: string | null } | null>(null);
 
   useEffect(() => {
     checkHealth().then((ok) => setStatus(ok ? "ok" : "error"));
+    fetch("/api/health").then((r) => r.json()).then((b) => setRec(b.recordings ?? null), () => setRec(null));
   }, []);
 
   return (
@@ -22,6 +24,15 @@ export default function DevHome() {
           {status === "error" && "backend unreachable"}
         </p>
       </header>
+
+      {rec && (
+        <p className={`status ${rec.uploads === "on" && !rec.signedIn ? "status-error" : "status-ok"}`} data-testid="recording-status">
+          {rec.uploads !== "on" && `Recordings stay on the server (Drive uploads off). ${rec.pendingUploads} waiting.`}
+          {rec.uploads === "on" && rec.signedIn && `Google Drive connected. ${rec.pendingUploads} recording(s) waiting to upload.`}
+          {rec.uploads === "on" && !rec.signedIn && `Google Drive sign-in needed: run python scripts/google_signin.py. ${rec.pendingUploads} recording(s) are safe on the server and will upload after you sign in.`}
+          {rec.lastError && ` Last problem: ${rec.lastError}`}
+        </p>
+      )}
 
       <p className="dev-note">
         Research-team preview. Participant sessions start at the site root (/).
