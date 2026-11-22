@@ -2,6 +2,9 @@ import { useState } from "react";
 import type { Logger } from "../logging/logger";
 import { recorder, recordingSupported, type StartResult } from "./recorder";
 
+// Only development builds can skip (automated tests, local previews). The live site cannot.
+const CAN_SKIP = import.meta.env.VITE_STUDY_MODE !== "on";
+
 const PROBLEM: Record<Exclude<StartResult, { ok: true }>["reason"], string> = {
   unsupported: "This browser cannot record the screen. Please use Google Chrome on a computer.",
   denied: "Recording did not start. Click Start recording again and allow screen sharing.",
@@ -51,7 +54,8 @@ export default function RecordingStep({ participant, logger, onDone }: Props) {
           {busy ? "Starting…" : "Start recording"}
         </button>
       </div>
-      <p><button type="button" className="link-button" data-testid="recording-skip" onClick={skip}>Continue without recording</button></p>
+      {problem && <p>If it still does not work, please contact the research team; the study cannot continue without the recording.</p>}
+      {CAN_SKIP && <p><button type="button" className="link-button" data-testid="recording-skip" onClick={skip}>Skip recording (development only)</button></p>}
     </main>
   );
 }

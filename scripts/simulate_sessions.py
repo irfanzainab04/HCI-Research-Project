@@ -86,7 +86,7 @@ def simulate(row: dict, key: dict, rng: random.Random, day: int) -> list[dict]:
         "modelPrimary": "simulated", "modelFallback": "simulated", "temperature": 0, "dataSeed": 42, "assignment": row,
     })
     w.emit("questionnaire_submit", {"instrument": "background", "responses": {
-        "age_group": rng.choice(["18-24", "25-34", "35-44"]), "gender": rng.choice(["Female", "Male", "Prefer not to say"]),
+        "age_group": rng.choice(["18-21", "22-25", "26-30", "31-35"]), "gender": rng.choice(["Female", "Male", "Prefer not to say"]),
         "vis_experience": rng.randint(1, 5), "dashboard_experience": rng.randint(1, 5),
         "onboarding_experience": rng.choice(["Video tutorials", "Written documentation", "Figuring it out myself"]),
         "ai_chat_use": rng.randint(1, 5), "ai_voice_use": rng.randint(1, 5),

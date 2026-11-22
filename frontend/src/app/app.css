@@ -465,3 +465,25 @@ button:disabled {
   letter-spacing: 0.06em;
   margin: 8px 0;
 }
+.consent h2 {
+  font-size: 17px;
+  margin: 20px 0 4px;
+}
+.consent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+.consent-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.consent-item input {
+  margin-top: 5px;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

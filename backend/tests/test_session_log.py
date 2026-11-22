@@ -125,3 +125,12 @@ def test_next_session_when_every_code_is_used(log_dir):
     for code in load_assignment():
         (log_dir / f"{code}.jsonl").write_text("{}\n", encoding="utf-8")
     assert client.post("/api/session/next").status_code == 409
+
+
+def test_deployed_version_stamp_is_recorded(log_dir, tmp_path, monkeypatch):
+    site = tmp_path / "dist"
+    site.mkdir()
+    (site / "version.txt").write_text("abc123+uncommitted-changes\n", encoding="utf-8")
+    monkeypatch.setattr(config, "FRONTEND_DIST", site)
+    client.post("/api/session", json={"participantCode": "P01"})
+    assert lines(log_dir)[0]["data"]["appGitCommit"] == "abc123+uncommitted-changes"

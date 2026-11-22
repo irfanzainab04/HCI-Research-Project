@@ -25,7 +25,7 @@ INTERACTIONS = ["filter_change", "cross_filter", "tooltip_show", "drilldown", "d
 TLX_ITEMS = ["tlx_mental", "tlx_physical", "tlx_temporal", "tlx_performance", "tlx_effort", "tlx_frustration"]
 HELP_ITEMS = ["help_access", "help_needed", "help_trust"]
 ASKED_WITH = {"chat": "keyboard", "lasso_chat": "keyboard", "voice": "voice", "lasso_voice": "voice"}
-PROFILE_INSTRUMENTS = {"background", "reflection", "modality_preference"}
+PROFILE_INSTRUMENTS = {"consent", "background", "reflection", "modality_preference"}
 
 
 def read_json(path: Path):

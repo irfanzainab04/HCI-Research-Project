@@ -14,6 +14,7 @@ def get(name: str, default: str = "") -> str:
 
 PROMPT_VERSION = get("PROMPT_VERSION", "v2")
 LOG_DIR = (BACKEND_DIR / get("LOG_DIR", "../logs")).resolve()
+FRONTEND_DIST = (BACKEND_DIR / get("FRONTEND_DIST", "../frontend/dist")).resolve()
 
 LLM_PRIMARY_BASE_URL = get("LLM_PRIMARY_BASE_URL", "https://api.groq.com/openai/v1")
 LLM_PRIMARY_API_KEY = get("LLM_PRIMARY_API_KEY")

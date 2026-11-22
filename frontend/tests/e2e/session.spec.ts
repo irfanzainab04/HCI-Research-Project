@@ -59,6 +59,8 @@ test("full session writes every triggered event to the log", async ({ page }) =>
   expect(q.filter((e) => e.data.instrument === "SEQ")).toHaveLength(14);
   expect(Object.keys(q.find((e) => e.data.instrument === "SEQ")!.data.responses as object).sort()).toEqual(["seq"]);
   expect(Object.keys(q.find((e) => e.data.instrument === "background")!.data.responses as object)).toHaveLength(7);
+  const consent = q.find((e) => e.data.instrument === "consent")!;
+  expect(Object.values(consent.data.responses as object)).toEqual(Array(7).fill(true));
   expect(q.find((e) => e.data.instrument === "reflection")!.data.responses).toEqual({ vs_usual: "A comment", comment: "A comment" });
   const sus = q.filter((e) => e.data.instrument === "SUS");
   expect(sus.map((e) => e.dashboardId)).toEqual([null]); // once, about the whole system

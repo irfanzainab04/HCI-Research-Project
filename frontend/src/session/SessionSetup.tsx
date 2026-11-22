@@ -2,6 +2,11 @@ import { useState, type FormEvent } from "react";
 import type { SessionInfo } from "../types/log";
 import { nextSession, startSession } from "./api";
 
+// On the live site the code entry is only for the research team (resuming after a crash,
+// test runs): it appears when the link ends in ?experimenter. Development always shows it.
+const SHOW_CODE_ENTRY =
+  import.meta.env.VITE_STUDY_MODE !== "on" || new URLSearchParams(window.location.search).has("experimenter");
+
 /** First screen. A participant starts with one click and is given the next unused code;
  *  an experimenter can still type a code, for example to resume a session after a crash. */
 export default function SessionSetup({ onStart }: { onStart: (s: SessionInfo) => void }) {
@@ -55,7 +60,7 @@ export default function SessionSetup({ onStart }: { onStart: (s: SessionInfo) =>
       <button type="button" className="primary" data-testid="start-study" disabled={busy} onClick={startNew}>Start the study</button>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <details className="experimenter-entry" data-testid="experimenter-entry">
+      {SHOW_CODE_ENTRY && <details className="experimenter-entry" data-testid="experimenter-entry">
         <summary>Experimenter: enter a participant code</summary>
         <form onSubmit={submit} className="setup-form">
           <label htmlFor="code">Participant code</label>
@@ -69,7 +74,7 @@ export default function SessionSetup({ onStart }: { onStart: (s: SessionInfo) =>
             <button type="button" data-testid="continue-existing" onClick={() => onStart(existing)}>Continue anyway</button>
           </div>
         )}
-      </details>
+      </details>}
     </main>
   );
 }

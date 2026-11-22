@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { LOG_DIR, clearLog, enterCode, readLog, skipTraining, fillInstrument } from "./helpers";
+import { LOG_DIR, acceptConsent, clearLog, enterCode, readLog, skipTraining, fillInstrument } from "./helpers";
 
 // Chrome's own fake microphone; the screen is a canvas, because the screen picker cannot be automated.
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
@@ -30,7 +30,7 @@ test("the session records the screen and the recording is saved when the partici
   await fakeScreenAndMicrophone(page);
   await page.goto("/");
   await enterCode(page, "P18");
-  await page.getByTestId("consent-continue").click();
+  await acceptConsent(page);
   await page.getByTestId("recording-start").click();
   await fillInstrument(page, "background");
   await expect(page.getByTestId("training-panel")).toBeVisible();
@@ -58,7 +58,7 @@ test("a participant can continue without recording, and that is logged", async (
   clearLog("P20");
   await page.goto("/");
   await enterCode(page, "P20");
-  await page.getByTestId("consent-continue").click();
+  await acceptConsent(page);
   await page.getByTestId("recording-skip").click();
   await expect(page.getByTestId("questionnaire-background")).toBeVisible();
   await expect(page.getByTestId("recording-banner")).toHaveCount(0);
@@ -71,7 +71,7 @@ test("if sharing stops mid-session a banner asks to restart it", async ({ page }
   await fakeScreenAndMicrophone(page);
   await page.goto("/");
   await enterCode(page, "P22");
-  await page.getByTestId("consent-continue").click();
+  await acceptConsent(page);
   await page.getByTestId("recording-start").click();
   await expect(page.getByTestId("questionnaire-background")).toBeVisible();
   await page.reload(); // browsers end screen sharing on reload

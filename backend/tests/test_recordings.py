@@ -56,7 +56,10 @@ def test_missing_chunks_are_recorded_and_late_chunks_refused(isolated):
 @pytest.mark.parametrize("rid", ["../evil", "P01_bad", "P02_20260101T000000Z"])
 def test_unknown_or_malformed_recordings_are_refused(rid):
     start()
-    assert client.put(f"/api/recording/{rid}/chunk/0", content=b"A").status_code == 404
+    # "../evil" is normalised into a path outside /api/recording, where only the website's
+    # GET route exists, so it is refused with 405 rather than 404. Either way nothing is saved.
+    assert client.put(f"/api/recording/{rid}/chunk/0", content=b"A").status_code in (404, 405)
+    assert not list((config.LOG_DIR / "recordings").glob("**/evil*"))
 
 
 def test_a_recording_whose_browser_vanished_is_finalized(isolated, monkeypatch):

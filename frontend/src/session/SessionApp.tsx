@@ -7,6 +7,7 @@ import QuestionnaireStep from "../questionnaires/QuestionnaireStep";
 import type { SessionInfo } from "../types/log";
 import DashboardStep from "./DashboardStep";
 import ExitControl from "./ExitControl";
+import ConsentStep from "./ConsentStep";
 import { buildSteps } from "./flow";
 import RecordingBanner from "../recording/RecordingBanner";
 import { recorder } from "../recording/recorder";
@@ -101,14 +102,8 @@ export default function SessionApp() {
   const screen = () => {
     switch (step.kind) {
       case "consent":
-        return (
-          <main className="screen">
-            <h1>Before we begin</h1>
-            {/* TEAM INPUT NEEDED: final consent reminder wording */}
-            <p>Experimenter: confirm the participant has signed the consent form and that the audio and screen recordings have started. Remind the participant to think aloud throughout.</p>
-            <button type="button" className="primary" data-testid="consent-continue" onClick={next}>Continue</button>
-          </main>
-        );
+        logger.setContext({ dashboardId: null, taskId: null });
+        return <ConsentStep participant={progress.session.participantCode} logger={logger} onDone={next} />;
       case "recording":
         return <RecordingStep participant={progress.session.participantCode} logger={logger}
           onDone={(skipped) => update({ ...progress, step: progress.step + 1, taskIndex: 0, awaitingSeq: false, recordingSkipped: skipped })} />;

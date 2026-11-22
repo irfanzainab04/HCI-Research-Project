@@ -33,6 +33,11 @@ def _to_line(event: LogEvent) -> str:
 
 
 def _git_commit() -> str:
+    """The code version. A deployed server has no git history, so deploy.ps1 writes the
+    version into the uploaded website folder instead."""
+    stamped = config.FRONTEND_DIST / "version.txt"
+    if stamped.exists():
+        return stamped.read_text(encoding="utf-8").strip()
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=STUDY_DIR, capture_output=True, text=True, timeout=5, check=True

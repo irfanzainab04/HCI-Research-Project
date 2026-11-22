@@ -43,11 +43,19 @@ export async function enterCode(page: Page, code: string) {
   await page.getByTestId("start-session").click();
 }
 
+/** Ticks every consent statement and continues. */
+export async function acceptConsent(page: Page) {
+  const form = page.getByTestId("consent-step");
+  await expect(page.getByTestId("consent-continue")).toBeDisabled();
+  for (const box of await form.locator("input[type=checkbox]").all()) await box.check();
+  await page.getByTestId("consent-continue").click();
+}
+
 /** Consent and the background questionnaire, stopping on the training screen. */
 export async function reachTraining(page: Page, code: string, url = "/") {
   await page.goto(url);
   await enterCode(page, code);
-  await page.getByTestId("consent-continue").click();
+  await acceptConsent(page);
   await page.getByTestId("recording-skip").click(); // recording has its own test
   await fillInstrument(page, "background");
   await expect(page.getByTestId("training-panel")).toBeVisible();

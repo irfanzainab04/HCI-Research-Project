@@ -28,8 +28,8 @@ export const BACKGROUND: Instrument = {
   title: "About you",
   intro: "These questions help us understand your experience. You can choose not to say.",
   items: [
-    { id: "age_group", kind: "choice", text: "Your age group", options: ["18-24", "25-34", "35-44", "45-54", "55 or over", "Prefer not to say"] },
-    { id: "gender", kind: "choice", text: "Your gender", options: ["Female", "Male", "Non-binary", "Another gender", "Prefer not to say"] },
+    { id: "age_group", kind: "choice", text: "Your age group", options: ["18-21", "22-25", "26-30", "31-35", "Prefer not to say"] },  // the study recruits 18-35
+    { id: "gender", kind: "choice", text: "Your gender", options: ["Female", "Male", "Prefer not to say"] },
     { id: "vis_experience", kind: "scale", text: "Your experience reading charts and data visualizations", ...NOVICE_EXPERT },
     { id: "dashboard_experience", kind: "scale", text: "Your experience using dashboards (such as Power BI or Tableau)", ...NOVICE_EXPERT },
     { id: "onboarding_experience", kind: "choice", text: "How have you most often learned to use a new dashboard or data tool?", options: ["Video tutorials", "Written documentation", "Online meetings", "In-person sessions", "Step-by-step tutorials in the tool", "Figuring it out myself", "I have not had to"] },
