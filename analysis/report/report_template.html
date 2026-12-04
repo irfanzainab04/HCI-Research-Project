@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Result Compilation Report – Dashboard Assistant Study</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root { --ink:#191919; --ink2:#555; --rule:#dcdcdc; --assist:#257de0; --guide:#f47230; --accent:#1f2a3c; --soft:#f5f6f8; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; color: var(--accent); line-height: 1.15; }
+  h2 { font-size: 14.5pt; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 3pt; margin: 20pt 0 8pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 5pt; break-after: avoid; color: var(--accent); }
+  h4 { font-size: 10.2pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 7pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 8.8pt; break-inside: auto; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; border-bottom: 1.5px solid #bbb; }
+  tr { break-inside: avoid; }
+  table.small { font-size: 7.8pt; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  figure { margin: 6pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figure.ui img { border: 1px solid var(--rule); }
+  figcaption { font-size: 8.6pt; color: var(--ink2); text-align: left; margin-top: 3pt; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .band { background: var(--accent); color: white; padding: 22pt 22pt 18pt; border-radius: 4px; }
+  .cover .band h1 { color: white; font-size: 24pt; }
+  .cover .band p { color: #d8deea; font-size: 11.5pt; margin: 0; }
+  .meta td { border: none; padding: 2pt 8pt 2pt 0; font-size: 10pt; }
+  .callout { background: var(--soft); border-left: 4px solid var(--accent); padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  .callout.warn { border-left-color: #c77c00; background: #fff8ea; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 12pt; }
+  .kpi { border: 1px solid var(--rule); border-radius: 4px; padding: 6pt 8pt; }
+  .kpi b { display: block; font-size: 15pt; color: var(--accent); }
+  .kpi span { font-size: 8.2pt; color: var(--ink2); }
+  .dot { display: inline-block; width: 8pt; height: 8pt; border-radius: 50%; vertical-align: middle; margin-right: 3pt; }
+  .a { background: var(--assist); } .g { background: var(--guide); }
+  .sev { display: inline-block; min-width: 14pt; text-align: center; border-radius: 3px; font-weight: 700; color: white; font-size: 8pt; padding: 0 3pt; }
+  .s4 { background: #b3261e; } .s3 { background: #d0611b; } .s2 { background: #b58a00; } .s1 { background: #6b7280; }
+  .quote { font-style: italic; color: #333; }
+  .log { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; background: #fafafa; border: 1px solid var(--rule); padding: 6pt 8pt; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 10pt; }
+  .page-break { break-before: page; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .toc li { margin-bottom: 1pt; }
+  /* framework diagram */
+  .funnel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; margin: 8pt 0 4pt; }
+  .stage { border: 1.5px solid var(--accent); border-radius: 5px; padding: 6pt; font-size: 8.3pt; background: white; position: relative; }
+  .stage h4 { margin: 0 0 3pt; font-size: 9.2pt; color: var(--accent); }
+  .stage .m { font-weight: 600; margin-top: 4pt; }
+  .stage .v { margin-top: 4pt; font-size: 8pt; color: var(--ink2); }
+  .stage.weak { border-color: #b3261e; background: #fdf3f2; }
+  .arrowrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; font-size: 7.8pt; color: var(--ink2); text-align: center; }
+  .layer { border: 1px dashed #999; border-radius: 5px; padding: 5pt 8pt; font-size: 8.3pt; margin-top: 5pt; }
+  .small-note { font-size: 8.4pt; color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div>
+    <div class="band">
+      <p>HCI Research Project · Result Compilation Report</p>
+      <h1>Does on-demand AI guidance help people discover hidden dashboard interactions?</h1>
+      <p>A between-subjects usability evaluation of a "Diana"-style conversational onboarding assistant versus a static user guide, across six dashboards of increasing complexity</p>
+    </div>
+    <table class="meta" style="margin-top:18pt">
+      <tr><td><b>Project</b></td><td>Dashboard Assistant Study, an extension of "Hey Dashboard!" (Dhanoa et al., CHI 2026)</td></tr>
+      <tr><td><b>Team</b></td><td>Fatima Irfan (29294)<br>Zainab Irfan (29091)<br>Sumaiya Batool (29295)</td></tr>
+      <tr><td><b>Course</b></td><td>HCI</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Contents</h3>
+    <ol class="toc">
+      <li>Executive summary</li>
+      <li>Study recap: what was tested</li>
+      <li>Testing results compilation</li>
+      <li>Quantitative results</li>
+      <li>Qualitative results</li>
+      <li>Results analysis</li>
+      <li>Key findings</li>
+      <li>Proposed framework and metrics: the Hidden-Affordance Onboarding Funnel</li>
+      <li>Future work</li>
+      <li>Supporting evidence (screenshots, instruments, logs, per-participant and per-task tables)</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== 1 ============================== -->
+<h2>1. Executive summary</h2>
+<p>We ran a usability test of an analytics dashboard with two kinds of onboarding help. In the <span class="dot g"></span><b>Guide</b> condition participants had a static user guide. In the <span class="dot a"></span><b>Assistant</b> condition they had the same guide plus an AI assistant they could type or speak to, with lasso selection and on-screen highlights. Each participant completed four tasks on each of three dashboards. The dashboards were of low, medium and high complexity, meaning they contained 1, 8 or 18 interactions with no visible cue ("hidden affordances").</p>
+<p>Thirteen participants (9 Guide, 4 Assistant) completed the study, giving 38 dashboard sessions and 152 tasks.</p>
+
+<div class="kpis">
+  <div class="kpi"><b>39%</b><span>accuracy on tasks that need a hidden interaction, versus 88% on tasks solvable with visible controls</span></div>
+  <div class="kpi"><b>78% → 28%</b><span>share of hidden interactions used (Guide), from the low- to the high-complexity dashboard</span></div>
+  <div class="kpi"><b>5 of 108</b><span>Guide-condition tasks in which the static guide was consulted</span></div>
+  <div class="kpi"><b>81%</b><span>of in-task AI answers that were correct and actionable (17 of 21); none revealed a data value</span></div>
+</div>
+
+<p><b>Main results.</b></p>
+<ol>
+  <li><b>Complexity drives performance more than the type of help.</b> Accuracy fell from about 60% on the low and medium dashboards to 28% (Guide) and 6% (Assistant) on the high dashboard. Discovery of hidden interactions fell the same way.</li>
+  <li><b>Both kinds of help led to similar overall performance.</b> Discovery, accuracy and time showed no statistically significant differences between conditions (all permutation tests p &gt; .05). On the high dashboard, discovery was 28% in both, which shows that hidden-interaction load, not the help medium, sets the ceiling.</li>
+  <li><b>When participants did ask the AI, they did better.</b> Within the Assistant condition, accuracy was 53% on tasks where they asked and 32% where they did not.</li>
+  <li><b>The help was correct, but carrying it out failed.</b> The AI usually gave the right steps ("right-click the segment, then sort by Cost"). Participants then failed to perform the hidden gesture, or mis-set a filter, in 7 of 16 such tasks. We call this the <i>guidance–execution gap</i>.</li>
+  <li><b>We found concrete usability defects:</b>
+    <ul>
+      <li>The date-range input pre-fills today's day of the month. This caused 7 of the 19 wrong filter answers; in total, 9 of the 19 were wrong only in the day.</li>
+      <li>The right-click records list and Ctrl+click multi-select were almost never found (0–13% and 2–7%).</li>
+      <li>Push-to-talk voice recognised only 7 of 18 utterances.</li>
+      <li>The static guide was opened during practice but almost never during tasks.</li>
+    </ul>
+  </li>
+  <li><b>Self-reported awareness is not a valid measure of discovery.</b> 44% of answers said "Yes" to a decoy feature that does not exist.</li>
+</ol>
+<p>From these results we propose the <b>Hidden-Affordance Onboarding Funnel (HAOF)</b>: five stages (Seek → Guide → Discover → Execute → Succeed), each with a computable, log-based metric, plus a complexity penalty. It locates <i>where</i> onboarding help breaks down rather than only whether tasks succeed (Section 8).</p>
+
+<!-- ============================== 2 ============================== -->
+<h2>2. Study recap: what was tested</h2>
+<h3>2.1 Research questions</h3>
+<ul>
+  <li><b>RQ1 (main):</b> Does on-demand AI guidance help people discover hidden affordances better than a static guide, and does the gap grow as more of the dashboard's functions are hidden?</li>
+  <li><b>RQ2:</b> Does it improve initial learnability, that is, time, errors and improvement across tasks?</li>
+</ul>
+<h3>2.2 Interface and conditions</h3>
+<p>The interface is a web dashboard template built with React and Apache ECharts, configured from files. Every dashboard has a filter bar, a KPI and several charts. <i>Hidden interactions</i> are interactions with no visible cue:</p>
+<ul>
+  <li>tooltips with extra details</li>
+  <li>click-to-cross-filter</li>
+  <li>click a table row to filter</li>
+  <li>Ctrl+click multi-select</li>
+  <li>drill-down</li>
+  <li>sorting the record list by column</li>
+  <li>right-click to list the records behind a mark</li>
+</ul>
+<p>Plain hover for a value is not counted.</p>
+<table>
+  <thead><tr><th>Condition</th><th>Help available</th></tr></thead>
+  <tbody>
+    <tr><td><span class="dot g"></span>Guide</td><td>Static user guide opened in a separate tab from a "User guide" button. It covers purpose, interactions, tips, and a section per element with a layout figure.</td></tr>
+    <tr><td><span class="dot a"></span>Assistant</td><td>The same guide plus an AI assistant ("Diana"-style):
+      <ul>
+        <li>typed chat and push-to-talk voice with spoken replies</li>
+        <li>lasso selection to anchor a question</li>
+        <li>pulsing highlights on the elements mentioned</li>
+      </ul>
+      The LLM was <code>openai/gpt-oss-20b</code> via Groq, prompt v2, temperature 0. It sees only the dashboard's structure description, never data values, and is instructed to explain <i>how</i>, not <i>what</i>.</td></tr>
+  </tbody>
+</table>
+<h3>2.3 Dashboards and tasks</h3>
+<table>
+  <thead><tr><th>Level</th><th>Version A</th><th>Version B</th><th class="n">Hidden kinds</th><th class="n">Hidden instances</th></tr></thead>
+  <tbody>
+    <tr><td>Practice</td><td colspan="2">Campus Bike Rentals (training, 2 tasks, not analysed)</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Low</td><td>Library Book Loans</td><td>Cafeteria Orders</td><td class="n">1</td><td class="n">1</td></tr>
+    <tr><td>Medium</td><td>Event Registrations</td><td>Room Bookings</td><td class="n">4</td><td class="n">8</td></tr>
+    <tr><td>High</td><td>Equipment Requests</td><td>IT Helpdesk Tickets</td><td class="n">6</td><td class="n">18</td></tr>
+  </tbody>
+</table>
+<p>Each participant saw one version per level. Level order and task order were counterbalanced by an assignment table. Every dashboard had four tasks of four types: find a value, apply a filter, compare, and explore. Participants could skip a task.</p>
+<h3>2.4 Measures collected</h3>
+<table>
+  <thead><tr><th>Usability attribute</th><th>Measure</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Effectiveness</td><td>Task accuracy (correct / incorrect / skipped), completion rate, error rate</td><td>Answer checked against a generated answer key</td></tr>
+    <tr><td>Efficiency</td><td>Time on task (s)</td><td>Logged timer per task</td></tr>
+    <tr><td>Discoverability (RQ1)</td><td>Share of hidden interactions actually used; "used and aware"</td><td>Interaction logs, plus an awareness checklist after all dashboards</td></tr>
+    <tr><td>Learnability (RQ2)</td><td>Accuracy and time by dashboard order (1st → 3rd)</td><td>Logs</td></tr>
+    <tr><td>Satisfaction</td><td>System Usability Scale (SUS, 0–100), once per session</td><td>Questionnaire</td></tr>
+    <tr><td>Perceived ease and workload</td><td>Single Ease Question (SEQ, 1–7) after each task; raw NASA-TLX (0–100) after each dashboard</td><td>Questionnaire</td></tr>
+    <tr><td>Help quality</td><td>"Help was easy to access / told me what I needed / I trusted it" (1–7)</td><td>Questionnaire after each dashboard</td></tr>
+    <tr><td>AI assistant</td><td>Requests, modality, response status, latency, correctness of guidance</td><td>Logs, plus our coding of each answer</td></tr>
+    <tr><td>Qualitative</td><td>Questions asked to the AI, voice transcripts, open comments, observed behaviour sequences</td><td>Logs and questionnaire</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 3 ============================== -->
+<h2>3. Testing results compilation</h2>
+<h3>3.1 Participants</h3>
+<table>
+  <thead><tr><th>Stage</th><th class="n">Guide</th><th class="n">Assistant</th><th class="n">Total</th></tr></thead>
+  <tbody>
+    <tr><td>Started a session</td><td class="n">10</td><td class="n">11</td><td class="n">21</td></tr>
+    <tr><td><b>Completed the study tasks and analysed</b></td><td class="n"><b>9</b></td><td class="n"><b>4</b></td><td class="n"><b>13</b></td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 Sample</h3>
+<p>The 13 analysed participants:</p>
+<ul>
+  <li><b>Age:</b> 8 were 18–21, 4 were 22–25, 1 did not answer.</li>
+  <li><b>Gender:</b> 8 female, 3 male, 1 preferred not to say, 1 did not answer.</li>
+</ul>
+<p>Self-rated experience on 1–5 scales was similar across conditions:</p>
+<table>
+  <thead><tr><th>Experience (1–5)</th><th class="n">Guide</th><th class="n">Assistant</th></tr></thead>
+  <tbody>
+    <tr><td>Visualization experience</td><td class="n">3.2</td><td class="n">2.7</td></tr>
+    <tr><td>Dashboard experience</td><td class="n">2.1</td><td class="n">2.7</td></tr>
+    <tr><td>Typed AI-assistant use</td><td class="n">4.3</td><td class="n">4.0</td></tr>
+    <tr><td>Voice-assistant use</td><td class="n">2.1</td><td class="n">2.3</td></tr>
+  </tbody>
+</table>
+<p>Most participants usually learn new tools from video tutorials or by figuring them out themselves.</p>
+
+<h3>3.3 Data compiled</h3>
+<table>
+  <thead><tr><th>Data</th><th class="n">Records</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Task attempts (study dashboards)</td><td class="n">152</td><td>38 dashboard sessions × 4 tasks (13 participants × 3 dashboards; one Assistant low-dashboard session was not logged)</td></tr>
+    <tr><td>Hidden-interaction opportunities</td><td class="n">350</td><td>One row per participant × hidden interaction on each dashboard they worked on</td></tr>
+    <tr><td>SEQ ratings / NASA-TLX + help ratings</td><td class="n">152 / 38</td><td>One SEQ per task; one NASA-TLX and help rating per dashboard session</td></tr>
+    <tr><td>Awareness checklist answers</td><td class="n">351</td><td>9 statements × each dashboard (2 statements are decoys that exist on no dashboard)</td></tr>
+    <tr><td>AI requests and responses</td><td class="n">30</td><td>Analysed participants; 9 in practice, 21 during tasks</td></tr>
+    <tr><td>Voice attempts</td><td class="n">18</td><td>Analysed participants</td></tr>
+    <tr><td>SUS questionnaires</td><td class="n">13</td><td>One per analysed participant</td></tr>
+    <tr><td>Open-text reflections</td><td class="n">13</td><td>Only one contained a substantive comment (see 5.4)</td></tr>
+  </tbody>
+</table>
+<p class="small-note">Processing: each session log was exported as a readable timeline (<code>scripts/log_report.py</code>). The timelines were parsed back into analysis tables (<code>scripts/md_to_tables.py</code>) and checked against the timelines' own summary tables. Statistics and figures come from <code>analysis/report_results.py</code>. Statistics treat the participant as the unit: means with bootstrap 95% confidence intervals (5,000 resamples), and two-sided permutation tests on the condition label (5,000 shuffles). Hedges' g is the effect size.</p>
+
+<!-- ============================== 4 ============================== -->
+<h2 class="page-break">4. Quantitative results</h2>
+
+<h3>4.1 Effectiveness: completion, accuracy and errors</h3>
+<figure><img src="figures/fig4_outcomes.png" style="width:92%"><figcaption>Figure 1. Outcome of every task attempt. "Skipped" means the participant chose to give up. Unlabelled slivers are under 8%.</figcaption></figure>
+<table>
+  <thead><tr><th>Metric (participant means)</th><th class="n">Guide · low</th><th class="n">Guide · med</th><th class="n">Guide · high</th><th class="n">Assist · low</th><th class="n">Assist · med</th><th class="n">Assist · high</th></tr></thead>
+  <tbody>
+    <tr><td>Accuracy</td><td class="n">67%</td><td class="n">61%</td><td class="n">28%</td><td class="n">58%</td><td class="n">63%</td><td class="n">6%</td></tr>
+    <tr><td>Error rate (wrong answer submitted)</td><td class="n">31%</td><td class="n">36%</td><td class="n">58%</td><td class="n">25%</td><td class="n">31%</td><td class="n">69%</td></tr>
+    <tr><td>n participants</td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n">3</td><td class="n">4</td><td class="n">4</td></tr>
+  </tbody>
+</table>
+<p>Overall results by condition:</p>
+<ul>
+  <li><b>Accuracy:</b> Guide 52% (95% CI 40–65%), Assistant 41% (28–58%).</li>
+  <li><b>Completion (tasks not skipped):</b> Guide 94%, Assistant 83%.</li>
+  <li><b>Skips:</b> Assistant participants skipped 7 of 44 tasks; Guide participants skipped 7 of 108.</li>
+</ul>
+<figure><img src="figures/fig2_accuracy.png" style="width:78%"><figcaption>Figure 2. Accuracy by complexity. Large dots are means with 95% bootstrap CIs; small dots are individual participant–dashboard values.</figcaption></figure>
+
+<h4>Accuracy depends on whether the task needs a hidden interaction</h4>
+<p>We tagged each task by whether it can be solved with visible controls (filter menus, plain hover) or requires a hidden interaction (for example cross-filtering, the extra tooltip, drill-down, the records list or sorting). Filter-setting tasks are listed separately because of the date-input defect (U2 in Section 5.5).</p>
+<table>
+  <thead><tr><th>Task group</th><th class="n">Attempts</th><th class="n">Accuracy</th><th class="n">Guide</th><th class="n">Assistant</th></tr></thead>
+  <tbody>
+    <tr><td>Solvable with visible controls (excluding filter tasks)</td><td class="n">25</td><td class="n">88%</td><td class="n">94%</td><td class="n">71%</td></tr>
+    <tr><td>Filter-setting tasks (visible controls, date range)</td><td class="n">38</td><td class="n">45%</td><td class="n">44%</td><td class="n">45%</td></tr>
+    <tr><td>Requires a hidden interaction</td><td class="n">89</td><td class="n">39%</td><td class="n">43%</td><td class="n">31%</td></tr>
+  </tbody>
+</table>
+<figure><img src="figures/fig9_hard_tasks.png" style="width:96%"><figcaption>Figure 3. The ten hardest tasks. Three of the four tasks that nobody solved need the right-click records list or a two-level drill-down followed by a column sort; the fourth is a date-range filter task (U2).</figcaption></figure>
+
+<h3>4.2 Efficiency: time on task</h3>
+<figure><img src="figures/fig3_time.png" style="width:78%"><figcaption>Figure 4. Median seconds per task for each participant–dashboard, averaged. Tasks longer than 10 minutes (participant away from the screen) are left out of time measures.</figcaption></figure>
+<p>Time on task was almost identical across conditions:</p>
+<ul>
+  <li><b>Overall mean of per-dashboard medians:</b> Guide 36.3 s, Assistant 37.0 s (p = .93).</li>
+  <li><b>By complexity:</b> time roughly doubled from the low dashboard (about 19 s) to the medium and high dashboards (41–48 s).</li>
+</ul>
+<p>On the high dashboard, accuracy kept falling while time did not rise. Participants gave up or submitted a plausible wrong value instead of investing more time.</p>
+
+<h3>4.3 Discoverability of hidden interactions (RQ1)</h3>
+<figure><img src="figures/fig1_discovery.png" style="width:78%"><figcaption>Figure 5. Share of each dashboard's hidden interactions that the participant used at least once. The low dashboard has a single hidden interaction, so each participant scores 0% or 100%.</figcaption></figure>
+<table>
+  <thead><tr><th>Discovery (mean share used)</th><th class="n">Low (1)</th><th class="n">Medium (8)</th><th class="n">High (18)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="dot g"></span>Guide (n = 9)</td><td class="n">78%</td><td class="n">40%</td><td class="n">28%</td></tr>
+    <tr><td><span class="dot a"></span>Assistant (n = 3 / 4 / 4)</td><td class="n">33%</td><td class="n">47%</td><td class="n">28%</td></tr>
+    <tr><td>Used <i>and</i> later reported aware: Guide</td><td class="n">78%</td><td class="n">36%</td><td class="n">25%</td></tr>
+    <tr><td>Used <i>and</i> later reported aware: Assistant</td><td class="n">33%</td><td class="n">34%</td><td class="n">19%</td></tr>
+  </tbody>
+</table>
+<figure><img src="figures/fig8_kinds.png" style="width:86%"><figcaption>Figure 6. Discovery by kind of interaction, pooled over dashboards. n is the number of participant × chart opportunities.</figcaption></figure>
+<p>Discovery depends strongly on the kind of interaction:</p>
+<ul>
+  <li><b>Usually found:</b> extra-detail tooltips (83–91%) and click-a-table-row (67–100%). Both are close to what people do anyway (hovering, clicking rows).</li>
+  <li><b>Rarely found:</b> gestures that are unusual on the web, namely Ctrl+click multi-select (2–7%), the right-click records list (0% Guide, 13% Assistant) and column sorting inside a drill-down list (11–13%).</li>
+</ul>
+<p>Across dashboard sessions, the share of hidden interactions a participant used correlated with their accuracy (Spearman ρ = 0.65).</p>
+
+<h4>Self-reported awareness is unreliable</h4>
+<p>After the last dashboard, participants marked which of nine interactions existed. Two of the nine are decoys that exist on no dashboard: "double-click to open full screen" and "click a legend to hide a series".</p>
+<ul>
+  <li>Participants correctly said "Yes" to <b>71%</b> (Guide) and <b>52%</b> (Assistant) of the real interactions.</li>
+  <li>They correctly said "No" to only <b>19%</b> and <b>6%</b> of the absent ones.</li>
+  <li><b>44%</b> of answers to the double-click decoy were "Yes".</li>
+  <li>16 of 27 Guide answers said the right-click records list exists, although no Guide participant ever used it.</li>
+</ul>
+<p>5 of the 13 participants gave identical answers for all three dashboards. The checklist mostly reflects what people think a dashboard <i>would</i> have, not what they learned.</p>
+
+<h3>4.4 Learnability across dashboards (RQ2)</h3>
+<figure><img src="figures/fig5_order.png" style="width:90%"><figcaption>Figure 7. Accuracy and time by position of the dashboard in the session. Complexity order was counterbalanced, so position is not confounded with level.</figcaption></figure>
+<p>We saw no improvement from the first to the third dashboard in either condition:</p>
+<ul>
+  <li><b>Guide accuracy:</b> 58% → 47% → 50%.</li>
+  <li><b>Assistant accuracy:</b> 50% → 38% → 38%.</li>
+  <li><b>Time:</b> flat at about 36–39 s per task.</li>
+</ul>
+<p>Interactions learned on one dashboard did not visibly transfer to the next, even though the same kinds recur. Within a dashboard, early tasks did not make later hidden-interaction tasks easier either.</p>
+
+<h3>4.5 Satisfaction, perceived ease and workload</h3>
+<figure><img src="figures/fig6_sus.png" style="width:80%"><figcaption>Figure 8. SUS per participant. The dashed line is the commonly used average of 68.</figcaption></figure>
+<figure><img src="figures/fig7_seq_tlx.png" style="width:92%"><figcaption>Figure 9. SEQ (per task) and raw NASA-TLX (per dashboard). Error bars are 95% bootstrap CIs.</figcaption></figure>
+<table>
+  <thead><tr><th>Measure</th><th class="n">Guide</th><th class="n">Assistant</th><th>Note</th></tr></thead>
+  <tbody>
+    <tr><td>SUS (0–100), mean (SD)</td><td class="n">62.8 (17.7)</td><td class="n">54.4 (19.4)</td><td>Both below 68 ("below average", roughly "OK"); p = .46</td></tr>
+    <tr><td>SEQ low / med / high (1–7)</td><td class="n">5.8 / 5.2 / 5.0</td><td class="n">4.9 / 4.5 / 3.0</td><td>The high dashboard felt hardest to Assistant users</td></tr>
+    <tr><td>Raw NASA-TLX, overall (0–100)</td><td class="n">28.6</td><td class="n">29.8</td><td>p = .92</td></tr>
+    <tr><td>TLX frustration / mental demand</td><td class="n">31.7 / 39.1</td><td class="n">42.7 / 45.9</td><td>Assistant users were more frustrated</td></tr>
+    <tr><td>"The help was easy to access" (1–7)</td><td class="n">5.6</td><td class="n">5.3</td><td></td></tr>
+    <tr><td>"The help told me what I needed"</td><td class="n">4.7</td><td class="n">5.0</td><td></td></tr>
+    <tr><td>"I trusted the help"</td><td class="n">4.8</td><td class="n">5.9</td><td>Highest-rated item for the assistant</td></tr>
+  </tbody>
+</table>
+
+<h3>4.6 Help use and assistant performance</h3>
+<table>
+  <thead><tr><th>Help-use metric</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Guide condition: tasks in which the guide was opened</td><td>5 of 108 (5%). It was opened by every Guide participant during practice, but rarely afterwards.</td></tr>
+    <tr><td>Assistant condition: tasks in which the AI was asked</td><td>19 of 44 (43%). One task also used the guide.</td></tr>
+    <tr><td>Accuracy when the AI was asked vs not (Assistant)</td><td>53% (n = 19) vs 32% (n = 25)</td></tr>
+    <tr><td>AI requests (analysed participants)</td><td>30 (9 practice, 21 in tasks). Modality: chat 21, voice 6, lasso + chat 2, lasso + voice 1.</td></tr>
+    <tr><td>In-task questions that were the task text pasted verbatim</td><td>17 of 21 (81%)</td></tr>
+    <tr><td>Median response latency</td><td>0.9 s (mean 0.93 s)</td></tr>
+    <tr><td>Response status (in tasks)</td><td>19 "ok", 2 "NOT_IN_DASHBOARD"</td></tr>
+    <tr><td>Correctness of in-task guidance (our coding against the dashboard configs)</td><td>
+      <ul>
+        <li>17 of 21 correct and actionable</li>
+        <li>1 incomplete (skipped a drill level)</li>
+        <li>2 wrong (named a bar that exists only one drill level down)</li>
+        <li>1 unusable because speech was misrecognised</li>
+        <li>0 revealed a data value or answer</li>
+      </ul></td></tr>
+    <tr><td>Tasks where correct guidance was given but the task still failed</td><td>7 of 16 (44%): the guidance–execution gap</td></tr>
+    <tr><td>Voice attempts recognised</td><td>7 of 18 (39%). The remaining 11 were empty, most from presses under 1 s. 3 network errors.</td></tr>
+    <tr><td>Preferred modality (end of session)</td><td>Typing 3, voice 1</td></tr>
+  </tbody>
+</table>
+
+<h3>4.7 Statistical tests (Assistant minus Guide)</h3>
+<table>
+  <thead><tr><th>Outcome (participant level)</th><th class="n">Difference</th><th class="n">Hedges' g</th><th class="n">Permutation p</th><th class="n">n (A / G)</th></tr></thead>
+  <tbody>
+    <tr><td>Discovery, overall</td><td class="n">−0.13</td><td class="n">−0.60</td><td class="n">.27</td><td class="n">4 / 9</td></tr>
+    <tr><td>Discovery, high dashboard</td><td class="n">0.00</td><td class="n">0.00</td><td class="n">1.00</td><td class="n">4 / 9</td></tr>
+    <tr><td>Discovery gap growth (high minus low)</td><td class="n">+0.46</td><td class="n">0.98</td><td class="n">.13</td><td class="n">3 / 9</td></tr>
+    <tr><td>Accuracy, overall</td><td class="n">−0.11</td><td class="n">−0.52</td><td class="n">.40</td><td class="n">4 / 9</td></tr>
+    <tr><td>Completion (not skipped)</td><td class="n">−0.10</td><td class="n">−1.37</td><td class="n">.066</td><td class="n">4 / 9</td></tr>
+    <tr><td>Time per task (s)</td><td class="n">+0.7</td><td class="n">0.05</td><td class="n">.93</td><td class="n">4 / 9</td></tr>
+    <tr><td>SUS</td><td class="n">−8.4</td><td class="n">−0.43</td><td class="n">.46</td><td class="n">4 / 9</td></tr>
+    <tr><td>Raw NASA-TLX</td><td class="n">+1.2</td><td class="n">0.07</td><td class="n">.92</td><td class="n">4 / 9</td></tr>
+  </tbody>
+</table>
+<p class="small-note">The positive "gap growth" difference comes from the low dashboard, where each participant scores either 0% or 100% on its single hidden interaction.</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 class="page-break">5. Qualitative results</h2>
+<p>The qualitative evidence comes from observed behaviour in the timestamped logs, from what people asked the assistant, from voice transcripts and from written comments. Quotations below are verbatim from the logs.</p>
+
+<h3>5.1 Observed difficulties</h3>
+<h4>(a) Reading the unfiltered chart instead of cross-filtering</h4>
+<p>On the low dashboards the only hidden interaction is "click a bar to filter the other charts". Tasks that need it ("How many Fiction books were loaned in March?", "In which month were the most drinks ordered?") scored only 20–29%. The wrong answers are the <i>unfiltered</i> values:</p>
+<ul>
+  <li>For the Fiction question (correct answer 25), P01 and P12 answered 266, which is all loans in March.</li>
+  <li>For the drinks question (correct answer October), P06, P08 and P14 all answered March, the overall busiest month.</li>
+</ul>
+<p>Participants did not realise that a chart click would change the other chart.</p>
+
+<h4>(b) Unusual gestures stay hidden: right-click, Ctrl+click, sorting</h4>
+<p>"Who/what is the most expensive / longest …" tasks on the high dashboards require one of two paths:</p>
+<ul>
+  <li>right-click a mark to open its records and then sort by a column, or</li>
+  <li>drill down two levels and then sort.</li>
+</ul>
+<p>Three such tasks were solved by nobody (0 of 20 attempts). Participants instead submitted totals, for example 30215 or 318603 dollars instead of 2582. Ctrl+click multi-select was used in 2–7% of opportunities. Participants who needed two categories usually hovered both bars and added the numbers by hand.</p>
+
+<h4>(c) Found the tooltip, but read the wrong line</h4>
+<p>On "Which room type has the longest average booking duration?", 4 of 6 participants answered "Seminar room", the type with the <i>most</i> bookings. The extra tooltip line "Average duration" was available on hover but was read past.</p>
+
+<h4>(d) The static guide is read once, then abandoned</h4>
+<p>Every Guide participant opened the guide during practice and read sections such as <code>overview</code>, <code>interactions</code> and <code>tips</code>. During the 108 study tasks it was opened in only 5.</p>
+
+<h3>5.2 Interacting with the AI assistant</h3>
+<p>Participants mostly used the assistant as an <i>answer oracle</i>: 81% of in-task questions were the task text pasted verbatim. The assistant, as designed, replied with steps rather than answers. When those steps involved a visible control, participants usually succeeded. When they involved a hidden gesture, participants often did not complete it:</p>
+<div class="log">P01  high_a  Q: "What did the most expensive rejected request from Engineering cost? (in dollars)"
+            A: "Set the Department filter to Engineering, click the Rejected bar in Requests by Status, then
+                right-click the Rejected segment in Requests by Department and Status to view the list and sort by Cost."
+            → P01 set the filter and clicked Rejected, but never right-clicked. Answered 1105 (expected 2582). ✗
+
+P01  med_a   Q: "How many registrations were there in total for Workshops and Lectures together?"
+            A: "Click the Workshops and Lectures bars …, holding Ctrl to select both, then read the total number in the KPI."
+            → Ctrl+clicked Workshop and Lecture, read the KPI: 657. ✓</div>
+
+<h4>A grounding error caused by the "no data values" rule</h4>
+<p>The AI sees the dashboard's structure but not its data, so it cannot know that "VPN connection" is an <i>issue</i> inside the <i>Network</i> category:</p>
+<div class="log">P19  high_b  (voice) "Which technician spent the longest time on a single VPN connection ticket"
+            A: "Open the Tickets by Category chart, click the VPN connection bar, then click the issue bar if it appears …"
+     (voice) "Where is VPN connection bar"
+            A: "Go to the bottom centre chart titled Tickets by Category. Click the bar labeled VPN connection."
+            → No such bar exists at the top level (the categories are Accounts, Hardware, Network, Printing, Software).
+              Answered "2026-2-16". ✗</div>
+
+<h4>Inconsistent status labels</h4>
+<p>Three answers were labelled <code>NOT_IN_DASHBOARD</code> although they gave valid steps, for example "tell me more about the library" → "hover the bar that represents the Library station". The label does not match the content.</p>
+
+<h3>5.3 Voice and push-to-talk</h3>
+<ul>
+  <li>Of 18 voice attempts, 11 recognised nothing; most of these were presses shorter than 1 s.</li>
+  <li>3 failed with network errors.</li>
+  <li>Several of the recognised ones were misheard: "<span class="quote">some rice what this section is talking about</span>" (summarise), and "<span class="quote">Which rotation Shannon was used academic writing event</span>" (registration channel). The second made the AI reply that the information was not in the dashboard.</li>
+  <li>Three of the four Assistant participants preferred typing.</li>
+</ul>
+
+<h3>5.4 Participant comments</h3>
+<ul>
+  <li>P16 (Guide): <span class="quote">"amazing"</span>, and compared with their usual way of learning a dashboard: <span class="quote">"wow"</span>.</li>
+</ul>
+
+<h3>5.5 Usability problems identified</h3>
+<p>Severity uses Nielsen's 0–4 scale. Frequency is out of the analysed participants or opportunities.</p>
+<table>
+  <thead><tr><th>#</th><th>Problem</th><th>Evidence</th><th>Sev.</th></tr></thead>
+  <tbody>
+    <tr><td>U1</td><td>The records list (right-click) and the column sort in lists are undiscoverable</td><td>Records list used in 0% (Guide) and 13% (Assistant) of opportunities; 3 tasks that need them solved in 0 of 20 attempts</td><td><span class="sev s4">4</span></td></tr>
+    <tr><td>U2</td><td>The date-range input pre-fills today's day; typing the year is error-prone</td><td>7 of 19 wrong filter answers from the pre-filled day (4 participants); 9 of 19 wrong only in the day</td><td><span class="sev s3">3</span></td></tr>
+    <tr><td>U3</td><td>Cross-filtering by clicking a chart is not apparent; users read unfiltered totals</td><td>Chart cross-filter used in 22–27% of opportunities; related low-dashboard tasks scored 20–29%</td><td><span class="sev s3">3</span></td></tr>
+    <tr><td>U4</td><td>Ctrl+click multi-select is practically unknown</td><td>Used in 2% (Guide) and 7% (Assistant) of opportunities</td><td><span class="sev s3">3</span></td></tr>
+    <tr><td>U5</td><td>The static guide is not used during tasks</td><td>Opened in 5 of 108 Guide-condition tasks</td><td><span class="sev s3">3</span></td></tr>
+    <tr><td>U6</td><td>The guidance–execution gap: correct AI steps are not carried out</td><td>7 of 16 tasks with correct guidance still failed</td><td><span class="sev s3">3</span></td></tr>
+    <tr><td>U7</td><td>Push-to-talk voice is unreliable</td><td>7 of 18 recognised; 3 network errors</td><td><span class="sev s2">2</span></td></tr>
+    <tr><td>U8</td><td>The AI cannot resolve where data items sit in drill hierarchies</td><td>2 wrong answers that led to a failed task (P19)</td><td><span class="sev s2">2</span></td></tr>
+    <tr><td>U9</td><td>Extra tooltip lines (averages) are overlooked</td><td>4 of 6 answered with the most-booked rather than the longest-average room type</td><td><span class="sev s2">2</span></td></tr>
+    <tr><td>U10</td><td>AI response status is inconsistent with its content</td><td>3 "NOT_IN_DASHBOARD" labels on answers that gave valid steps</td><td><span class="sev s1">1</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ============================== 6 ============================== -->
+<h2 class="page-break">6. Results analysis</h2>
+<h3>6.1 Usability overall</h3>
+<p>The dashboards work for what they show on the surface:</p>
+<ul>
+  <li>Tasks solvable with visible controls were answered correctly 88% of the time.</li>
+  <li>Find-a-value tasks on the low dashboards reached 100%.</li>
+</ul>
+<p>Usability collapses wherever success depends on an interaction the screen does not announce. SUS scores of 63 (Guide) and 54 (Assistant) put the system below the usual average of 68. That matches the experience of being stuck on high-complexity tasks.</p>
+
+<h3>6.2 Effectiveness</h3>
+<p>Effectiveness is shaped mainly by how much is hidden, not by which help is available:</p>
+<ul>
+  <li>Accuracy falls by more than half from the medium to the high dashboard.</li>
+  <li>Discovery falls from 78% to 28% of hidden interactions (Guide, low to high).</li>
+  <li>Discovery and accuracy move together (ρ = 0.65).</li>
+</ul>
+<p>The AI assistant did not raise effectiveness at the condition level. Within the Assistant condition, though, asking helped (53% vs 32%), and most AI answers were correct. The help itself is therefore not the bottleneck. Two other links in the chain are:</p>
+<ol>
+  <li>whether people ask (they asked in only 43% of tasks)</li>
+  <li>whether they can perform what they are told (they could not in 44% of tasks with correct guidance)</li>
+</ol>
+
+<h3>6.3 Efficiency</h3>
+<p>Help did not cost time: Assistant answers arrived in under a second, and task times were equal across conditions. Time is not a good signal of difficulty in this setting, because participants did not spend more time on the hardest dashboards; they gave up or guessed. Efficiency metrics for hidden affordances should therefore be read together with failure modes (skip, wrong-but-plausible), not on their own.</p>
+
+<h3>6.4 Learnability</h3>
+<p>We saw no learning curve across the three dashboards in either condition. The help explained <i>one</i> path for <i>one</i> task. It did not teach a reusable concept such as "any chart here can filter the others" or "right-click shows the records", so each new dashboard was approached as if it were new. The static guide's "What you can do here" list states exactly these concepts, but it was not read during tasks.</p>
+
+<h3>6.5 Accessibility</h3>
+<p>Several of the hidden gestures create barriers for keyboard-only users, touch users and users of assistive technology:</p>
+<ul>
+  <li>right-click</li>
+  <li>Ctrl+click</li>
+  <li>hover-only tooltip detail</li>
+</ul>
+<p>Voice input, intended as an alternative, was the least reliable channel (39% recognition), and 3 voice requests failed on network errors. The native date input's behaviour (keeping today's day; year typed digit by digit) is a known accessibility and usability weakness of browser date fields. The assistant's highlights and lasso were used rarely (3 lasso questions), so their accessibility value could not be judged.</p>
+
+<h3>6.6 User experience</h3>
+<p>Assistant participants trusted the help more than Guide participants (5.9 vs 4.8 on 7). Yet they reported more frustration (TLX 42.7 vs 31.7) and a much lower ease rating on the high dashboard (SEQ 3.0 vs 5.0). This combination fits an expectation mismatch. Users asked the assistant for the answer, as in a general chatbot, and received a procedure they then could not complete. The high-complexity dashboard therefore felt harder with an assistant that seemed to promise more. Static-guide users had lower expectations of the help, rated tasks easier, and also had somewhat higher accuracy (52% vs 41%).</p>
+
+<!-- ============================== 7 ============================== -->
+<h2>7. Key findings</h2>
+<h3>7.1 Major findings</h3>
+<ol>
+  <li><b>Hidden-affordance load is the dominant factor.</b> As hidden interactions rise from 1 to 18 instances, discovery and accuracy drop sharply in both conditions.</li>
+  <li><b>RQ1 answered: help medium matters less than hidden-interaction load.</b> On-demand AI guidance and the static guide reached the same discovery level (28% vs 28% on the high dashboard). Within the Assistant condition, tasks where the AI was asked had higher accuracy (53% vs 32%), so its value depends on being used.</li>
+  <li><b>RQ2 answered: neither kind of help produced improvement across dashboards.</b> Accuracy and time did not improve from the first to the third dashboard in either condition, which shows that onboarding help needs to teach transferable concepts (Section 8).</li>
+  <li><b>The breakdown is in asking and executing, not in the quality of the answers.</b> The AI was correct in 81% of answers, but it was consulted in under half of tasks, and correct guidance still failed in 44% of tasks.</li>
+  <li><b>Behavioural logs, not self-report, should measure discovery.</b> The awareness checklist shows a strong "yes" bias.</li>
+</ol>
+<h3>7.2 Design strengths</h3>
+<ul>
+  <li>Visible controls (filter menus, KPI, plain hover) are effective: 88% accuracy on tasks that need only them.</li>
+  <li>The assistant is fast (median 0.9 s), mostly accurate, never leaked a data value, and was the most trusted help.</li>
+  <li>Asking the assistant was associated with higher task accuracy.</li>
+  <li>Extra-detail tooltips and table-row filtering are discovered by most users.</li>
+  <li>Detailed logging made every finding here traceable to timestamped events.</li>
+</ul>
+<h3>7.3 Weaknesses</h3>
+<ul>
+  <li>Right-click records, Ctrl+click and in-list sorting are effectively invisible.</li>
+  <li>The date-range input causes systematic, silent errors.</li>
+  <li>The static guide is not used once tasks start.</li>
+  <li>Push-to-talk voice is unreliable.</li>
+  <li>The AI cannot ground answers in data hierarchies.</li>
+</ul>
+<h3>7.4 Areas requiring improvement (prioritised)</h3>
+<ol>
+  <li><b>Give hidden interactions a minimal cue or affordance</b>, and record which cue was shown:
+    <ul>
+      <li>a "⋯ records" option in a chart menu as well as right-click</li>
+      <li>checkbox-style multi-select</li>
+      <li>sortable-column arrows</li>
+    </ul></li>
+  <li><b>Replace the native date input</b> with a month-range picker, or default the day to the 1st (start) and the last day (end) of the chosen month.</li>
+  <li><b>Close the guidance–execution gap:</b> let the assistant <i>demonstrate</i> a step (for example pulse the exact mark, then show "right-click here"), and check that the step happened before giving the next one.</li>
+  <li><b>Teach concepts, not just paths:</b> end each answer with the reusable rule ("Every chart with a ⋯ can list its records"), and surface relevant guide sections in context instead of in a separate tab.</li>
+  <li><b>Make the assistant proactive</b> when a user is stuck, for example after 45 s without progress or after reading an unfiltered value.</li>
+  <li><b>Harden voice:</b> visible "listening" state, a minimum press length, an explicit permission error and confirmation of the transcript before sending.</li>
+  <li><b>Give the AI structural hierarchy metadata</b> (which items sit under which category) without values. Make the <code>NOT_IN_DASHBOARD</code> status consistent.</li>
+</ol>
+
+<!-- ============================== 8 ============================== -->
+<h2 class="page-break">8. Proposed framework and metrics: the Hidden-Affordance Onboarding Funnel (HAOF)</h2>
+<h3>8.1 The HCI problem it addresses</h3>
+<p>Dashboards hide much of their power behind interactions with no visible cue. Onboarding help, whether a static guide or an AI assistant, is usually judged by end-to-end task success. Our results show why that is not enough. Two conditions with similar success rates failed for different reasons:</p>
+<ul>
+  <li>the guide was not opened</li>
+  <li>the AI was asked, gave correct steps, and the user could not perform the hidden gesture</li>
+</ul>
+<p>Designers need to know <i>at which point</i> help fails in order to fix it. Self-reported awareness, the obvious shortcut, proved invalid (Section 4.3).</p>
+
+<h3>8.2 The model</h3>
+<p>HAOF models onboarding for hidden affordances as a funnel of five stages. Each stage is necessary for the next and is measured from interaction logs. A complexity layer measures how each stage degrades as more is hidden.</p>
+<div class="funnel">
+  <div class="stage"><h4>1 · Seek</h4>Does the user turn to help when stuck?<div class="m">Help Uptake Rate (HUR)</div><div class="v">Guide 5% · AI 43%</div></div>
+  <div class="stage"><h4>2 · Guide</h4>Is the help correct, grounded and actionable?<div class="m">Guidance Validity (GV)</div><div class="v">AI 81% (17/21); 0 value leaks</div></div>
+  <div class="stage weak"><h4>3 · Discover</h4>Does the user actually trigger the hidden interaction?<div class="m">Behavioural Discovery Rate (BDR)</div><div class="v">78% → 40% → 28% (Guide, L→M→H)</div></div>
+  <div class="stage weak"><h4>4 · Execute</h4>Does the user carry out the guidance correctly?<div class="m">Guidance-to-Execution Ratio (GER)</div><div class="v">AI 56% (9/16)</div></div>
+  <div class="stage"><h4>5 · Succeed</h4>Is the task answered correctly, and does learning transfer?<div class="m">Hidden-Task Accuracy (HTA) + Transfer Index (TI)</div><div class="v">HTA 39% vs 88% visible; TI ≤ 0</div></div>
+</div>
+<div class="arrowrow"><div>needs: help is reachable at the moment of need</div><div>needs: help names the exact element and gesture</div><div>needs: the gesture is perceivable and performable</div><div>needs: the user completes the steps without slips</div><div>needs: concepts, not only paths, are taught</div></div>
+<div class="layer"><b>Complexity layer (applies to every stage): Complexity Penalty, CP(m) = m(low) − m(high).</b> For example, accuracy CP is 39 points for Guide and 52 points for Assistant, and BDR CP is 50 points for Guide. A good onboarding method keeps CP small. RQ1's hypothesis is formally "CP(BDR) is smaller with the assistant".</div>
+<div class="layer"><b>Validity guard: Awareness Calibration, AC = P(yes | interaction present) − P(yes | interaction absent).</b> Use self-reported awareness only if AC is clearly above 0. Ours: Guide 0.71 − 0.55 = 0.16 and Assistant 0.52 − 0.53 = −0.01. Participants were barely more likely to claim a real feature than an absent one, so self-report was set aside in favour of BDR.</div>
+<p class="small-note">Figure 10. The Hidden-Affordance Onboarding Funnel. Red stages are where our study shows the largest losses.</p>
+
+<h3>8.3 Metric definitions</h3>
+<table>
+  <thead><tr><th>Metric</th><th>Definition (computable from logs)</th><th>Our values</th><th>Finding that motivates it</th></tr></thead>
+  <tbody>
+    <tr><td><b>HUR</b>: Help Uptake Rate</td><td>Tasks with at least one help event (guide section view or AI request) ÷ all tasks</td><td>Guide 5%, Assistant 43%</td><td>Guide abandoned after practice (U5)</td></tr>
+    <tr><td><b>GV</b>: Guidance Validity</td><td>Help responses that name an existing element and a performable path, with no leaked values ÷ responses (coded against the dashboard configuration). Report grounding errors and status errors separately.</td><td>81% valid; 2 grounding errors; 3 status errors</td><td>VPN drill-path error (U8, U10)</td></tr>
+    <tr><td><b>BDR</b>: Behavioural Discovery Rate</td><td>Hidden interactions triggered at least once ÷ hidden interactions present, per dashboard; report by kind</td><td>L/M/H: 78/40/28% (G), 33/47/28% (A)</td><td>Self-report invalid; kinds differ widely</td></tr>
+    <tr><td><b>GER</b>: Guidance-to-Execution Ratio</td><td>Tasks solved ÷ tasks where valid guidance was given</td><td>56%</td><td>Correct steps not performed (U6)</td></tr>
+    <tr><td><b>HTA</b>: Hidden-Task Accuracy</td><td>Accuracy on tasks whose solution requires a hidden interaction, shown next to visible-task accuracy (the gap is the "hidden-affordance tax")</td><td>39% vs 88%: a 49-point tax</td><td>Accuracy depends on hidden interactions (4.1)</td></tr>
+    <tr><td><b>TI</b>: Transfer Index</td><td>Accuracy (or BDR) on the 3rd dashboard minus the 1st</td><td>≤ 0 (accuracy 1st → 3rd: −8 points Guide, −12 points Assistant)</td><td>No learning curve (4.4)</td></tr>
+    <tr><td><b>CP</b>: Complexity Penalty</td><td>Any metric on the low dashboard minus the high dashboard</td><td>Accuracy: G 39, A 52 points</td><td>Complexity is the main driver</td></tr>
+    <tr><td><b>AC</b>: Awareness Calibration</td><td>Yes-rate on present items minus yes-rate on absent items (including decoys)</td><td>G 0.16, A −0.01</td><td>44% "yes" to a non-existent feature</td></tr>
+    <tr><td><b>MR</b>: Modality Reliability (supporting)</td><td>Successful requests per modality ÷ attempts</td><td>Voice 39%, chat ~100%</td><td>Push-to-talk failures (U7)</td></tr>
+  </tbody>
+</table>
+
+<h3>8.4 How the framework is used and why it is supported by the findings</h3>
+<ul>
+  <li><b>Diagnosis.</b> Applying HAOF to our data locates the main losses at <i>Discover</i> and <i>Execute</i>, not at <i>Guide</i>. That tells the team to invest in perceivable cues and step-by-step demonstration rather than in a better LLM or prompt. Task-level accuracy alone (52% vs 41%) suggested only "the assistant did not help".</li>
+  <li><b>Design mapping.</b> Each stage maps to a design lever:
+    <ul>
+      <li>Seek → proactive or in-context help (improvement 5)</li>
+      <li>Guide → structural metadata for the AI (7)</li>
+      <li>Discover → minimal cues (1)</li>
+      <li>Execute → demonstration and checking (3), plus a better date input (2)</li>
+      <li>Succeed and transfer → teaching concepts (4)</li>
+    </ul></li>
+  <li><b>Evaluation protocol.</b> HAOF metrics come from the same event log the app already writes, so the next study round can report them per condition and complexity level with no extra instruments. The planned RQ1 test becomes a comparison of CP(BDR) and GER between conditions. AC tells researchers whether a self-report checklist can be trusted at all.</li>
+  <li><b>Generality.</b> The funnel does not depend on a particular help medium. It applies equally to static guides, tooltips, tours and conversational agents, and to any interface with hidden gestures: dashboards, design tools, mobile apps.</li>
+</ul>
+
+<!-- ============================== 9 ============================== -->
+<h2>9. Future work</h2>
+<ul>
+  <li><b>Extend data collection</b> towards the planned 48 participants, so that the condition and complexity effects can be estimated with mixed-effects models (<code>analysis/models.R</code>).</li>
+  <li><b>Second coding</b> of AI guidance correctness and of which tasks require a hidden interaction, to report inter-rater agreement.</li>
+  <li><b>Spoken debrief</b> at the end of each session, as in the original study, together with review of the screen recordings and think-aloud audio for direct quotations.</li>
+  <li><b>Re-test the design improvements</b> in Section 7.4 (minimal cues, month-range picker, step demonstration by the assistant) and compare their HAOF metrics with this round's.</li>
+</ul>
+
+<!-- ============================== 10 ============================== -->
+<h2 class="page-break">10. Supporting evidence</h2>
+<h3>10.1 Interface screenshots</h3>
+<figure class="ui"><img src="figures/ui_med_a.png"><figcaption>Figure 11. Medium-complexity dashboard (Event Registrations). Filter bar with the native date-range inputs (U2); the bar, pie and table all support hidden cross-filtering and Ctrl+click multi-select; bar and pie tooltips carry an extra "Average ticket price" line.</figcaption></figure>
+<figure class="ui"><img src="figures/ui_high_a.png"><figcaption>Figure 12. High-complexity dashboard (Equipment Requests): 18 hidden interactions, including right-click records lists on the pie and stacked bar, and two drill-down bars with sortable record lists. None of these is visually signposted.</figcaption></figure>
+<div class="two">
+  <figure class="ui"><img src="figures/ui_low_a.png"><figcaption>Figure 13. Low-complexity dashboard (Library Book Loans): one hidden interaction (click a genre to filter the month chart).</figcaption></figure>
+  <figure class="ui"><img src="figures/ui_practice.png"><figcaption>Figure 14. Practice dashboard used for training in both conditions.</figcaption></figure>
+</div>
+<figure class="ui"><img src="figures/ui_guide_high_a.png" style="width:85%"><figcaption>Figure 15. Static user guide (opened in a separate tab). "What you can do here" lists every hidden interaction, yet the guide was opened in only 5% of Guide-condition tasks.</figcaption></figure>
+
+<h3>10.2 Questionnaires used</h3>
+<table>
+  <thead><tr><th>Instrument</th><th>When</th><th>Items (abridged)</th></tr></thead>
+  <tbody>
+    <tr><td>Consent</td><td>Start</td><td>Age 18–35, read information, voluntary, data use, screen + microphone recording, external AI service</td></tr>
+    <tr><td>Background</td><td>Start</td><td>Age group; gender; experience reading charts (1–5); dashboard experience (1–5); usual way of learning a new tool; typed-AI use (1–5); voice-assistant use (1–5)</td></tr>
+    <tr><td>SEQ</td><td>After each task</td><td>"Overall, how difficult or easy was this task?" (1 very difficult – 7 very easy)</td></tr>
+    <tr><td>Raw NASA-TLX</td><td>After each dashboard</td><td>Mental, physical, temporal demand, performance, effort, frustration (0–100 sliders)</td></tr>
+    <tr><td>Help ratings</td><td>After each dashboard</td><td>"The help was easy to access", "The help told me what I needed", "I trusted the help" (1–7)</td></tr>
+    <tr><td>Awareness check</td><td>After all dashboards, per dashboard</td><td>Yes / No / Not sure for 9 interactions: click to filter, double-click full screen (decoy), Ctrl+click multi-select, table-row filter, extra tooltip details, right-click records, legend click hides series (decoy), drill-down, column sort</td></tr>
+    <tr><td>SUS</td><td>End</td><td>Standard 10-item System Usability Scale (1–5)</td></tr>
+    <tr><td>Modality preference (Assistant)</td><td>End</td><td>Typing, speaking, lasso + typing, lasso + speaking</td></tr>
+    <tr><td>Reflection (optional text)</td><td>End</td><td>Comparison with usual onboarding; reasons for switching modality; any other comments</td></tr>
+  </tbody>
+</table>
+
+<h3>10.3 User-testing record excerpt (P01, Assistant condition)</h3>
+<div class="log"># P01 — assistant condition · 21 min 48 s · 452 events · order low-med-high
+| Library Book Loans (low)      | 3/4 correct | 0 skipped | 1 min 53 s | 1 AI question | hidden used 1/1  |
+| Event Registrations (medium)  | 4/4 correct | 0 skipped | 3 min 49 s | 4 AI questions| hidden used 5/8  |
+| Equipment Requests (high)     | 1/4 correct | 2 skipped | 3 min 26 s | 4 AI questions| hidden used 7/18 |
+
+0:07:30  ❌ Wrong: answered 266 after 10 s (expected 25)          "How many Fiction books were loaned in March?"
+0:08:09  💬 Asked the AI (typed): "In which month were the most Children's books loaned?"
+0:08:09  🤖 "Click the Children's bar in the Loans by Genre chart, then hover over the Loans by Month line chart …"
+0:08:19  Selected Children in "Loans by Genre" — filters the other charts
+0:08:46  ✅ Correct: answered December after 1 min 14 s
+0:16:29  Filter Department → Engineering
+0:16:33  ⏭ Skipped after 18 s                                      "Show only Engineering's requests from April to June."
+0:20:33  📝 SUS: sus1 4, sus2 2, sus3 4, sus4 2, sus5 4, sus6 1, sus7 5, sus8 1, sus9 3, sus10 2   → SUS 80.0</div>
+
+<h3>10.4 Per-participant summary</h3>
+<p class="small-note">"Hidden used" is per dashboard level (low · medium · high). "Guide in tasks" is the number of study tasks in which the guide was opened. </p>
+{{PARTICIPANTS_TABLE}}
+
+<h3>10.5 Per-task results (analysed participants)</h3>
+{{TASKS_TABLE}}
+
+<h3>10.6 Reproducibility</h3>
+<div class="log">python scripts/md_to_tables.py logs/ --out analysis/tables/real/
+python analysis/report_results.py analysis/tables/real --out analysis/report_out --exclude P04 P05 P07 P09 P11 P13 P15 P21
+python analysis/report/build_report.py analysis/tables/real analysis/report_out --exclude P04 P05 P07 P09 P11 P13 P15 P21</div>
+<p class="small-note">Participant data and generated outputs stay local (gitignored). Logs contain participant codes only.</p>
+
+</body>
+</html>

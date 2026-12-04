@@ -9,6 +9,8 @@ backend/.env
 analysis/tables/
 analysis/reports/
 analysis/simulated_logs/
+analysis/report_out/
+analysis/report_out_with_P11/
 
 # Node
 node_modules/
